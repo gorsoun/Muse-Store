@@ -798,13 +798,16 @@
 
       /* ================= Speech recognition ================= */
       function startListening() {
+        setStatus("Включаю микрофон…", "info");
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           setStatus("Этот браузер не умеет распознавать речь. Открой страницу в Chrome на Android — там кнопка заработает.", "error");
           return;
         }
         if (state.listening) {
+          state.listening = false;
           try { state.recognition.stop(); } catch (e) { /* already stopped */ }
+          setStatus("Слушание остановлено. Нажми кнопку и скажи команду.", "info");
           return;
         }
         var rec = new SR();
