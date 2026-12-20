@@ -566,7 +566,7 @@
         }
         var misc = state.sections.filter(function (s) {
           var sn = norm(s.name);
-          return sn.indexOf("разное") !== -1 || sn.indexOf("прочее") !== -1 || sn.indexOf("другое") !== -1;
+          return sn.indexOf("продукт") !== -1;
         })[0];
         return misc ? misc.id : null;
       }
