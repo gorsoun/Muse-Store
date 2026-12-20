@@ -742,10 +742,10 @@
             return (a.child_order || a.order || 0) - (b.child_order || b.order || 0);
           });
         }
-        function itemHtml(t) {
-          var item = parseItem(t.content);
-          return '<div class="item' + (isDone(t) ? " done" : "") + '" data-id="' + esc(t.id) + '">' +
-            '<button class="check" type="button" data-check="' + esc(t.id) + '" aria-label="' + esc(t("markBought")) + '' + esc(item.name) + '"><span class="box">✓</span></button>' +
+        function itemHtml(task) {
+          var item = parseItem(task.content);
+          return '<div class="item' + (isDone(task) ? " done" : "") + '" data-id="' + esc(task.id) + '">' +
+            '<button class="check" type="button" data-check="' + esc(task.id) + '" aria-label="' + esc(t("markBought")) + '' + esc(item.name) + '"><span class="box">✓</span></button>' +
             '<span class="name">' + esc(item.name) + "</span>" +
             (item.qtyText ? '<span class="qty">' + esc(item.qtyText) + "</span>" : "") +
             "</div>";
