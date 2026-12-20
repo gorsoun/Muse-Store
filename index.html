@@ -390,6 +390,15 @@
             rest: (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()
           };
         }
+        // «добавь бутылку водки» — единица без числа значит одна
+        var re4 = new RegExp("(^|\\s)(бутылку|пачку|штуку|банку|коробку|упаковку|буханку|пакет|пучок)(?=\\s|$)", "i");
+        m = text.match(re4);
+        if (m) {
+          var rest4 = (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim();
+          if (rest4) {
+            return { qty: 1, root: unitRoot(m[2]), rest: rest4 };
+          }
+        }
         return null;
       }
 
