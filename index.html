@@ -484,6 +484,7 @@
         if (noun === words[1]) {
           if (/ек$/.test(noun)) noun = noun.replace(/ек$/, "ки");
           else if (/ов$/.test(noun)) noun = noun.replace(/ов$/, "ы");
+          else if (/ей$/.test(noun)) noun = noun.replace(/ей$/, "и");
           else if (/а$/.test(noun) && /ое$/.test(adj)) noun = noun.replace(/а$/, "о");
         }
         return adj + " " + noun;
