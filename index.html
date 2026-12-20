@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="icon" href="data:image/png;base64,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" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <link rel="manifest" href="data:application/octet-stream;base64,ewogICJuYW1lIjogItCf0L7QutGD0L/QutC4IOKAlCDQs9C+0LvQvtGB0L7QstC+0Lkg0YHQv9C40YHQvtC6IiwKICAic2hvcnRfbmFtZSI6ICLQn9C+0LrRg9C/0LrQuCIsCiAgImRlc2NyaXB0aW9uIjogItCh0L/QuNGB0L7QuiDQv9C+0LrRg9C/0L7QuiDQuNC3IFRvZG9pc3Qg0YEg0LPQvtC70L7RgdC+0LLRi9C80Lgg0LrQvtC80LDQvdC00LDQvNC4INC00LvRjyDQvNCw0LPQsNC30LjQvdCwIiwKICAibGFuZyI6ICJydSIsCiAgInN0YXJ0X3VybCI6ICIuLi9pbmRleC5odG1sIiwKICAic2NvcGUiOiAiLi4vIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAib3JpZW50YXRpb24iOiAicG9ydHJhaXQiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiMwMDAwMDAiLAogICJ0aGVtZV9jb2xvciI6ICIjMDAwMDAwIiwKICAiaWNvbnMiOiBbCiAgICB7ICJzcmMiOiAiaWNvbi0xOTIucG5nIiwgInNpemVzIjogIjE5MngxOTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJhbnkiIH0sCiAgICB7ICJzcmMiOiAiaWNvbi01MTIucG5nIiwgInNpemVzIjogIjUxMng1MTIiLCAidHlwZSI6ICJpbWFnZS9wbmciLCAicHVycG9zZSI6ICJhbnkiIH0KICBdCn0K" />
+    <title>Покупки — голосовой список</title>
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: #000;
+        color: #fff;
+        font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+        min-height: 100dvh;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"], summary { min-height: 2.25rem; }
+
+      /* ---------- Header ---------- */
+      header {
+        position: sticky; top: 0; z-index: 5;
+        display: flex; align-items: center; gap: 8px;
+        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+        background: rgba(0,0,0,.92);
+        border-bottom: 1px solid #1c1c1c;
+      }
+      header .titles { flex: 1; min-width: 0; }
+      header h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.15; }
+      header .sub { color: #9a9a9a; font-size: 14px; margin-top: 2px; }
+      .icon-btn {
+        width: 44px; height: 44px; flex: none;
+        display: grid; place-items: center;
+        background: #161616; color: #ddd;
+        border: 1px solid #2a2a2a; border-radius: 50%;
+        padding: 0;
+      }
+      .icon-btn:active { background: #242424; }
+      .icon-btn svg { width: 22px; height: 22px; }
+      .icon-btn.spinning svg { animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* ---------- Install hint ---------- */
+      #installHint {
+        display: none;
+        margin: 12px 16px 0;
+        padding: 12px 14px;
+        background: #101c2e; border: 1px solid #1e3a5f; border-radius: 14px;
+        font-size: 15px; line-height: 1.45; color: #cfe2ff;
+      }
+      #installHint.show { display: block; }
+      #installHint .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+      #installBtn {
+        background: #2f7bff; color: #fff; border: 0; border-radius: 10px;
+        font-size: 16px; font-weight: 600; padding: 10px 18px; min-height: 44px;
+      }
+      #installDismiss {
+        background: transparent; color: #8fb4e8; border: 0;
+        font-size: 15px; padding: 10px 6px; min-height: 44px;
+      }
+
+      /* ---------- List ---------- */
+      main { padding: 6px 16px 340px; max-width: 640px; margin: 0 auto; width: 100%; }
+      section.group { margin-top: 22px; }
+      section.group h2 {
+        margin: 0 0 4px; font-size: 22px; font-weight: 700;
+      }
+      .item {
+        display: flex; align-items: center; gap: 14px;
+        padding: 13px 2px;
+        border-bottom: 1px solid #1e1e1e;
+        font-size: 20px; line-height: 1.3;
+      }
+      .item:last-child { border-bottom: 0; }
+      .check {
+        width: 40px; height: 40px; flex: none;
+        display: grid; place-items: center;
+        background: transparent; border: 0; padding: 0; margin: -6px 0 -6px -6px;
+      }
+      .check .box {
+        width: 25px; height: 25px; border-radius: 6px;
+        border: 2px solid #8a8a8a;
+        display: grid; place-items: center;
+        color: transparent; font-size: 17px; font-weight: 700; line-height: 1;
+        transition: background .15s, border-color .15s, color .15s;
+      }
+      .item.done .check .box { background: #22c55e; border-color: #22c55e; color: #fff; }
+      .item.done .name { color: #777; text-decoration: line-through; }
+      .item .name { flex: 1; min-width: 0; overflow-wrap: break-word; }
+      .item .qty { flex: none; color: #e8e8e8; font-variant-numeric: tabular-nums; }
+      .empty, .loading {
+        text-align: center; color: #9a9a9a; font-size: 19px;
+        padding: 56px 12px 20px; line-height: 1.5;
+      }
+      .load-error {
+        margin-top: 28px; padding: 16px;
+        background: #2b1212; border: 1px solid #5f1e1e; border-radius: 14px;
+        font-size: 16px; line-height: 1.5; color: #ffd7d7;
+      }
+      .load-error button {
+        margin-top: 12px; background: #fff; color: #000; border: 0;
+        border-radius: 10px; font-size: 16px; font-weight: 600;
+        padding: 10px 20px; min-height: 44px;
+      }
+
+      /* ---------- Bottom dock ---------- */
+      #dock {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+        background: linear-gradient(to bottom, rgba(0,0,0,0), #000 26px);
+        padding: 30px 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      #dockInner { max-width: 640px; margin: 0 auto; }
+      #boughtToggle {
+        width: 100%; display: flex; align-items: center; justify-content: space-between;
+        background: transparent; border: 0; color: #cfcfcf;
+        font-size: 18px; padding: 8px 2px; min-height: 44px; text-align: left;
+      }
+      #boughtToggle .chev { transition: transform .2s; color: #888; font-size: 15px; }
+      #boughtToggle.open .chev { transform: rotate(180deg); }
+      #boughtList { display: none; max-height: 32dvh; overflow-y: auto; padding-bottom: 6px; }
+      #boughtList.open { display: block; }
+      .bought-item {
+        display: flex; align-items: center; gap: 12px;
+        padding: 9px 2px; border-bottom: 1px solid #1a1a1a;
+        font-size: 18px; color: #8f8f8f;
+      }
+      .bought-item .name { flex: 1; min-width: 0; text-decoration: line-through; overflow-wrap: break-word; }
+      .bought-item .qty { flex: none; }
+      .bought-item .restore {
+        flex: none; background: #1a1a1a; color: #d7d7d7;
+        border: 1px solid #333; border-radius: 999px;
+        font-size: 15px; padding: 7px 14px; min-height: 38px;
+      }
+      #status {
+        display: flex; gap: 9px; align-items: flex-start;
+        margin-top: 8px; padding: 12px 14px;
+        background: #0c2a18; border-radius: 12px;
+        color: #4ade80; font-size: 17px; line-height: 1.4;
+        min-height: 48px;
+      }
+      #status .mark { flex: none; font-weight: 700; }
+      #status.error { background: #2b1212; color: #fca5a5; }
+      #status.info { background: #14202e; color: #93c5fd; }
+      #micWrap { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
+      #micBtn {
+        width: 96px; height: 96px; border-radius: 50%;
+        background: #2f7bff; border: 0; color: #fff;
+        display: grid; place-items: center; padding: 0;
+        box-shadow: 0 6px 24px rgba(47,123,255,.45);
+      }
+      #micBtn svg { width: 46px; height: 46px; }
+      #micBtn:active { transform: scale(.97); }
+      #micBtn.listening { background: #e5484d; box-shadow: 0 0 0 0 rgba(229,72,77,.55); animation: pulse 1.4s ease-out infinite; }
+      @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(229,72,77,.55); }
+        100% { box-shadow: 0 0 0 26px rgba(229,72,77,0); }
+      }
+      #micLabel { margin-top: 9px; font-size: 18px; color: #fff; }
+      .examples { margin-top: 6px; font-size: 14px; color: #7d7d7d; text-align: center; line-height: 1.45; }
+
+      /* ---------- Token / settings ---------- */
+      #setup {
+        display: none;
+        max-width: 560px; margin: 0 auto;
+        padding: calc(28px + env(safe-area-inset-top, 0px)) 20px calc(40px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      #setup.show { display: block; }
+      #setup h1 { font-size: 28px; margin: 0 0 10px; line-height: 1.2; }
+      #setup p { font-size: 17px; line-height: 1.55; color: #cfcfcf; margin: 0 0 14px; }
+      #setup ol { font-size: 17px; line-height: 1.6; color: #cfcfcf; padding-left: 24px; margin: 0 0 18px; }
+      #setup a.open-todoist {
+        display: block; text-align: center; text-decoration: none;
+        background: #1a1a1a; color: #fff; border: 1px solid #333;
+        border-radius: 12px; font-size: 17px; font-weight: 600;
+        padding: 15px 16px; margin-bottom: 18px; min-height: 52px;
+      }
+      #setup label { display: block; font-size: 15px; color: #9a9a9a; margin-bottom: 7px; }
+      #tokenInput {
+        width: 100%; font-size: 17px; color: #fff;
+        background: #141414; border: 1px solid #333; border-radius: 12px;
+        padding: 15px 14px; min-height: 54px;
+      }
+      #tokenInput:focus { outline: 2px solid #2f7bff; border-color: transparent; }
+      #connectBtn {
+        width: 100%; margin-top: 14px;
+        background: #2f7bff; color: #fff; border: 0; border-radius: 12px;
+        font-size: 19px; font-weight: 700; padding: 16px; min-height: 58px;
+      }
+      #connectBtn:disabled { opacity: .55; }
+      #setupError { display: none; margin-top: 14px; color: #fca5a5; font-size: 16px; line-height: 1.5; }
+      #setup .note { font-size: 14px; color: #7d7d7d; margin-top: 16px; }
+      #setup .secondary-row { display: none; gap: 10px; margin-top: 12px; }
+      #setup .secondary-row.show { display: flex; }
+      #setup .secondary-row button {
+        flex: 1; background: transparent; color: #cfcfcf;
+        border: 1px solid #333; border-radius: 12px;
+        font-size: 16px; padding: 13px; min-height: 50px;
+      }
+      #setup .secondary-row button.danger { color: #fca5a5; border-color: #5f1e1e; }
+
+      @media (prefers-reduced-motion: reduce) {
+        #micBtn.listening, .icon-btn.spinning svg { animation: none; }
+        .check .box, #boughtToggle .chev { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ======= First run / settings: Todoist token ======= -->
+    <div id="setup">
+      <h1 id="setupTitle">Подключить Todoist</h1>
+      <p>Список берётся из проекта «Покупки» в твоём Todoist и синхронизируется с ним напрямую. Для этого приложению нужен твой личный API-токен — один раз.</p>
+      <ol>
+        <li>Открой Todoist: <b>Настройки → Интеграции → Разработчик</b></li>
+        <li>Скопируй «API-токен»</li>
+        <li>Вставь его сюда и нажми «Подключить»</li>
+      </ol>
+      <a class="open-todoist" href="https://app.todoist.com/app/settings/integrations/developer" target="_blank" rel="noopener">Открыть настройки Todoist</a>
+      <label for="tokenInput">API-токен Todoist</label>
+      <input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Вставь токен сюда" />
+      <button id="connectBtn" type="button">Подключить</button>
+      <div class="secondary-row" id="setupSecondary">
+        <button id="setupCancel" type="button">Отмена</button>
+        <button id="setupDisconnect" type="button" class="danger">Отключить</button>
+      </div>
+      <div id="setupError" role="alert"></div>
+      <p class="note">Токен хранится только на этом телефоне, в памяти этого приложения, и отправляется только в Todoist. Никому в чат его присылать не надо.</p>
+    </div>
+
+    <!-- ======= Main shopping screen ======= -->
+    <div id="app" hidden>
+      <header>
+        <div class="titles">
+          <h1>Покупки</h1>
+          <div class="sub" id="headerSub">Todoist · проект «Покупки»</div>
+        </div>
+        <button class="icon-btn" id="refreshBtn" type="button" aria-label="Обновить список">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки подключения">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </header>
+
+      <div id="installHint">
+        <div>Чтобы список открывался как приложение и микрофон работал в одно нажатие, добавь эту страницу на главный экран: меню <b>⋮</b> в Chrome → <b>«Добавить на главный экран»</b> (или «Установить приложение»).</div>
+        <div class="row">
+          <button id="installDismiss" type="button">Понятно</button>
+        </div>
+      </div>
+
+      <main id="list" aria-live="polite"></main>
+
+      <div id="dock">
+        <div id="dockInner">
+          <button id="boughtToggle" type="button" aria-expanded="false">
+            <span id="boughtLabel">Куплено (0)</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div id="boughtList"></div>
+          <div id="status" role="status"><span class="mark" id="statusMark">✓</span><span id="statusText">Готово. Нажми кнопку и скажи команду.</span></div>
+          <div id="micWrap">
+            <button id="micBtn" type="button" aria-label="Нажми и говори: голосовая команда">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15z"/><path d="M17.5 11.5a.75.75 0 0 1 1.5 0 7 7 0 0 1-6.25 6.96V21a.75.75 0 0 1-1.5 0v-2.54A7 7 0 0 1 5 11.5a.75.75 0 0 1 1.5 0 5.5 5.5 0 0 0 11 0z"/></svg>
+            </button>
+            <div id="micLabel">Нажми и говори</div>
+            <div class="examples">«добавь молоко 2 литра» · «молоко в корзине» · «купил 1 пачку сахара»</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      var API = "https://api.todoist.com/api/v1";
+      var TOKEN_KEY = "pokupki_todoist_token";
+      var INSTALL_HINT_KEY = "pokupki_install_hint_dismissed";
+
+      var state = {
+        token: null,
+        project: null,
+        sections: [],
+        tasks: [],
+        bought: [], // {id, name, qtyText} closed this session
+        loading: false,
+        listening: false,
+        recognition: null,
+        gotFinal: false
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      /* ================= Quantity parsing (Russian) ================= */
+      var UNIT_FORMS = {
+        "кг": ["кг", "кг", "кг"], "г": ["г", "г", "г"],
+        "л": ["л", "л", "л"], "мл": ["мл", "мл", "мл"],
+        "пачк": ["пачка", "пачки", "пачек"],
+        "бутыл": ["бутылка", "бутылки", "бутылок"],
+        "штук": ["штука", "штуки", "штук"],
+        "пакет": ["пакет", "пакета", "пакетов"],
+        "короб": ["коробка", "коробки", "коробок"],
+        "банк": ["банка", "банки", "банок"],
+        "упаков": ["упаковка", "упаковки", "упаковок"],
+        "бухан": ["буханка", "буханки", "буханок"],
+        "пуч": ["пучок", "пучка", "пучков"]
+      };
+      var UNIT_WORD_RE = "(килограммов|килограмма|килограмм|кг|граммов|грамма|грамм|г|миллилитров|миллилитра|миллилитр|мл|литров|литра|литр|л|пачек|пачки|пачку|пачка|бутылок|бутылки|бутылку|бутылка|штук|штуки|штуку|штука|шт|пакетов|пакета|пакет|коробок|коробки|коробку|коробка|банок|банки|банку|банка|упаковок|упаковки|упаковку|упаковка|буханок|буханки|буханку|буханка|пучков|пучка|пучок)";
+      var NUMBER_WORDS = {
+        "один": 1, "одну": 1, "одна": 1, "одно": 1,
+        "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5,
+        "шесть": 6, "семь": 7, "восемь": 8, "девять": 9, "десять": 10,
+        "полтора": 1.5, "полторы": 1.5, "половину": 0.5, "половина": 0.5
+      };
+
+      function unitRoot(word) {
+        if (!word) return null;
+        var w = word.toLowerCase();
+        if (/^килограмм|^кг$/.test(w)) return "кг";
+        if (/^грамм|^г$/.test(w)) return "г";
+        if (/^миллилитр|^мл$/.test(w)) return "мл";
+        if (/^литр|^л$/.test(w)) return "л";
+        if (/^пачк|^пачек$/.test(w)) return "пачк";
+        if (/^бутыл/.test(w)) return "бутыл";
+        if (/^штук|^шт$/.test(w)) return "штук";
+        if (/^пакет/.test(w)) return "пакет";
+        if (/^короб/.test(w)) return "короб";
+        if (/^банк|^банок$/.test(w)) return "банк";
+        if (/^упаков/.test(w)) return "упаков";
+        if (/^бухан/.test(w)) return "бухан";
+        if (/^пуч/.test(w)) return "пуч";
+        return null;
+      }
+      function pluralForm(n, forms) {
+        if (!forms) return "";
+        if (n % 1 !== 0) return forms[1];
+        var mod10 = n % 10, mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return forms[0];
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return forms[1];
+        return forms[2];
+      }
+      function fmtNum(n) {
+        var r = Math.round(n * 100) / 100;
+        return String(r).replace(".", ",");
+      }
+      function qtyText(qty, root) {
+        if (qty == null) return "";
+        if (!root) return fmtNum(qty);
+        return fmtNum(qty) + " " + pluralForm(qty, UNIT_FORMS[root]);
+      }
+
+      // Pull "2 литра" / "одну пачку" / "500 г" out of a phrase.
+      // Returns {qty, root, rest} or null.
+      function extractQty(text) {
+        var re = new RegExp("(^|\\s)(\\d+(?:[.,]\\d+)?)(?!\\s*%)\\s*" + UNIT_WORD_RE + "?(?![а-яёa-z])", "i");
+        var m = text.match(re);
+        if (m) {
+          return {
+            qty: parseFloat(m[2].replace(",", ".")),
+            root: unitRoot(m[3]),
+            rest: (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()
+          };
+        }
+        var words = Object.keys(NUMBER_WORDS).join("|");
+        var re2 = new RegExp("(^|\\s)(" + words + ")\\s+" + UNIT_WORD_RE + "(?![а-яёa-z])", "i");
+        m = text.match(re2);
+        if (m) {
+          return {
+            qty: NUMBER_WORDS[m[2].toLowerCase()],
+            root: unitRoot(m[3]),
+            rest: (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()
+          };
+        }
+        var re3 = new RegExp("(^|\\s)(" + words + ")(?=\\s|$)", "i");
+        m = text.match(re3);
+        if (m) {
+          return {
+            qty: NUMBER_WORDS[m[2].toLowerCase()],
+            root: null,
+            rest: (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim()
+          };
+        }
+        return null;
+      }
+
+      // "Сахар — 2 пачки" -> {name:"Сахар", qty:2, root:"пачк", qtyText:"2 пачки"}
+      function parseItem(content) {
+        var s = String(content || "").trim();
+        var parts = s.split(/\s+[—–-]\s+/);
+        if (parts.length > 1) {
+          var tail = parts.slice(1).join(" — ").trim();
+          var q = extractQty(tail);
+          if (q && q.rest === "") {
+            return { name: parts[0].trim(), qty: q.qty, root: q.root, qtyText: tail };
+          }
+          return { name: parts[0].trim(), qty: null, root: null, qtyText: tail };
+        }
+        var q2 = extractQty(s);
+        if (q2 && q2.rest && q2.root) {
+          return { name: q2.rest, qty: q2.qty, root: q2.root, qtyText: qtyText(q2.qty, q2.root) };
+        }
+        return { name: s, qty: null, root: null, qtyText: "" };
+      }
+      function buildContent(name, qty, root) {
+        var cap = name.charAt(0).toUpperCase() + name.slice(1);
+        if (qty == null) return cap;
+        return cap + " — " + qtyText(qty, root);
+      }
+
+      /* ================= Name matching (Russian cases) ================= */
+      function norm(s) { return String(s || "").toLowerCase().replace(/ё/g, "е").trim(); }
+      function stem(word) {
+        var w = norm(word).replace(/[^а-яa-z0-9-]/g, "");
+        var endings = ["ого", "его", "ому", "ему", "ыми", "ов", "ев", "ам", "ям", "ах", "ях", "ую", "юю", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "а", "я", "у", "ю", "е", "и", "о", "ы", "й"];
+        for (var i = 0; i < endings.length; i++) {
+          var e = endings[i];
+          if (w.length - e.length >= 3 && w.slice(-e.length) === e) {
+            return w.slice(0, w.length - e.length);
+          }
+        }
+        return w;
+      }
+      function findTask(queryName) {
+        var qTokens = norm(queryName).split(/\s+/).filter(Boolean).map(stem);
+        if (!qTokens.length) return null;
+        var best = null, bestScore = 0;
+        state.tasks.forEach(function (t) {
+          var item = parseItem(t.content);
+          var tTokens = norm(item.name).split(/\s+/).filter(Boolean).map(stem);
+          var score = 0, matched = 0;
+          qTokens.forEach(function (qt) {
+            var tokenBest = 0;
+            tTokens.forEach(function (tt) {
+              if (qt === tt) tokenBest = Math.max(tokenBest, 2);
+              else if (qt.length >= 3 && tt.length >= 3 && (tt.indexOf(qt) === 0 || qt.indexOf(tt) === 0)) tokenBest = Math.max(tokenBest, 1);
+            });
+            score += tokenBest;
+            if (tokenBest > 0) matched++;
+          });
+          if (matched === qTokens.length && score > bestScore) { bestScore = score; best = t; }
+        });
+        return best;
+      }
+
+      /* ================= Section guessing ================= */
+      var SECTION_HINTS = [
+        { keys: ["аптек", "уход", "здоров"], words: ["таблет", "витамин", "пластыр", "бинт", "вата", "крем", "зубн", "шампун", "дезодорант", "бритв", "лосьон", "мазь", "капл", "сироп", "парацетамол", "ибупрофен", "аспирин", "антисептик", "гель для душа", "пена для бритья", "щетк"] },
+        { keys: ["дом", "быт", "хозяй"], words: ["порошок", "мыло", "туалетн", "салфет", "губк", "мусор", "батарей", "лампоч", "средство", "посуд", "стирк", "отбеливател", "фольг", "пленк", "перчат", "тряпк", "швабр", "веник", "клей", "скотч", "ножниц", "свеч", "спичк", "зажигал", "уголь", "розжиг", "кондиционер для белья"] },
+        { keys: ["продукт", "еда", "магазин"], words: ["молок", "творог", "сыр", "хлеб", "сахар", "соль", "мука", "рис", "гречк", "макарон", "яйц", "масло", "куриц", "мяс", "рыб", "помидор", "огур", "яблок", "банан", "картош", "картофел", "лук", "морков", "пиво", "вино", "водка", "сок", "вода", "кофе", "чай", "печень", "конфет", "колбас", "ветчин", "сметан", "кефир", "йогурт", "крупа", "овсян", "шоколад", "орех", "лимон", "апельсин", "груш", "виноград", "капуст", "перец", "зелень", "укроп", "петрушк", "чеснок", "мед", "варень", "морожен", "пельмен", "сосиск", "фарш", "говядин", "свинин", "лосос", "тунец", "консерв", "соус", "кетчуп", "майонез", "уксус", "специ", "дрожж", "сливк", "батон", "булк", "лаваш", "торт", "хлопья", "мюсли", "каша", "лапша", "спагетти", "оливк", "авокадо", "манго", "клубник", "малин", "черник", "арбуз", "дыня", "персик", "слива", "вишня", "черешня", "гранат", "киви", "ананас", "грейпфрут", "сельдерей", "брокколи", "кабачок", "баклажан", "свекл", "редис", "салат", "шпинат", "гриб", "шампиньон", "винa"] }
+      ];
+      function guessSectionId(name) {
+        var n = norm(name);
+        for (var i = 0; i < SECTION_HINTS.length; i++) {
+          var hint = SECTION_HINTS[i];
+          var hit = hint.words.some(function (w) { return n.indexOf(w) !== -1; });
+          if (hit) {
+            var sec = state.sections.filter(function (s) {
+              var sn = norm(s.name);
+              return hint.keys.some(function (k) { return sn.indexOf(k) !== -1; });
+            })[0];
+            if (sec) return sec.id;
+          }
+        }
+        var misc = state.sections.filter(function (s) {
+          var sn = norm(s.name);
+          return sn.indexOf("разное") !== -1 || sn.indexOf("прочее") !== -1 || sn.indexOf("другое") !== -1;
+        })[0];
+        return misc ? misc.id : null;
+      }
+
+      /* ================= Todoist API ================= */
+      function api(path, options) {
+        options = options || {};
+        var headers = { "Authorization": "Bearer " + state.token };
+        if (options.body) headers["Content-Type"] = "application/json";
+        return fetch(API + path, {
+          method: options.method || "GET",
+          headers: headers,
+          body: options.body ? JSON.stringify(options.body) : undefined
+        }).then(function (res) {
+          if (res.status === 204) return null;
+          return res.text().then(function (text) {
+            var data = null;
+            try { data = text ? JSON.parse(text) : null; } catch (e) { /* plain text */ }
+            if (!res.ok) {
+              var err = new Error("Todoist: " + res.status + (data && data.error ? " — " + data.error : ""));
+              err.status = res.status;
+              throw err;
+            }
+            return data;
+          });
+        });
+      }
+      function apiAll(path) {
+        var results = [];
+        function page(cursor) {
+          var sep = path.indexOf("?") === -1 ? "?" : "&";
+          var url = cursor ? path + sep + "cursor=" + encodeURIComponent(cursor) : path;
+          return api(url).then(function (data) {
+            if (Array.isArray(data)) return data;
+            if (data && Array.isArray(data.results)) {
+              results = results.concat(data.results);
+              if (data.next_cursor) return page(data.next_cursor);
+              return results;
+            }
+            return results;
+          });
+        }
+        return page(null);
+      }
+
+      /* ================= Status ================= */
+      function setStatus(text, type) {
+        var el = $("status");
+        el.className = type || "";
+        $("statusMark").textContent = type === "error" ? "!" : type === "info" ? "…" : "✓";
+        $("statusText").textContent = text;
+      }
+      function buzz() { if (navigator.vibrate) navigator.vibrate(40); }
+
+      /* ================= Rendering ================= */
+      function render() {
+        var list = $("list");
+        var remaining = state.tasks.length;
+        $("headerSub").textContent = "Todoist · «Покупки» · осталось: " + remaining;
+        $("boughtLabel").textContent = "Куплено (" + state.bought.length + ")";
+
+        var boughtHtml = state.bought.map(function (b) {
+          return '<div class="bought-item"><span class="name">' + esc(b.name) + '</span>' +
+            (b.qtyText ? '<span class="qty">' + esc(b.qtyText) + "</span>" : "") +
+            '<button class="restore" type="button" data-restore="' + esc(b.id) + '">Вернуть</button></div>';
+        }).join("");
+        $("boughtList").innerHTML = boughtHtml || '<div class="bought-item"><span class="name" style="text-decoration:none">Пока ничего не куплено</span></div>';
+
+        if (state.loading && !state.tasks.length) {
+          list.innerHTML = '<div class="loading">Загружаю список из Todoist…</div>';
+          return;
+        }
+        if (!state.tasks.length) {
+          list.innerHTML = '<div class="empty">Список пуст — всё куплено.<br>Скажи «добавь …», чтобы добавить пункт.</div>';
+          return;
+        }
+        var bySection = {};
+        state.tasks.forEach(function (t) {
+          var key = t.section_id || "";
+          (bySection[key] = bySection[key] || []).push(t);
+        });
+        function sortTasks(arr) {
+          return arr.slice().sort(function (a, b) {
+            return (a.child_order || a.order || 0) - (b.child_order || b.order || 0);
+          });
+        }
+        function itemHtml(t) {
+          var item = parseItem(t.content);
+          return '<div class="item" data-id="' + esc(t.id) + '">' +
+            '<button class="check" type="button" data-check="' + esc(t.id) + '" aria-label="Отметить купленным: ' + esc(item.name) + '"><span class="box">✓</span></button>' +
+            '<span class="name">' + esc(item.name) + "</span>" +
+            (item.qtyText ? '<span class="qty">' + esc(item.qtyText) + "</span>" : "") +
+            "</div>";
+        }
+        var html = "";
+        var rendered = {};
+        state.sections.slice().sort(function (a, b) {
+          return (a.section_order || a.order || 0) - (b.section_order || b.order || 0);
+        }).forEach(function (sec) {
+          var arr = bySection[sec.id];
+          if (!arr || !arr.length) return;
+          rendered[sec.id] = true;
+          html += '<section class="group"><h2>' + esc(sec.name) + "</h2>" + sortTasks(arr).map(itemHtml).join("") + "</section>";
+        });
+        var rest = [];
+        Object.keys(bySection).forEach(function (key) {
+          if (!rendered[key]) rest = rest.concat(bySection[key]);
+        });
+        if (rest.length) {
+          html += '<section class="group">' + (html ? "<h2>Ещё</h2>" : "") + sortTasks(rest).map(itemHtml).join("") + "</section>";
+        }
+        list.innerHTML = html;
+      }
+
+      function renderLoadError(message) {
+        $("list").innerHTML = '<div class="load-error">' + esc(message) +
+          '<br><button type="button" id="retryBtn">Повторить</button></div>';
+        $("retryBtn").addEventListener("click", function () { refresh(true); });
+      }
+
+      /* ================= Loading / sync ================= */
+      function findProject() {
+        return apiAll("/projects").then(function (projects) {
+          var p = projects.filter(function (x) { return norm(x.name) === "покупки"; })[0] ||
+                  projects.filter(function (x) { return norm(x.name).indexOf("покуп") !== -1; })[0];
+          if (!p) throw new Error("В Todoist не нашёлся проект «Покупки». Создай проект с таким именем и нажми «Повторить».");
+          state.project = p;
+          return p;
+        });
+      }
+      function refresh(manual) {
+        if (!state.token || state.loading) return Promise.resolve();
+        state.loading = true;
+        $("refreshBtn").classList.add("spinning");
+        render();
+        var chain = state.project ? Promise.resolve(state.project) : findProject();
+        return chain.then(function (project) {
+          return Promise.all([
+            apiAll("/sections?project_id=" + encodeURIComponent(project.id)),
+            apiAll("/tasks?project_id=" + encodeURIComponent(project.id))
+          ]);
+        }).then(function (res) {
+          state.sections = res[0] || [];
+          state.tasks = (res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; });
+          var activeIds = {};
+          state.tasks.forEach(function (t) { activeIds[t.id] = true; });
+          state.bought = state.bought.filter(function (b) { return !activeIds[b.id]; });
+          state.loading = false;
+          $("refreshBtn").classList.remove("spinning");
+          render();
+          if (manual) setStatus("Список обновлён. Осталось купить: " + state.tasks.length + ".");
+        }).catch(function (err) {
+          state.loading = false;
+          $("refreshBtn").classList.remove("spinning");
+          if (err.status === 401 || err.status === 403) {
+            showSetup("Todoist не принял токен. Проверь, что скопировал его целиком, и вставь ещё раз.", true);
+            return;
+          }
+          if (!state.tasks.length) {
+            renderLoadError("Не удалось загрузить список. Проверь интернет и нажми «Повторить». (" + err.message + ")");
+          } else {
+            render();
+            setStatus("Не удалось обновить список — показан последний загруженный. " + err.message, "error");
+          }
+        });
+      }
+
+      /* ================= Actions ================= */
+      function closeTask(task, opts) {
+        opts = opts || {};
+        var item = parseItem(task.content);
+        state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
+        state.bought.unshift({ id: task.id, name: item.name, qtyText: item.qtyText });
+        render();
+        return api("/tasks/" + encodeURIComponent(task.id) + "/close", { method: "POST" }).then(function () {
+          if (!opts.quiet) setStatus("В корзине: " + task.content + ". Осталось: " + state.tasks.length + ".");
+          buzz();
+        }).catch(function (err) {
+          state.bought = state.bought.filter(function (b) { return b.id !== task.id; });
+          state.tasks.push(task);
+          render();
+          setStatus("Не удалось отметить «" + item.name + "» в Todoist: " + err.message, "error");
+        });
+      }
+      function restoreTask(id) {
+        var entry = state.bought.filter(function (b) { return String(b.id) === String(id); })[0];
+        if (!entry) return;
+        state.bought = state.bought.filter(function (b) { return String(b.id) !== String(id); });
+        render();
+        api("/tasks/" + encodeURIComponent(id) + "/reopen", { method: "POST" }).then(function () {
+          setStatus("Вернула в список: " + entry.name + ".");
+          refresh(false);
+        }).catch(function (err) {
+          state.bought.unshift(entry);
+          render();
+          setStatus("Не удалось вернуть «" + entry.name + "»: " + err.message, "error");
+        });
+      }
+      function updateTaskContent(task, newContent, statusText) {
+        var old = task.content;
+        task.content = newContent;
+        render();
+        return api("/tasks/" + encodeURIComponent(task.id), { method: "POST", body: { content: newContent } }).then(function () {
+          setStatus(statusText);
+          buzz();
+        }).catch(function (err) {
+          task.content = old;
+          render();
+          setStatus("Не удалось обновить в Todoist: " + err.message, "error");
+        });
+      }
+      function addTask(name, qty, root) {
+        var content = buildContent(name, qty, root);
+        var body = { content: content, project_id: state.project.id };
+        var sectionId = guessSectionId(name);
+        if (sectionId) body.section_id = sectionId;
+        return api("/tasks", { method: "POST", body: body }).then(function () {
+          setStatus("Добавлено: " + content + ".");
+          buzz();
+          refresh(false);
+        }).catch(function (err) {
+          setStatus("Не удалось добавить «" + content + "»: " + err.message, "error");
+        });
+      }
+
+      // Convert a spoken quantity into the item's unit; null if incompatible.
+      function convertQty(qty, fromRoot, toRoot) {
+        if (!fromRoot || !toRoot || fromRoot === toRoot) return qty;
+        var families = [{ "кг": 1000, "г": 1 }, { "л": 1000, "мл": 1 }];
+        for (var i = 0; i < families.length; i++) {
+          var f = families[i];
+          if (f[fromRoot] && f[toRoot]) return qty * f[fromRoot] / f[toRoot];
+        }
+        return null;
+      }
+
+      function handleTaken(name, qty, root) {
+        var task = findTask(name);
+        if (!task) {
+          setStatus("Не нашла «" + name + "» в списке. Скажи «добавь " + name + "», если надо добавить.", "error");
+          return;
+        }
+        var item = parseItem(task.content);
+        if (qty != null && item.qty != null) {
+          var taken = convertQty(qty, root, item.root);
+          if (taken == null) {
+            setStatus("В списке «" + task.content + "», а ты сказал количество в других единицах — не стала отмечать.", "error");
+            return;
+          }
+          var left = Math.round((item.qty - taken) * 100) / 100;
+          if (left > 0) {
+            var newContent = buildContent(item.name, left, item.root);
+            updateTaskContent(task, newContent,
+              "Взято: " + qtyText(taken, item.root) + " — " + item.name + ". Осталось купить: " + qtyText(left, item.root) + ".");
+            return;
+          }
+        }
+        closeTask(task);
+      }
+      function handleAdd(name, qty, root) {
+        var existing = findTask(name);
+        if (existing && qty != null) {
+          var item = parseItem(existing.content);
+          if (item.qty != null) {
+            var add = convertQty(qty, root, item.root);
+            if (add != null) {
+              var total = Math.round((item.qty + add) * 100) / 100;
+              var newContent = buildContent(item.name, total, item.root);
+              updateTaskContent(existing, newContent, "Уже было в списке — увеличила: " + newContent + ".");
+              return;
+            }
+          }
+        }
+        if (existing && qty == null) {
+          setStatus("«" + parseItem(existing.content).name + "» уже в списке.");
+          return;
+        }
+        addTask(name, qty, root);
+      }
+
+      /* ================= Voice command parsing ================= */
+      function processCommand(raw) {
+        var text = norm(raw).replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        text = text.replace(/^(пожалуйста|муся)[, ]+/, "").replace(/[, ]+пожалуйста$/, "");
+
+        var action = null;
+        var rest = text;
+        var addMatch = rest.match(/^(добавь|добавить|добавьте|купи|купить|купите|надо купить|нужно купить|надо|нужно|запиши|положи в список|в список)\s+/);
+        if (addMatch) {
+          action = "add";
+          rest = rest.slice(addMatch[0].length);
+        } else if (/(^|\s)(уже\s+)?в корзин(е|у)(\s|$)/.test(rest)) {
+          action = "taken";
+          rest = rest.replace(/\s*(уже\s+)?в корзин(е|у)\s*/g, " ").replace(/\s+/g, " ").trim();
+          rest = rest.replace(/^(взял|взяла|взяли|купил|купила|купили|положил|положила|положили)\s+/, "");
+        } else {
+          var takenMatch = rest.match(/^(уже\s+)?(взял|взяла|взяли|купил|купила|купили|положил|положила|положили|отметь|отметить|готово)\s+/);
+          if (takenMatch) {
+            action = "taken";
+            rest = rest.slice(takenMatch[0].length);
+          } else {
+            var tailMatch = rest.match(/\s+(уже\s+)?(взял|взяла|купил|купила|готово)$/);
+            if (tailMatch) {
+              action = "taken";
+              rest = rest.slice(0, rest.length - tailMatch[0].length);
+            }
+          }
+        }
+
+        var q = extractQty(rest);
+        var name = q ? q.rest : rest;
+        name = name.replace(/^(ещё|еще)\s+/, "").trim();
+        if (!name) {
+          setStatus("Не поняла, что именно. Скажи, например: «добавь молоко 2 литра».", "error");
+          return;
+        }
+        if (!action) action = findTask(name) ? "taken" : "add";
+        if (action === "add") handleAdd(name, q ? q.qty : null, q ? q.root : null);
+        else handleTaken(name, q ? q.qty : null, q ? q.root : null);
+      }
+
+      /* ================= Speech recognition ================= */
+      function startListening() {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          setStatus("Этот браузер не умеет распознавать речь. Открой страницу в Chrome на Android — там кнопка заработает.", "error");
+          return;
+        }
+        if (state.listening) {
+          try { state.recognition.stop(); } catch (e) { /* already stopped */ }
+          return;
+        }
+        var rec = new SR();
+        state.recognition = rec;
+        state.gotFinal = false;
+        rec.lang = "ru-RU";
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+
+        rec.onstart = function () {
+          state.listening = true;
+          $("micBtn").classList.add("listening");
+          $("micLabel").textContent = "Слушаю… говори";
+          setStatus("Слушаю…", "info");
+        };
+        rec.onresult = function (event) {
+          var interim = "", finalText = "";
+          for (var i = event.resultIndex; i < event.results.length; i++) {
+            var r = event.results[i];
+            if (r.isFinal) finalText += r[0].transcript;
+            else interim += r[0].transcript;
+          }
+          if (interim) setStatus("Слушаю: «" + interim + "»", "info");
+          if (finalText.trim()) {
+            state.gotFinal = true;
+            setStatus("Команда: «" + finalText.trim() + "»", "info");
+            processCommand(finalText);
+          }
+        };
+        rec.onerror = function (event) {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            setStatus("Нет доступа к микрофону. В Chrome нажми значок слева от адреса (или ⋮ → «Настройки сайта») → «Микрофон» → «Разрешить», затем нажми кнопку ещё раз.", "error");
+          } else if (event.error === "no-speech") {
+            setStatus("Не расслышала. Нажми кнопку и скажи команду ещё раз.", "error");
+          } else if (event.error === "network") {
+            setStatus("Распознаванию речи нужен интернет — проверь соединение и попробуй ещё раз.", "error");
+          } else if (event.error !== "aborted") {
+            setStatus("Ошибка микрофона (" + event.error + "). Нажми кнопку ещё раз.", "error");
+          }
+        };
+        rec.onend = function () {
+          state.listening = false;
+          $("micBtn").classList.remove("listening");
+          $("micLabel").textContent = "Нажми и говори";
+        };
+        try {
+          rec.start();
+        } catch (e) {
+          setStatus("Не удалось включить микрофон. Нажми кнопку ещё раз.", "error");
+        }
+      }
+
+      /* ================= Setup screen ================= */
+      function showSetup(errorText, isReconnect) {
+        $("app").hidden = true;
+        $("setup").classList.add("show");
+        $("setupTitle").textContent = isReconnect ? "Подключить Todoist заново" : "Подключить Todoist";
+        $("setupSecondary").classList.toggle("show", !!state.token);
+        var err = $("setupError");
+        if (errorText) { err.textContent = errorText; err.style.display = "block"; }
+        else err.style.display = "none";
+        $("tokenInput").value = "";
+      }
+      function showApp() {
+        $("setup").classList.remove("show");
+        $("app").hidden = false;
+      }
+      function connect() {
+        var token = $("tokenInput").value.trim();
+        var err = $("setupError");
+        if (!token) {
+          err.textContent = "Вставь токен из настроек Todoist (Интеграции → Разработчик).";
+          err.style.display = "block";
+          return;
+        }
+        var btn = $("connectBtn");
+        btn.disabled = true;
+        btn.textContent = "Проверяю…";
+        err.style.display = "none";
+        state.token = token;
+        state.project = null;
+        findProject().then(function () {
+          try { localStorage.setItem(TOKEN_KEY, token); } catch (e) { /* private mode */ }
+          btn.disabled = false;
+          btn.textContent = "Подключить";
+          showApp();
+          setStatus("Todoist подключён. Нажми кнопку и скажи команду.");
+          refresh(false);
+        }).catch(function (e) {
+          btn.disabled = false;
+          btn.textContent = "Подключить";
+          if (e.status === 401 || e.status === 403) {
+            err.textContent = "Todoist не принял этот токен. Проверь, что скопировал его целиком, без пробелов.";
+          } else {
+            err.textContent = "Не удалось подключиться: " + e.message + ". Проверь интернет и попробуй ещё раз.";
+          }
+          err.style.display = "block";
+        });
+      }
+
+      /* ================= Install hint ================= */
+      function maybeShowInstallHint() {
+        var standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+        var dismissed = false;
+        try { dismissed = localStorage.getItem(INSTALL_HINT_KEY) === "1"; } catch (e) { /* ignore */ }
+        if (!standalone && !dismissed) $("installHint").classList.add("show");
+      }
+
+      /* ================= Wire up ================= */
+      $("connectBtn").addEventListener("click", connect);
+      $("tokenInput").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") connect();
+      });
+      $("setupCancel").addEventListener("click", function () {
+        if (state.token) { showApp(); refresh(false); }
+      });
+      $("setupDisconnect").addEventListener("click", function () {
+        try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ }
+        state.token = null;
+        state.project = null;
+        state.tasks = [];
+        state.sections = [];
+        state.bought = [];
+        showSetup(null, false);
+      });
+      $("settingsBtn").addEventListener("click", function () { showSetup(null, true); });
+      $("refreshBtn").addEventListener("click", function () { refresh(true); });
+      $("micBtn").addEventListener("click", startListening);
+      $("boughtToggle").addEventListener("click", function () {
+        var list = $("boughtList");
+        var open = list.classList.toggle("open");
+        $("boughtToggle").classList.toggle("open", open);
+        $("boughtToggle").setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      $("list").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-check]");
+        if (!btn) return;
+        var id = btn.getAttribute("data-check");
+        var task = state.tasks.filter(function (t) { return String(t.id) === String(id); })[0];
+        if (!task) return;
+        var row = btn.closest(".item");
+        if (row) row.classList.add("done");
+        setTimeout(function () { closeTask(task); }, 320);
+      });
+      $("boughtList").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-restore]");
+        if (btn) restoreTask(btn.getAttribute("data-restore"));
+      });
+      $("installDismiss").addEventListener("click", function () {
+        $("installHint").classList.remove("show");
+        try { localStorage.setItem(INSTALL_HINT_KEY, "1"); } catch (e) { /* ignore */ }
+      });
+      // Keep the list fresh while shopping (wife may add items meanwhile).
+      setInterval(function () {
+        if (state.token && !state.listening && !document.hidden && $("app").hidden === false) {
+          refresh(false);
+        }
+      }, 30000);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && state.token && $("app").hidden === false) refresh(false);
+      });
+
+      /* ================= Init ================= */
+      try { state.token = localStorage.getItem(TOKEN_KEY); } catch (e) { state.token = null; }
+      if (state.token) {
+        showApp();
+        maybeShowInstallHint();
+        render();
+        refresh(false);
+      } else {
+        showSetup(null, false);
+      }
+    </script>
+  </body>
+</html>
