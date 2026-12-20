@@ -28,12 +28,12 @@
       header {
         position: sticky; top: 0; z-index: 5;
         display: flex; align-items: center; gap: 8px;
-        padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 8px;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 6px;
         background: rgba(0,0,0,.92);
         border-bottom: 1px solid #1c1c1c;
       }
       header .titles { flex: 1; min-width: 0; }
-      header h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 1.15; }
+      header h1 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.15; }
       header .sub { color: #9a9a9a; font-size: 14px; margin-top: 2px; }
       .icon-btn {
         width: 44px; height: 44px; flex: none;
@@ -67,8 +67,8 @@
       }
 
       /* ---------- List ---------- */
-      main { padding: 6px 16px 340px; max-width: 640px; margin: 0 auto; width: 100%; }
-      section.group { margin-top: 22px; }
+      main { padding: 2px 16px 170px; max-width: 640px; margin: 0 auto; width: 100%; }
+      section.group { margin-top: 14px; }
       section.group h2 {
         margin: 0 0 4px; font-size: 22px; font-weight: 700;
       }
@@ -114,9 +114,9 @@
       #dock {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
         background: linear-gradient(to bottom, rgba(0,0,0,0), #000 26px);
-        padding: 30px 16px calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        padding: 18px 16px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
-      #dockInner { max-width: 640px; margin: 0 auto; }
+      #dockInner { max-width: 640px; margin: 0 auto; position: relative; }
       #boughtToggle {
         width: 100%; display: flex; align-items: center; justify-content: space-between;
         background: transparent; border: 0; color: #cfcfcf;
@@ -139,16 +139,19 @@
         font-size: 15px; padding: 7px 14px; min-height: 38px;
       }
       #status {
+        position: absolute; left: 16px; right: 16px; bottom: calc(100% + 6px);
         display: flex; gap: 9px; align-items: flex-start;
-        margin-top: 8px; padding: 12px 14px;
+        padding: 12px 14px;
         background: #0c2a18; border-radius: 12px;
         color: #4ade80; font-size: 17px; line-height: 1.4;
-        min-height: 48px;
+        opacity: 0; pointer-events: none; transition: opacity .3s;
+        box-shadow: 0 8px 28px rgba(0,0,0,.55);
       }
+      #status.show { opacity: 1; }
       #status .mark { flex: none; font-weight: 700; }
       #status.error { background: #2b1212; color: #fca5a5; }
       #status.info { background: #14202e; color: #93c5fd; }
-      #micWrap { display: flex; flex-direction: column; align-items: center; margin-top: 16px; }
+      #micWrap { display: flex; flex-direction: column; align-items: center; margin-top: 4px; }
       #micBtn {
         width: 96px; height: 96px; border-radius: 50%;
         background: #2f7bff; border: 0; color: #fff;
@@ -162,7 +165,7 @@
         0% { box-shadow: 0 0 0 0 rgba(229,72,77,.55); }
         100% { box-shadow: 0 0 0 26px rgba(229,72,77,0); }
       }
-      #micLabel { margin-top: 9px; font-size: 18px; color: #fff; }
+      #micLabel { margin-top: 5px; font-size: 15px; color: #bbb; min-height: 19px; }
       .examples { margin-top: 6px; font-size: 14px; color: #7d7d7d; text-align: center; line-height: 1.45; }
 
       /* ---------- Token / settings ---------- */
@@ -269,8 +272,7 @@
             <button id="micBtn" type="button" aria-label="Нажми и говори: голосовая команда">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15z"/><path d="M17.5 11.5a.75.75 0 0 1 1.5 0 7 7 0 0 1-6.25 6.96V21a.75.75 0 0 1-1.5 0v-2.54A7 7 0 0 1 5 11.5a.75.75 0 0 1 1.5 0 5.5 5.5 0 0 0 11 0z"/></svg>
             </button>
-            <div id="micLabel">Нажми и говори</div>
-            <div class="examples">«добавь молоко 2 литра» · «молоко в корзине» · «купил 1 пачку сахара»</div>
+            <div id="micLabel"></div>
           </div>
         </div>
       </div>
@@ -529,11 +531,15 @@
       }
 
       /* ================= Status ================= */
+      var statusTimer = null;
       function setStatus(text, type) {
         var el = $("status");
-        el.className = type || "";
+        el.className = (type || "") + " show";
         $("statusMark").textContent = type === "error" ? "!" : type === "info" ? "…" : "✓";
         $("statusText").textContent = text;
+        if (statusTimer) clearTimeout(statusTimer);
+        var delay = type === "error" ? 6000 : type === "info" ? 4000 : 2500;
+        statusTimer = setTimeout(function () { el.classList.remove("show"); }, delay);
       }
       function buzz() { if (navigator.vibrate) navigator.vibrate(40); }
 
@@ -861,7 +867,7 @@
         rec.onend = function () {
           state.listening = false;
           $("micBtn").classList.remove("listening");
-          $("micLabel").textContent = "Нажми и говори";
+          $("micLabel").textContent = "";
         };
         try {
           rec.start();
