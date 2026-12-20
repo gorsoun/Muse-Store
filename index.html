@@ -262,11 +262,6 @@
 
       <div id="dock">
         <div id="dockInner">
-          <button id="boughtToggle" type="button" aria-expanded="false">
-            <span id="boughtLabel">Куплено (0)</span>
-            <span class="chev" aria-hidden="true">▾</span>
-          </button>
-          <div id="boughtList"></div>
           <div id="status" role="status"><span class="mark" id="statusMark">✓</span><span id="statusText">Готово. Нажми кнопку и скажи команду.</span></div>
           <div id="micWrap">
             <button id="micBtn" type="button" aria-label="Нажми и говори: голосовая команда">
@@ -405,8 +400,9 @@
       }
 
       // "Сахар — 2 пачки" -> {name:"Сахар", qty:2, root:"пачк", qtyText:"2 пачки"}
+      function isDone(task) { return /^✓\s/.test(String(task.content || "")); }
       function parseItem(content) {
-        var s = String(content || "").trim();
+        var s = String(content || "").trim().replace(/^✓\s+/, "");
         var parts = s.split(/\s+[—–-]\s+/);
         if (parts.length > 1) {
           var tail = parts.slice(1).join(" — ").trim();
@@ -529,6 +525,7 @@
         if (!qTokens.length) return null;
         var best = null, bestScore = 0;
         state.tasks.forEach(function (t) {
+          if (isDone(t)) return;
           var item = parseItem(t.content);
           var tTokens = norm(item.name).split(/\s+/).filter(Boolean).map(stem);
           var score = 0, matched = 0;
@@ -629,16 +626,9 @@
       /* ================= Rendering ================= */
       function render() {
         var list = $("list");
-        var remaining = state.tasks.length;
-        $("headerSub").textContent = "Todoist · «Покупки» · осталось: " + remaining;
-        $("boughtLabel").textContent = "Куплено (" + state.bought.length + ")";
-
-        var boughtHtml = state.bought.map(function (b) {
-          return '<div class="bought-item"><span class="name">' + esc(b.name) + '</span>' +
-            (b.qtyText ? '<span class="qty">' + esc(b.qtyText) + "</span>" : "") +
-            '<button class="restore" type="button" data-restore="' + esc(b.id) + '">Вернуть</button></div>';
-        }).join("");
-        $("boughtList").innerHTML = boughtHtml || '<div class="bought-item"><span class="name" style="text-decoration:none">Пока ничего не куплено</span></div>';
+        var remaining = state.tasks.filter(function (t) { return !isDone(t); }).length;
+        var boughtCount = state.tasks.length - remaining;
+        $("headerSub").textContent = "Todoist · «Покупки» · осталось: " + remaining + (boughtCount ? " · куплено: " + boughtCount : "");
 
         if (state.loading && !state.tasks.length) {
           list.innerHTML = '<div class="loading">Загружаю список из Todoist…</div>';
@@ -660,7 +650,7 @@
         }
         function itemHtml(t) {
           var item = parseItem(t.content);
-          return '<div class="item" data-id="' + esc(t.id) + '">' +
+          return '<div class="item' + (isDone(t) ? " done" : "") + '" data-id="' + esc(t.id) + '">' +
             '<button class="check" type="button" data-check="' + esc(t.id) + '" aria-label="Отметить купленным: ' + esc(item.name) + '"><span class="box">✓</span></button>' +
             '<span class="name">' + esc(item.name) + "</span>" +
             (item.qtyText ? '<span class="qty">' + esc(item.qtyText) + "</span>" : "") +
@@ -716,9 +706,6 @@
         }).then(function (res) {
           state.sections = res[0] || [];
           state.tasks = (res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; });
-          var activeIds = {};
-          state.tasks.forEach(function (t) { activeIds[t.id] = true; });
-          state.bought = state.bought.filter(function (b) { return !activeIds[b.id]; });
           state.loading = false;
           $("refreshBtn").classList.remove("spinning");
           render();
@@ -741,34 +728,15 @@
 
       /* ================= Actions ================= */
       function closeTask(task, opts) {
-        opts = opts || {};
+        // Купленное не удаляем: помечаем галочкой прямо в Todoist,
+        // пункт остаётся в списке перечёркнутым. Повторное нажатие снимает отметку.
         var item = parseItem(task.content);
-        state.tasks = state.tasks.filter(function (t) { return t.id !== task.id; });
-        state.bought.unshift({ id: task.id, name: item.name, qtyText: item.qtyText });
-        render();
-        return api("/tasks/" + encodeURIComponent(task.id) + "/close", { method: "POST" }).then(function () {
-          if (!opts.quiet) setStatus("В корзине: " + task.content + ". Осталось: " + state.tasks.length + ".");
-          buzz();
-        }).catch(function (err) {
-          state.bought = state.bought.filter(function (b) { return b.id !== task.id; });
-          state.tasks.push(task);
-          render();
-          setStatus("Не удалось отметить «" + item.name + "» в Todoist: " + err.message, "error");
-        });
-      }
-      function restoreTask(id) {
-        var entry = state.bought.filter(function (b) { return String(b.id) === String(id); })[0];
-        if (!entry) return;
-        state.bought = state.bought.filter(function (b) { return String(b.id) !== String(id); });
-        render();
-        api("/tasks/" + encodeURIComponent(id) + "/reopen", { method: "POST" }).then(function () {
-          setStatus("Вернула в список: " + entry.name + ".");
-          refresh(false);
-        }).catch(function (err) {
-          state.bought.unshift(entry);
-          render();
-          setStatus("Не удалось вернуть «" + entry.name + "»: " + err.message, "error");
-        });
+        var done = isDone(task);
+        var newContent = done ? task.content.replace(/^✓\s+/, "") : "✓ " + task.content;
+        var remaining = state.tasks.filter(function (t) { return !isDone(t) && t.id !== task.id; }).length + (done ? 1 : 0);
+        updateTaskContent(task, newContent, done
+          ? "Вернула в список: " + item.name + "."
+          : "В корзине: " + item.name + ". Осталось: " + remaining + ".");
       }
       function updateTaskContent(task, newContent, statusText) {
         var old = task.content;
@@ -1036,25 +1004,13 @@
       $("settingsBtn").addEventListener("click", function () { showSetup(null, true); });
       $("refreshBtn").addEventListener("click", function () { refresh(true); });
       $("micBtn").addEventListener("click", startListening);
-      $("boughtToggle").addEventListener("click", function () {
-        var list = $("boughtList");
-        var open = list.classList.toggle("open");
-        $("boughtToggle").classList.toggle("open", open);
-        $("boughtToggle").setAttribute("aria-expanded", open ? "true" : "false");
-      });
       $("list").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-check]");
         if (!btn) return;
         var id = btn.getAttribute("data-check");
         var task = state.tasks.filter(function (t) { return String(t.id) === String(id); })[0];
         if (!task) return;
-        var row = btn.closest(".item");
-        if (row) row.classList.add("done");
-        setTimeout(function () { closeTask(task); }, 320);
-      });
-      $("boughtList").addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-restore]");
-        if (btn) restoreTask(btn.getAttribute("data-restore"));
+        closeTask(task);
       });
       $("installDismiss").addEventListener("click", function () {
         $("installHint").classList.remove("show");
