@@ -468,29 +468,49 @@
         "крема": "крем", "шампуня": "шампунь", "дезодоранта": "дезодорант",
         "мази": "мазь", "капель": "капли", "сиропа": "сироп"
       };
+      // Общие правила русского языка, а не список продуктов:
+      // после количества название звучит в родительном падеже,
+      // а в список нужен именительный.
+      function nounNominative(w) {
+        if (GENITIVE_NAMES[w]) return GENITIVE_NAMES[w];
+        if (/ек$/.test(w)) return w.replace(/ек$/, "ки");        // ножек -> ножки
+        if (/ов$/.test(w)) return w.replace(/ов$/, "ы");         // огурцов -> огурцы
+        if (/ей$/.test(w)) return w.replace(/ей$/, "и");         // сухарей -> сухари
+        if (/и$/.test(w)) return w.replace(/и$/, "а");           // водки -> водка
+        if (/ы$/.test(w)) return w.replace(/ы$/, "а");           // колбасы -> колбаса
+        if (/а$/.test(w)) return w.slice(0, -1);                 // соломона -> соломон, сахара -> сахар
+        if (/я$/.test(w)) return w.replace(/я$/, "й");           // чая -> чай
+        return w;
+      }
+      function adjNominative(w, feminine, neuter, plural) {
+        if (/ых$/.test(w)) return w.replace(/ых$/, "ые");        // куриных -> куриные
+        if (/их$/.test(w)) return w.replace(/их$/, "ие");        // свежих -> свежие
+        if (/ого$/.test(w)) return w.replace(/ого$/, neuter ? "ое" : "ый"); // копченого -> копченый, красного -> красное (вино)
+        if (/его$/.test(w)) return w.replace(/его$/, neuter ? "ее" : "ий");
+        if (/ой$/.test(w)) return w.replace(/ой$/, feminine ? "ая" : "ый"); // копченой -> копченая (рыба)
+        if (/ую$/.test(w)) return w.replace(/ую$/, "ая");
+        if (/юю$/.test(w)) return w.replace(/юю$/, "яя");
+        return null; // не похоже на прилагательное в родительном/винительном
+      }
       function normalizeName(name) {
         var n = String(name || "").trim().toLowerCase().replace(/ё/g, "е");
         if (!n) return name;
-        if (!/\s/.test(n)) return GENITIVE_NAMES[n] || name;
-        // «куриных ножек» -> «куриные ножки», «красного вина» -> «красное вино»
         var words = n.split(/\s+/);
+        if (words.length === 1) return nounNominative(words[0]);
         if (words.length !== 2) return name;
-        var adj = words[0], noun = GENITIVE_NAMES[words[1]] || words[1];
-        if (/ых$/.test(adj)) adj = adj.replace(/ых$/, "ые");
-        else if (/их$/.test(adj)) adj = adj.replace(/их$/, "ие");
-        else if (/ого$/.test(adj)) adj = adj.replace(/ого$/, "ое");
-        else if (/ой$/.test(adj)) adj = adj.replace(/ой$/, "ая");
-        else return name;
-        if (noun === words[1]) {
-          if (/ек$/.test(noun)) noun = noun.replace(/ек$/, "ки");
-          else if (/ов$/.test(noun)) noun = noun.replace(/ов$/, "ы");
-          else if (/ей$/.test(noun)) noun = noun.replace(/ей$/, "и");
-          else if (/а$/.test(noun) && /ое$/.test(adj)) noun = noun.replace(/а$/, "о");
+        // Порядок любой: «куриных ножек» и «соломона копченого»
+        for (var i = 0; i < 2; i++) {
+          var nounWord = words[1 - i];
+          var noun = nounNominative(nounWord);
+          var feminine = /а$/.test(noun) && !/а$/.test(nounWord.slice(0, -1) + "x");
+          var neuter = /о$/.test(noun) || /е$/.test(noun);
+          var adj = adjNominative(words[i], feminine, neuter, false);
+          if (adj) {
+            return i === 0 ? adj + " " + noun : noun + " " + adj;
+          }
         }
-        return adj + " " + noun;
+        return name;
       }
-
-
       /* ================= Name matching (Russian cases) ================= */
       function norm(s) { return String(s || "").toLowerCase().replace(/ё/g, "е").trim(); }
       function stem(word) {
