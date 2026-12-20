@@ -850,17 +850,17 @@
         if (addMatch) {
           action = "add";
           rest = rest.slice(addMatch[0].length);
-        } else if (/(^|\s)(уже\s+)?в корзин(е|у)(\s|$)/.test(rest)) {
+        } else if (/(^|\s)(уже\s+)?в (корзин(е|у|ке|ку)|коляск(е|у)|тележк(е|у)|сумке|пакете)(\s|$)/.test(rest)) {
           action = "taken";
-          rest = rest.replace(/\s*(уже\s+)?в корзин(е|у)\s*/g, " ").replace(/\s+/g, " ").trim();
+          rest = rest.replace(/\s*(уже\s+)?в (корзин(е|у|ке|ку)|коляск(е|у)|тележк(е|у)|сумке|пакете)\s*/g, " ").replace(/\s+/g, " ").trim();
           rest = rest.replace(/^(взял|взяла|взяли|купил|купила|купили|положил|положила|положили)\s+/, "");
         } else {
-          var takenMatch = rest.match(/^(уже\s+)?(взял|взяла|взяли|купил|купила|купили|положил|положила|положили|отметь|отметить|готово)\s+/);
+          var takenMatch = rest.match(/^(уже\s+)?(взял|взяла|взяли|купил|купила|купили|положил|положила|положили|отметь|отметить|готово|есть)\s+/);
           if (takenMatch) {
             action = "taken";
             rest = rest.slice(takenMatch[0].length);
           } else {
-            var tailMatch = rest.match(/\s+(уже\s+)?(взял|взяла|взято|купил|купила|куплен|куплена|куплено|куплены|готово)$/);
+            var tailMatch = rest.match(/\s+(уже\s+)?(взял|взяла|взято|купил|купила|куплен|куплена|куплено|куплены|положил|положила|готово|есть)$/);
             if (tailMatch) {
               action = "taken";
               rest = rest.slice(0, rest.length - tailMatch[0].length);
