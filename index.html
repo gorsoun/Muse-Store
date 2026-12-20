@@ -860,7 +860,7 @@
             action = "taken";
             rest = rest.slice(takenMatch[0].length);
           } else {
-            var tailMatch = rest.match(/\s+(уже\s+)?(взял|взяла|купил|купила|готово)$/);
+            var tailMatch = rest.match(/\s+(уже\s+)?(взял|взяла|взято|купил|купила|куплен|куплена|куплено|куплены|готово)$/);
             if (tailMatch) {
               action = "taken";
               rest = rest.slice(0, rest.length - tailMatch[0].length);
