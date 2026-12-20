@@ -400,9 +400,11 @@
       }
 
       // "Сахар — 2 пачки" -> {name:"Сахар", qty:2, root:"пачк", qtyText:"2 пачки"}
-      function isDone(task) { return /^✓\s/.test(String(task.content || "")); }
+      function isDone(task) {
+        return (task.labels || []).indexOf("куплено") !== -1 || /^✓/.test(String(task.content || ""));
+      }
       function parseItem(content) {
-        var s = String(content || "").trim().replace(/^✓\s+/, "");
+        var s = String(content || "").trim().replace(/^✓\s*/, "");
         var parts = s.split(/\s+[—–-]\s+/);
         if (parts.length > 1) {
           var tail = parts.slice(1).join(" — ").trim();
@@ -728,15 +730,30 @@
 
       /* ================= Actions ================= */
       function closeTask(task, opts) {
-        // Купленное не удаляем: помечаем галочкой прямо в Todoist,
-        // пункт остаётся в списке перечёркнутым. Повторное нажатие снимает отметку.
+        // Купленное не удаляем и не пишем галочку в название:
+        // отметка хранится меткой «куплено» в Todoist, пункт остаётся
+        // в списке перечёркнутым, чек-бокс отмечен. Повторное нажатие снимает.
         var item = parseItem(task.content);
         var done = isDone(task);
-        var newContent = done ? task.content.replace(/^✓\s+/, "") : "✓ " + task.content;
+        var labels = (task.labels || []).filter(function (l) { return l !== "куплено"; });
+        if (!done) labels.push("куплено");
+        var cleanContent = task.content.replace(/^✓\s*/, "");
         var remaining = state.tasks.filter(function (t) { return !isDone(t) && t.id !== task.id; }).length + (done ? 1 : 0);
-        updateTaskContent(task, newContent, done
-          ? "Вернула в список: " + item.name + "."
-          : "В корзине: " + item.name + ". Осталось: " + remaining + ".");
+        var oldLabels = task.labels, oldContent = task.content;
+        task.labels = labels; task.content = cleanContent;
+        render();
+        var ensureLabel = done ? Promise.resolve() :
+          api("/labels", { method: "POST", body: { name: "куплено" } }).catch(function () { /* метка уже есть */ });
+        ensureLabel.then(function () {
+          return api("/tasks/" + encodeURIComponent(task.id), { method: "POST", body: { content: cleanContent, labels: labels } });
+        }).then(function () {
+          setStatus(done ? "Вернула в список: " + item.name + "." : "В корзине: " + item.name + ". Осталось: " + remaining + ".");
+          buzz();
+        }).catch(function (err) {
+          task.labels = oldLabels; task.content = oldContent;
+          render();
+          setStatus("Не удалось отметить «" + item.name + "» в Todoist: " + err.message, "error");
+        });
       }
       function updateTaskContent(task, newContent, statusText) {
         var old = task.content;
