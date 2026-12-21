@@ -432,7 +432,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.23";
+      var APP_VERSION = "2026-12-21.24";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -1089,6 +1089,25 @@
         var key = standardSectionKey(name);
         return key ? standardSectionName(key) : name;
       }
+      // «Регулярное» holds the assistant's replenishment list with periods.
+      // It is service data, not shopping: hide it completely in Balabos.
+      var REGULAR_SECTION_NAMES = ["регулярное", "regular", "קבוע"];
+      function isRegularSectionName(name) {
+        return REGULAR_SECTION_NAMES.indexOf(normalizeSectionName(name)) !== -1;
+      }
+      function regularSectionIds(sections) {
+        var ids = {};
+        (sections || []).forEach(function (sec) {
+          if (isRegularSectionName(sec.name)) ids[String(sec.id)] = true;
+        });
+        return ids;
+      }
+      function visibleTasks(tasks, sections) {
+        var hidden = regularSectionIds(sections || state.sections);
+        return (tasks || []).filter(function (task) {
+          return !hidden[String(task.section_id || "")];
+        });
+      }
       function stem(word) {
         var w = norm(word).replace(/[^а-яa-z0-9-]/g, "");
         var endings = ["ого", "его", "ому", "ему", "ыми", "ов", "ев", "ам", "ям", "ах", "ях", "ую", "юю", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "а", "я", "у", "ю", "е", "и", "о", "ы", "й"];
@@ -1104,7 +1123,7 @@
         var qTokens = norm(queryName).split(/\s+/).filter(Boolean).map(stem);
         if (!qTokens.length) return null;
         var best = null, bestScore = 0;
-        state.tasks.forEach(function (t) {
+        visibleTasks(state.tasks).forEach(function (t) {
           if (isDone(t)) return;
           var item = parseItem(t.content);
           var tTokens = norm(item.name).split(/\s+/).filter(Boolean).map(stem);
@@ -1954,6 +1973,7 @@
           var hit = hint.words.some(function (w) { return n.indexOf(w) !== -1; });
           if (hit) {
             var sec = state.sections.filter(function (s) {
+              if (isRegularSectionName(s.name)) return false;
               if (standardSectionKey(s.name) === hint.section) return true;
               var sn = norm(s.name);
               return hint.keys.some(function (k) { return sn.indexOf(k) !== -1; });
@@ -1962,6 +1982,7 @@
           }
         }
         var misc = state.sections.filter(function (s) {
+          if (isRegularSectionName(s.name)) return false;
           return standardSectionKey(s.name) === "products" || norm(s.name).indexOf("продукт") !== -1;
         })[0];
         return misc ? misc.id : null;
@@ -2029,20 +2050,21 @@
       /* ================= Rendering ================= */
       function render() {
         var list = $("list");
-        var remaining = state.tasks.filter(function (t) { return !isDone(t); }).length;
-        var boughtCount = state.tasks.length - remaining;
+        var tasks = visibleTasks(state.tasks);
+        var remaining = tasks.filter(function (t) { return !isDone(t); }).length;
+        var boughtCount = tasks.length - remaining;
         $("headerSub").textContent = "Todoist · «" + t("projectName") + "» · " + t("left") + ": " + remaining + (boughtCount ? " · " + t("bought") + ": " + boughtCount : "");
 
-        if (state.loading && !state.tasks.length) {
+        if (state.loading && !tasks.length) {
           list.innerHTML = '<div class="loading">' + esc(t("loading")) + '</div>';
           return;
         }
-        if (!state.tasks.length) {
+        if (!tasks.length) {
           list.innerHTML = '<div class="empty">' + esc(t("empty")) + '<br>' + esc(t("emptyHint")) + '</div>';
           return;
         }
         var bySection = {};
-        state.tasks.forEach(function (t) {
+        tasks.forEach(function (t) {
           var key = t.section_id || "";
           (bySection[key] = bySection[key] || []).push(t);
         });
@@ -2064,6 +2086,7 @@
         state.sections.slice().sort(function (a, b) {
           return (a.section_order || a.order || 0) - (b.section_order || b.order || 0);
         }).forEach(function (sec) {
+          if (isRegularSectionName(sec.name)) { rendered[sec.id] = true; return; }
           var arr = bySection[sec.id];
           if (!arr || !arr.length) return;
           rendered[sec.id] = true;
@@ -2131,7 +2154,7 @@
           var sec = state.sections.filter(function (x) { return standardSectionKey(x.name) === "products"; })[0];
           return apiAll("/tasks?project_id=" + encodeURIComponent(project.id)).then(function (tasks) {
             var have = {};
-            (tasks || []).forEach(function (task) { have[norm(parseItem(task.content).name)] = true; });
+            visibleTasks(tasks || []).forEach(function (task) { have[norm(parseItem(task.content).name)] = true; });
             var items = (STARTER_ITEMS[uiLang] || STARTER_ITEMS.ru).filter(function (n) { return !have[norm(n)]; });
             var chain = Promise.resolve();
             items.forEach(function (name) {
@@ -2172,7 +2195,7 @@
           ]);
         }).then(function (res) {
           state.sections = res[0] || [];
-          state.tasks = (res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; });
+          state.tasks = visibleTasks((res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; }), state.sections);
           state.loading = false;
           $("refreshBtn").classList.remove("spinning");
           render();
@@ -2439,7 +2462,7 @@
 
       /* ================= Refresh + remove bought ================= */
       function removeBoughtTasks(tasks) {
-        var bought = (tasks || []).filter(function (task) { return isDone(task); });
+        var bought = visibleTasks(tasks || []).filter(function (task) { return isDone(task); });
         var chain = Promise.resolve();
         bought.forEach(function (task) {
           chain = chain.then(function () {
@@ -2840,7 +2863,7 @@
             ensureProject().then(function(project){
               return apiAll("/tasks?project_id="+encodeURIComponent(project.id));
             }).then(function(tasks){
-              $("syncResult").textContent = t("syncOk") + (tasks||[]).length + ".";
+              $("syncResult").textContent = t("syncOk") + visibleTasks(tasks||[]).length + ".";
               refresh(false);
             }).catch(function(e){ $("syncResult").textContent = e.message; });
           });
