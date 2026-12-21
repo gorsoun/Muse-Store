@@ -284,15 +284,9 @@
       }
       #menu button.menu-item:active { background: #22304a; }
       #menu .menu-sep { height: 1px; background: #26334a; margin: 6px 4px; }
-      #langPanel { display: none; padding: 4px 12px 10px; }
-      #langPanel.show { display: block; }
-      #langPanel .lang-label { font-size: 14px; color: #9a9a9a; margin: 8px 0 6px; }
-      #langPanel .lang-row { display: flex; gap: 8px; }
-      #langPanel .lang-row button {
         flex: 1; background: #0a1120; color: #d7e2f2; border: 1px solid #3b4c6e;
         border-radius: 10px; font-size: 16px; padding: 10px 4px; min-height: 46px;
       }
-      #langPanel .lang-row button.on { background: #2f7bff; border-color: #2f7bff; color: #fff; font-weight: 700; }
       .about-text { font-size: 17px; line-height: 1.55; color: #d7e2f2; margin: 0 0 14px; }
       .about-version { color: #9a9a9a; font-size: 15px; margin: -8px 0 14px; }
       .qr-box { background: #fff; border-radius: 16px; padding: 14px; width: min(72vw, 280px); margin: 6px auto 14px; }
@@ -328,21 +322,6 @@
             <button class="menu-item" id="menuCheckVersion" type="button" role="menuitem"></button>
             <button class="menu-item" id="menuUpdate" type="button" role="menuitem"></button>
             <div class="menu-sep"></div>
-            <button class="menu-item" id="menuLang" type="button" role="menuitem" aria-expanded="false"><span></span><span aria-hidden="true">›</span></button>
-            <div id="langPanel">
-              <div class="lang-label" id="langUiLabel"></div>
-              <div class="lang-row" id="langUiRow">
-                <button type="button" data-uilang="ru">Русский</button>
-                <button type="button" data-uilang="en">English</button>
-                <button type="button" data-uilang="he">עברית</button>
-              </div>
-              <div class="lang-label" id="langVoiceLabel"></div>
-              <div class="lang-row" id="langVoiceRow">
-                <button type="button" data-voicelang="ru-RU">Русский</button>
-                <button type="button" data-voicelang="en-US">English</button>
-                <button type="button" data-voicelang="he-IL">עברית</button>
-              </div>
-            </div>
             <button class="menu-item" id="menuSettings" type="button" role="menuitem"></button>
             <div class="menu-sep"></div>
             <button class="menu-item" id="menuInstallOther" type="button" role="menuitem"></button>
@@ -436,7 +415,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.2";
+      var APP_VERSION = "2026-12-21.4";
       var APP_URL = "https://gorsoun.github.io/Muse-Store/";
       var API = "https://api.todoist.com/api/v1";
       var TOKEN_KEY = "pokupki_todoist_token";
@@ -1212,10 +1191,10 @@
         $("addQty").value = "";
         $("addUnit").value = "штук";
         $("addError").style.display = "none";
-        $("addOverlay").classList.add("show"); try { history.pushState({ overlay: true }, ""); } catch (e) {}
+        $("addOverlay").classList.add("show"); pushOverlayState("addOverlay");
         setTimeout(function () { $("addName").focus(); }, 50);
       }
-      function closeAddForm() { $("addOverlay").classList.remove("show"); }
+      function closeAddForm() { closeOverlay("addOverlay"); }
       function submitAddForm() {
         var name = $("addName").value.trim();
         var err = $("addError");
@@ -1255,11 +1234,11 @@
             return;
           }
           applyFormLang();
-          $("confirmOverlay").classList.add("show"); try { history.pushState({ overlay: true }, ""); } catch (e) {}
+          $("confirmOverlay").classList.add("show"); pushOverlayState("confirmOverlay");
         });
       }
       function confirmClean() {
-        $("confirmOverlay").classList.remove("show");
+        closeOverlay("confirmOverlay");
         $("cleanBtn").classList.add("spinning");
         removeBoughtTasks(state.tasks).then(function () {
           return refresh(false);
@@ -1356,6 +1335,7 @@
         if (!settingsMode && !state.token) wizStep = wizStep || 1;
         $("app").hidden = true;
         $("setup").classList.add("show");
+        if (settingsMode) pushOverlayState("settings");
         var err = $("setupError");
         if (errorText) { err.textContent = errorText; err.style.display = "block"; }
         else err.style.display = "none";
@@ -1383,7 +1363,7 @@
           var ob=$("oauthBtn"); if(ob)ob.addEventListener("click", startOAuth);
           var ib=$("installBtn2"); if(ib)ib.addEventListener("click", doInstall);
           $("disconnectBtn").addEventListener("click", disconnect);
-          $("closeSettings").addEventListener("click", function(){ showApp(); refresh(false); });
+          $("closeSettings").addEventListener("click", function(){ closeLayer("settings"); });
           return;
         }
         if (wizStep === 1) {
@@ -1448,6 +1428,7 @@
         oauth = null; saveOAuth();
         state.token = null; state.project = null; state.tasks = []; state.sections = []; state.bought = [];
         settingsMode = false; wizStep = 1;
+        if (layerStack.indexOf("settings") !== -1) closeLayer("settings");
         showSetup(null, false);
       }
       function showApp() {
@@ -1488,16 +1469,9 @@
         var set=function(id,txt){ var el=$(id); if(el)el.textContent=txt; };
         set("menuCheckVersion", t("checkVersion"));
         set("menuUpdate", t("updateNow"));
-        var ml=$("menuLang"); if(ml&&ml.firstChild)ml.firstChild.textContent=t("changeLang");
-        set("langUiLabel", t("uiLang"));
-        set("langVoiceLabel", t("voiceLang"));
         set("menuSettings", t("settings"));
         set("menuInstallOther", t("installOther"));
         set("menuAbout", t("about"));
-        Array.prototype.forEach.call(document.querySelectorAll("[data-uilang]"), function(b){
-          b.classList.toggle("on", b.getAttribute("data-uilang")===uiLang); });
-        Array.prototype.forEach.call(document.querySelectorAll("[data-voicelang]"), function(b){
-          b.classList.toggle("on", b.getAttribute("data-voicelang")===voiceLang); });
         set("aboutTitle", t("about"));
         set("aboutVersion", t("title") + " · " + t("versionLabel") + APP_VERSION);
         set("aboutDesc", t("aboutDesc"));
@@ -1509,36 +1483,104 @@
         set("updateLater", t("cancel"));
         set("updateNowBtn", t("updateNow"));
       }
+      function hideLayer(id) {
+        if (id === "menu") {
+          $("menu").classList.remove("show");
+          $("menuBtn").setAttribute("aria-expanded","false");
+        } else if (id === "settings") {
+          showApp(); refresh(false);
+        } else {
+          var el = $(id);
+          if (el) el.classList.remove("show");
+        }
+      }
       function closeMenu() {
-        $("menu").classList.remove("show");
-        $("langPanel").classList.remove("show");
-        $("menuBtn").setAttribute("aria-expanded","false");
-        $("menuLang").setAttribute("aria-expanded","false");
+        if ($("menu").classList.contains("show")) closeLayer("menu");
+        else hideLayer("menu");
       }
       function toggleMenu() {
-        var open=$("menu").classList.toggle("show");
-        $("menuBtn").setAttribute("aria-expanded", open?"true":"false");
-        if(open)applyMenuLang();
+        if ($("menu").classList.contains("show")) { closeMenu(); return; }
+        $("menu").classList.add("show");
+        $("menuBtn").setAttribute("aria-expanded","true");
+        applyMenuLang();
+        pushOverlayState("menu");
       }
-      function openAbout() { closeMenu(); applyMenuLang(); $("aboutOverlay").classList.add("show"); pushOverlayState(); }
-      function closeAbout() { $("aboutOverlay").classList.remove("show"); }
-      function pushOverlayState() {
-        try { history.pushState({ overlay: true }, ""); } catch (e) { /* ignore */ }
+      // Unified overlay history: every screen/window opened over the list
+      // (menu, settings, About, add form, confirm, update) pushes one
+      // history entry. Android back/gesture pops it and closes that layer,
+      // returning to the list instead of exiting the app. Closing from the
+      // UI consumes the entry via history.back() (suppressed popstate), so
+      // no stale entry is left to swallow a later back press on the list.
+      var layerStack = [];     // open layers, topmost last
+      var overlayDepth = 0;    // history entries we pushed and not yet popped
+      var suppressPop = 0;     // entries we are consuming ourselves
+      function pushOverlayState(id) {
+        if (id && layerStack.indexOf(id) === -1) layerStack.push(id);
+        try { history.pushState({ overlay: true }, ""); overlayDepth++; } catch (e) { /* ignore */ }
       }
+      function closeLayer(id) {
+        var i = layerStack.indexOf(id);
+        if (i !== -1) layerStack.splice(i, 1);
+        hideLayer(id);
+        if (i !== -1 && overlayDepth > 0) {
+          overlayDepth--;
+          suppressPop++;
+          try { history.back(); } catch (e) { suppressPop--; }
+        }
+      }
+      function closeOverlay(id) { closeLayer(id); }
+      function openAbout() { closeMenu(); applyMenuLang(); $("aboutOverlay").classList.add("show"); pushOverlayState("aboutOverlay"); }
+      function closeAbout() { closeOverlay("aboutOverlay"); }
       window.addEventListener("popstate", function () {
-        // Android back button: close any open modal/menu instead of exiting the app.
-        var closed = false;
-        ["aboutOverlay", "addOverlay", "confirmOverlay", "updateOverlay"].forEach(function (id) {
-          var el = $(id);
-          if (el && el.classList.contains("show")) { el.classList.remove("show"); closed = true; }
-        });
-        var menu = $("menu");
-        if (menu && menu.classList.contains("show")) { closeMenu(); closed = true; }
-        if (!closed) {
-          // Nothing was open: keep the user in the app on first back press.
-          pushOverlayState();
+        if (suppressPop > 0) {
+          suppressPop--;
+          // A new layer opened while we were consuming the previous entry
+          // (e.g. menu -> About/settings): re-arm its history entry.
+          if (layerStack.length > overlayDepth) pushOverlayState(null);
+          return;
+        }
+        if (overlayDepth > 0) overlayDepth--;
+        var top = layerStack[layerStack.length - 1];
+        if (!top) return; // stale entry popped; stay on the list
+        layerStack.pop();
+        hideLayer(top);
+        // Consume any extra entries left beyond the remaining layers.
+        while (overlayDepth > layerStack.length) {
+          overlayDepth--;
+          suppressPop++;
+          try { history.back(); } catch (e) { suppressPop--; break; }
         }
       });
+      // Self-update: when the app is opened or brought back to the front,
+      // quietly check for a newer published version and reload once if found,
+      // so nobody has to hunt for the update button or guess their version.
+      var lastVersionCheck = 0;
+      function autoCheckVersion() {
+        if (document.hidden) return;
+        var now = Date.now();
+        if (now - lastVersionCheck < 60000) return;
+        var busy = ["setup", "aboutOverlay", "addOverlay", "confirmOverlay", "updateOverlay"].some(function (id) {
+          var el = $(id); return el && el.classList.contains("show");
+        });
+        if (busy || (typeof state !== "undefined" && state.listening)) return;
+        lastVersionCheck = now;
+        fetch(location.pathname + "?v=" + now, { cache: "no-store" })
+          .then(function (r) { return r.text(); })
+          .then(function (html) {
+            var m = html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+            if (!m || m[1] === APP_VERSION) return;
+            var guard = "";
+            try { guard = sessionStorage.getItem("autoUpdatedTo") || ""; } catch (e) {}
+            var parts = guard.split("|");
+            if (parts[0] === m[1] && now - (+parts[1] || 0) < 300000) return; // no reload loop
+            try { sessionStorage.setItem("autoUpdatedTo", m[1] + "|" + now); } catch (e) {}
+            location.reload();
+          })
+          .catch(function () { /* offline: keep working with this version */ });
+      }
+      document.addEventListener("visibilitychange", autoCheckVersion);
+      window.addEventListener("focus", autoCheckVersion);
+      setTimeout(autoCheckVersion, 3000);
       function copyAppLink() {
         function done(){ setStatus(t("copied")); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1566,7 +1608,7 @@
           if (!m) { setStatus(t("versionCheckFail"), "error"); return; }
           if (m[1] !== APP_VERSION) {
             applyMenuLang();
-            $("updateOverlay").classList.add("show");
+            $("updateOverlay").classList.add("show"); pushOverlayState("updateOverlay");
           } else {
             setStatus(t("latestVersion"));
           }
@@ -1574,7 +1616,7 @@
       }
       function updateNow() {
         closeMenu();
-        $("updateOverlay").classList.remove("show");
+        closeOverlay("updateOverlay");
         var jobs = [];
         if ("serviceWorker" in navigator) {
           jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){
@@ -1594,19 +1636,9 @@
       $("menuBtn").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
       $("menu").addEventListener("click", function (e) { e.stopPropagation(); });
       document.addEventListener("click", function () { closeMenu(); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); closeAbout(); $("updateOverlay").classList.remove("show"); } });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); closeAbout(); closeOverlay("updateOverlay"); } });
       $("menuCheckVersion").addEventListener("click", checkVersion);
       $("menuUpdate").addEventListener("click", updateNow);
-      $("menuLang").addEventListener("click", function () {
-        var open=$("langPanel").classList.toggle("show");
-        this.setAttribute("aria-expanded", open?"true":"false");
-      });
-      Array.prototype.forEach.call(document.querySelectorAll("[data-uilang]"), function(b){
-        b.addEventListener("click", function(){ uiLang=this.getAttribute("data-uilang"); applyLang(); render(); });
-      });
-      Array.prototype.forEach.call(document.querySelectorAll("[data-voicelang]"), function(b){
-        b.addEventListener("click", function(){ voiceLang=this.getAttribute("data-voicelang"); applyLang(); });
-      });
       $("menuSettings").addEventListener("click", function () { closeMenu(); showSetup(null, true); });
       $("menuInstallOther").addEventListener("click", openAbout);
       $("menuAbout").addEventListener("click", openAbout);
@@ -1614,9 +1646,9 @@
       $("aboutOverlay").addEventListener("click", function (e) { if (e.target === this) closeAbout(); });
       $("shareBtn").addEventListener("click", shareApp);
       $("copyLinkBtn").addEventListener("click", copyAppLink);
-      $("updateLater").addEventListener("click", function () { $("updateOverlay").classList.remove("show"); });
+      $("updateLater").addEventListener("click", function () { closeOverlay("updateOverlay"); });
       $("updateNowBtn").addEventListener("click", updateNow);
-      $("updateOverlay").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
+      $("updateOverlay").addEventListener("click", function (e) { if (e.target === this) closeOverlay("updateOverlay"); });
       $("refreshBtn").addEventListener("click", function () { refresh(true); });
       $("micBtn").addEventListener("click", startListening);
       $("addBtn").addEventListener("click", openAddForm);
@@ -1626,9 +1658,9 @@
       $("addName").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("addQty").focus(); } });
       $("addQty").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAddForm(); } });
       $("cleanBtn").addEventListener("click", cleanList);
-      $("confirmNo").addEventListener("click", function () { $("confirmOverlay").classList.remove("show"); });
+      $("confirmNo").addEventListener("click", function () { closeOverlay("confirmOverlay"); });
       $("confirmYes").addEventListener("click", confirmClean);
-      $("confirmOverlay").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
+      $("confirmOverlay").addEventListener("click", function (e) { if (e.target === this) closeOverlay("confirmOverlay"); });
       $("list").addEventListener("click", function (e) {
         var btn = e.target.closest("[data-check]");
         if (!btn) return;
