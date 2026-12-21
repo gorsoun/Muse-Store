@@ -235,7 +235,7 @@
       #assistantNameInput:focus, #ownerKeyInput:focus { outline: 2px solid #2f7bff; border-color: transparent; }
       .owner-key-wrap { position:relative; }
       .owner-key-wrap #ownerKeyInput { padding-inline-end:54px; }
-      #ownerKeyEye { position:absolute; inset-inline-end:6px; top:0; width:44px; height:54px; display:flex; align-items:center; justify-content:center; background:none; border:0; color:#9a9a9a; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; }
+      #ownerKeyEye { position:absolute; inset-inline-end:6px; top:0; z-index:2; width:44px; height:54px; display:flex; align-items:center; justify-content:center; background:none; border:0; color:#d6d6d6; cursor:pointer; padding:0; -webkit-tap-highlight-color:transparent; }
       #ownerKeyEye:active { color:#fff; }
       #ownerKeyEye svg { width:24px; height:24px; display:block; }
       #setup p.assistant-hint { font-size:14px; color:#9a9a9a; margin-bottom:16px; }
@@ -422,7 +422,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.13";
+      var APP_VERSION = "2026-12-21.14";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -1532,10 +1532,10 @@
             '<button id="ownerKeyEye" type="button" aria-label="'+esc(t("showKey"))+'" aria-pressed="false">'+EYE_SVG+'</button></div>' +
             '<p class="assistant-hint" id="ownerKeyStatus">'+esc(ownerVerified ? t("ownerOk") : t("ownerHint"))+'</p>' +
             '<p>'+esc(state.token ? t("todoistStatus") : t("todoistOff"))+'</p>' +
-            (oauth ? '' : '<button class="big-btn" id="oauthBtn" type="button">'+esc(t("oauthAlt"))+'</button>') +
+            (state.token ? '' : '<button class="big-btn" id="oauthBtn" type="button">'+esc(t("oauthAlt"))+'</button>') +
             '<p>'+esc(isIos() ? t("installIos") : t("installAndroid"))+'</p>' +
             (deferredInstall ? '<button class="ghost-btn" id="installBtn2" type="button">'+esc(t("installBtn"))+'</button>' : '') +
-            '<button class="ghost-btn" id="disconnectBtn" type="button">'+esc(t("disconnect"))+'</button>' +
+            (state.token ? '<button class="ghost-btn" id="disconnectBtn" type="button">'+esc(t("disconnect"))+'</button>' : '') +
             '<button class="big-btn" id="closeSettings" type="button">'+esc(t("close"))+'</button>';
           $("uiLangSel").addEventListener("change", function(){ uiLang=this.value; applyLang(); renderSetup(); render(); });
           $("voiceLangSel").addEventListener("change", function(){ voiceLang=this.value; applyLang(); });
@@ -1563,7 +1563,7 @@
           });
           var ob=$("oauthBtn"); if(ob)ob.addEventListener("click", startOAuth);
           var ib=$("installBtn2"); if(ib)ib.addEventListener("click", doInstall);
-          $("disconnectBtn").addEventListener("click", disconnect);
+          var db=$("disconnectBtn"); if(db)db.addEventListener("click", disconnect);
           $("closeSettings").addEventListener("click", function(){ closeLayer("settings"); });
           return;
         }
