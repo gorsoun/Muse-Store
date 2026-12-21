@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pattern Scanner — чаша с ручкой</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#0b0f17">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0f17;color:#e8eef7;font-family:system-ui,-apple-system,sans-serif;padding:16px 14px 40px}
+h1{font-size:24px;margin:4px 0 2px}.sub{color:#93a4bb;font-size:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{border:1px solid #2b3a52;background:#162033;color:#e8eef7;border-radius:12px;padding:11px 16px;font-size:16px}
+button.on{background:#2f7bff;border-color:#2f7bff;color:#fff;font-weight:700}
+button.scan{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700;flex:1}
+button:disabled{opacity:.5}
+.card{background:#121a29;border:1px solid #22314a;border-radius:16px;padding:14px;margin:10px 0}
+.sym{font-size:20px;font-weight:800}.name{color:#93a4bb;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:10px;font-size:15px}
+.grid b{color:#fff}.lab{color:#93a4bb}
+.dist{font-size:18px;font-weight:800;color:#fbbf24}.dist.broke{color:#4ade80}
+svg.spark{width:100%;height:90px;margin-top:10px;background:#0b0f17;border-radius:10px}
+#status{color:#93a4bb;font-size:14px;min-height:20px;margin:8px 0}
+input{width:100%;background:#0b0f17;border:1px solid #2b3a52;color:#fff;border-radius:12px;padding:13px;font-size:16px}
+details{margin:14px 0;color:#c7d3e6}summary{font-size:16px;padding:8px 0}
+.small{font-size:13px;color:#93a4bb;line-height:1.5}
+</style>
+</head>
+<body>
+<h1>Pattern Scanner</h1>
+<div class="sub">Чаша с ручкой у пробоя · TASE и USA · день / неделя / месяц</div>
+
+<div class="row" id="exRow">
+  <button data-ex="tase" class="on">TASE</button>
+  <button data-ex="usa">USA</button>
+</div>
+<div class="row" id="tfRow">
+  <button data-tf="day" class="on">День</button>
+  <button data-tf="week">Неделя</button>
+  <button data-tf="month">Месяц</button>
+</div>
+<div class="row">
+  <button class="scan" id="scanBtn">Сканировать</button>
+</div>
+<div id="status">Загружаю результаты…</div>
+<div id="list"></div>
+
+<details>
+  <summary>Настройки сканирования</summary>
+  <p class="small">Кнопка «Сканировать» запускает сканирование на GitHub Actions. Для этого нужен твой GitHub-токен: он хранится только на этом телефоне и никуда, кроме GitHub, не отправляется.</p>
+  <p class="small">Как создать: github.com → Settings → Developer settings → Fine-grained tokens → Generate new token. Repository access: только Muse-Store. Permissions: Actions — Read and write, Contents — Read-only. Вставь токен сюда:</p>
+  <input id="token" type="password" placeholder="GitHub token (github_pat_…)" autocomplete="off">
+  <div class="row"><button id="saveToken">Сохранить токен</button></div>
+  <p class="small" id="tokenState"></p>
+</details>
+
+<p class="small">Данные Yahoo Finance с задержкой. Технический скрининг, не инвестиционная рекомендация.</p>
+
+<script>
+"use strict";
+var APP_VERSION = "2026-12-21.1";
+var REPO = "gorsoun/Muse-Store";
+var state = { ex: "tase", tf: "day", data: null, scanning: false };
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n){return n==null?"—":Number(n).toLocaleString("ru-RU",{maximumFractionDigits:2});}
+
+function sparkSvg(c){
+  var pts=c.spark||[]; if(pts.length<2) return "";
+  var min=Math.min.apply(null,pts), max=Math.max.apply(null,pts.concat([c.resistance]));
+  if(max===min) max=min+1;
+  var W=320,H=90,P=6;
+  function X(i){return (P+i*(W-2*P)/(pts.length-1)).toFixed(1);}
+  function Y(v){return (H-P-(v-min)*(H-2*P)/(max-min)).toFixed(1);}
+  var line=pts.map(function(v,i){return X(i)+","+Y(v);}).join(" ");
+  return '<svg class="spark" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'
+    +'<line x1="0" x2="'+W+'" y1="'+Y(c.resistance)+'" y2="'+Y(c.resistance)+'" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4"/>'
+    +'<polyline points="'+line+'" fill="none" stroke="#4da3ff" stroke-width="2"/></svg>';
+}
+
+function render(){
+  var list=$("list"), st=$("status");
+  if(!state.data){ list.innerHTML=""; return; }
+  var ex=(state.data.exchanges||{})[state.ex];
+  if(!ex){ st.textContent="По этой бирже сканирования ещё не было. Нажми «Сканировать»."; list.innerHTML=""; return; }
+  var when=new Date(ex.scanned_at).toLocaleString("ru-RU");
+  var cands=(ex.candidates||[]).filter(function(c){return c.timeframe===state.tf;});
+  cands.sort(function(a,b){return a.distance_pct-b.distance_pct;});
+  st.textContent="Сканирование: "+when+" · бумаг проверено: "+ex.tickers_total+" · кандидатов на этом таймфрейме: "+cands.length+(cands.length>50?" · показаны 50 ближайших к пробою":"");
+  cands=cands.slice(0,50);
+  if(!cands.length){ list.innerHTML='<div class="card">Кандидатов нет.</div>'; return; }
+  list.innerHTML=cands.map(function(c){
+    var broke=c.distance_pct<=0;
+    return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline">'
+      +'<div><span class="sym">'+esc(c.symbol)+'</span> <span class="name">'+esc(c.name)+'</span></div>'
+      +'<div class="dist'+(broke?" broke":"")+'">'+(broke?"пробой ":"до пробоя ")+fmt(Math.abs(c.distance_pct))+"%</div></div>"
+      + sparkSvg(c)
+      + '<div class="grid">'
+      + '<div><span class="lab">Цена:</span> <b>'+fmt(c.price)+'</b></div>'
+      + '<div><span class="lab">Пробой выше:</span> <b>'+fmt(c.resistance)+'</b></div>'
+      + '<div><span class="lab">Глубина чаши:</span> <b>'+fmt(c.cup_depth_pct)+'%</b></div>'
+      + '<div><span class="lab">Объём 5/50:</span> <b>'+fmt(c.volume_ratio)+'</b></div>'
+      + '<div><span class="lab">Чаша:</span> '+esc(c.left_rim_date)+' → '+esc(c.bottom_date)+' → '+esc(c.right_rim_date)+'</div>'
+      + '<div><span class="lab">Ручка:</span> '+c.handle_bars+' баров, мин. '+fmt(c.handle_low)+'</div>'
+      + '</div></div>';
+  }).join("");
+}
+
+function loadResults(){
+  return fetch("results.json?v="+Date.now(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(d){ state.data=d; render(); return d; })
+    .catch(function(){ $("status").textContent="Результатов пока нет. Нажми «Сканировать»."; });
+}
+
+function token(){ try{return localStorage.getItem("scanner_github_token")||"";}catch(e){return "";} }
+function tokenState(){
+  $("tokenState").textContent = token() ? "Токен сохранён на этом телефоне." : "Токен ещё не сохранён.";
+}
+$("saveToken").addEventListener("click",function(){
+  var v=$("token").value.trim();
+  try{ if(v) localStorage.setItem("scanner_github_token",v); }catch(e){}
+  $("token").value=""; tokenState();
+  $("status").textContent = v ? "Токен сохранён. Теперь можно сканировать." : "Вставь токен.";
+});
+
+function scan(){
+  var t=token();
+  if(!t){
+    $("status").textContent="Сначала сохрани GitHub-токен в настройках ниже.";
+    document.querySelector("details").open=true;
+    return;
+  }
+  if(state.scanning) return;
+  state.scanning=true; $("scanBtn").disabled=true;
+  var before = state.data && state.data.exchanges[state.ex] ? state.data.exchanges[state.ex].scanned_at : null;
+  $("status").textContent="Запускаю сканирование "+state.ex.toUpperCase()+"…";
+  fetch("https://api.github.com/repos/"+REPO+"/actions/workflows/scan.yml/dispatches",{
+    method:"POST",
+    headers:{Authorization:"Bearer "+t,Accept:"application/vnd.github+json","Content-Type":"application/json"},
+    body:JSON.stringify({ref:"main",inputs:{exchange:state.ex}})
+  }).then(function(r){
+    if(r.status!==204) return r.text().then(function(x){throw new Error(r.status+" "+x.slice(0,160));});
+    $("status").textContent="Сканирование идёт (TASE ~1 мин, USA ~10 мин). Жду результат…";
+    var tries=0;
+    var timer=setInterval(function(){
+      tries++;
+      loadResults().then(function(d){
+        var ex=d && d.exchanges[state.ex];
+        if(ex && ex.scanned_at!==before){
+          clearInterval(timer); state.scanning=false; $("scanBtn").disabled=false;
+          $("status").textContent="Готово. Результаты обновлены.";
+          render();
+        } else if(tries>60){
+          clearInterval(timer); state.scanning=false; $("scanBtn").disabled=false;
+          $("status").textContent="Сканирование ещё идёт. Открой приложение позже или нажми ещё раз проверить.";
+        }
+      });
+    },20000);
+  }).catch(function(e){
+    state.scanning=false; $("scanBtn").disabled=false;
+    $("status").textContent="Не удалось запустить: "+e.message+" Проверь токен и его права (Actions: read/write).";
+  });
+}
+$("scanBtn").addEventListener("click",scan);
+
+function bindRow(id,attr,key){
+  $(id).addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    state[key]=b.dataset[attr];
+    Array.prototype.forEach.call($(id).children,function(x){x.classList.toggle("on",x===b);});
+    render();
+  });
+}
+bindRow("exRow","ex","ex"); bindRow("tfRow","tf","tf");
+tokenState(); loadResults();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+</script>
+</body>
+</html>
