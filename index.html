@@ -265,6 +265,42 @@
       .check-result { margin-top:12px; font-size:16px; line-height:1.5; color:#cfcfcf; }
       details.legacy { margin-top:18px; }
       details.legacy summary { color:#8fb4e8; font-size:15px; padding:8px 0; }
+
+      /* ---------- Menu / About ---------- */
+      header { position: sticky; }
+      #menuWrap { position: relative; flex: none; }
+      #menuBtn { font-size: 24px; font-weight: 700; line-height: 1; }
+      #menu {
+        display: none; position: absolute; top: calc(100% + 8px); inset-inline-end: 0;
+        min-width: 270px; max-width: min(86vw, 340px); z-index: 40;
+        background: #141a26; border: 1px solid #2b3a55; border-radius: 16px;
+        padding: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.65);
+      }
+      #menu.show { display: block; }
+      #menu button.menu-item {
+        display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+        background: transparent; border: 0; color: #fff; text-align: start;
+        font-size: 17px; padding: 13px 12px; min-height: 50px; border-radius: 10px;
+      }
+      #menu button.menu-item:active { background: #22304a; }
+      #menu .menu-sep { height: 1px; background: #26334a; margin: 6px 4px; }
+      #langPanel { display: none; padding: 4px 12px 10px; }
+      #langPanel.show { display: block; }
+      #langPanel .lang-label { font-size: 14px; color: #9a9a9a; margin: 8px 0 6px; }
+      #langPanel .lang-row { display: flex; gap: 8px; }
+      #langPanel .lang-row button {
+        flex: 1; background: #0a1120; color: #d7e2f2; border: 1px solid #3b4c6e;
+        border-radius: 10px; font-size: 16px; padding: 10px 4px; min-height: 46px;
+      }
+      #langPanel .lang-row button.on { background: #2f7bff; border-color: #2f7bff; color: #fff; font-weight: 700; }
+      .about-text { font-size: 17px; line-height: 1.55; color: #d7e2f2; margin: 0 0 14px; }
+      .about-version { color: #9a9a9a; font-size: 15px; margin: -8px 0 14px; }
+      .qr-box { background: #fff; border-radius: 16px; padding: 14px; width: min(72vw, 280px); margin: 6px auto 14px; }
+      .qr-box svg.qr { display: block; width: 100%; height: auto; }
+      .about-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+      .about-actions button { border-radius: 12px; font-size: 18px; font-weight: 700; padding: 15px; min-height: 56px; border: 0; }
+      .about-actions .primary { background: #2f7bff; color: #fff; }
+      .about-actions .ghost { background: transparent; color: #cfcfcf; border: 1px solid #3b4c6e; }
     </style>
   </head>
   <body>
@@ -286,9 +322,33 @@
         <button class="icon-btn" id="refreshBtn" type="button" aria-label="Обновить список">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
         </button>
-        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Настройки подключения">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
+        <div id="menuWrap">
+          <button class="icon-btn" id="menuBtn" type="button" aria-label="Меню" aria-haspopup="true" aria-expanded="false">…</button>
+          <div id="menu" role="menu">
+            <button class="menu-item" id="menuCheckVersion" type="button" role="menuitem"></button>
+            <button class="menu-item" id="menuUpdate" type="button" role="menuitem"></button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="menuLang" type="button" role="menuitem" aria-expanded="false"><span></span><span aria-hidden="true">›</span></button>
+            <div id="langPanel">
+              <div class="lang-label" id="langUiLabel"></div>
+              <div class="lang-row" id="langUiRow">
+                <button type="button" data-uilang="ru">Русский</button>
+                <button type="button" data-uilang="en">English</button>
+                <button type="button" data-uilang="he">עברית</button>
+              </div>
+              <div class="lang-label" id="langVoiceLabel"></div>
+              <div class="lang-row" id="langVoiceRow">
+                <button type="button" data-voicelang="ru-RU">Русский</button>
+                <button type="button" data-voicelang="en-US">English</button>
+                <button type="button" data-voicelang="he-IL">עברית</button>
+              </div>
+            </div>
+            <button class="menu-item" id="menuSettings" type="button" role="menuitem"></button>
+            <div class="menu-sep"></div>
+            <button class="menu-item" id="menuInstallOther" type="button" role="menuitem"></button>
+            <button class="menu-item" id="menuAbout" type="button" role="menuitem"></button>
+          </div>
+        </div>
       </header>
 
       <div id="installHint"><div id="installHintText"></div><div class="row"><button id="installDismiss" type="button"></button></div></div>
@@ -347,10 +407,37 @@
           </div>
         </div>
       </div>
+
+      <div class="modal-overlay" id="aboutOverlay" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="modal-panel">
+          <h2 id="aboutTitle"></h2>
+          <div class="about-version" id="aboutVersion"></div>
+          <p class="about-text" id="aboutDesc"></p>
+          <p class="about-text" id="aboutInstallText"></p>
+          <div class="qr-box"><svg class="qr" viewBox="0 0 37 37" role="img" aria-label="QR"><rect width="37" height="37" fill="#fff"/><path d="M4 4h7v1h-7zM12 4h2v1h-2zM15 4h3v1h-3zM21 4h3v1h-3zM26 4h7v1h-7zM4 5h1v1h-1zM10 5h1v1h-1zM12 5h2v1h-2zM16 5h2v1h-2zM20 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM4 6h1v1h-1zM6 6h3v1h-3zM10 6h1v1h-1zM13 6h1v1h-1zM15 6h4v1h-4zM26 6h1v1h-1zM28 6h3v1h-3zM32 6h1v1h-1zM4 7h1v1h-1zM6 7h3v1h-3zM10 7h1v1h-1zM12 7h2v1h-2zM15 7h2v1h-2zM19 7h1v1h-1zM21 7h1v1h-1zM26 7h1v1h-1zM28 7h3v1h-3zM32 7h1v1h-1zM4 8h1v1h-1zM6 8h3v1h-3zM10 8h1v1h-1zM18 8h3v1h-3zM23 8h1v1h-1zM26 8h1v1h-1zM28 8h3v1h-3zM32 8h1v1h-1zM4 9h1v1h-1zM10 9h1v1h-1zM13 9h2v1h-2zM16 9h2v1h-2zM20 9h1v1h-1zM23 9h2v1h-2zM26 9h1v1h-1zM32 9h1v1h-1zM4 10h7v1h-7zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM18 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM26 10h7v1h-7zM12 11h3v1h-3zM16 11h1v1h-1zM18 11h2v1h-2zM21 11h2v1h-2zM4 12h1v1h-1zM6 12h2v1h-2zM9 12h3v1h-3zM13 12h3v1h-3zM17 12h1v1h-1zM21 12h4v1h-4zM26 12h1v1h-1zM29 12h1v1h-1zM31 12h2v1h-2zM4 13h2v1h-2zM9 13h1v1h-1zM12 13h1v1h-1zM16 13h2v1h-2zM20 13h9v1h-9zM32 13h1v1h-1zM4 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h3v1h-3zM28 14h1v1h-1zM30 14h2v1h-2zM8 15h2v1h-2zM11 15h1v1h-1zM13 15h3v1h-3zM19 15h1v1h-1zM22 15h2v1h-2zM25 15h1v1h-1zM32 15h1v1h-1zM4 16h2v1h-2zM7 16h4v1h-4zM12 16h1v1h-1zM15 16h2v1h-2zM18 16h1v1h-1zM21 16h3v1h-3zM27 16h1v1h-1zM29 16h2v1h-2zM4 17h1v1h-1zM7 17h2v1h-2zM13 17h4v1h-4zM18 17h3v1h-3zM23 17h1v1h-1zM25 17h2v1h-2zM30 17h3v1h-3zM6 18h2v1h-2zM9 18h2v1h-2zM12 18h3v1h-3zM17 18h1v1h-1zM20 18h4v1h-4zM25 18h2v1h-2zM28 18h1v1h-1zM30 18h3v1h-3zM6 19h1v1h-1zM13 19h1v1h-1zM15 19h2v1h-2zM18 19h3v1h-3zM24 19h1v1h-1zM28 19h1v1h-1zM31 19h1v1h-1zM5 20h1v1h-1zM7 20h1v1h-1zM9 20h3v1h-3zM13 20h1v1h-1zM15 20h2v1h-2zM18 20h1v1h-1zM20 20h3v1h-3zM25 20h1v1h-1zM28 20h2v1h-2zM31 20h1v1h-1zM6 21h1v1h-1zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h1v1h-1zM18 21h2v1h-2zM21 21h1v1h-1zM24 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM4 22h1v1h-1zM7 22h4v1h-4zM12 22h1v1h-1zM14 22h1v1h-1zM17 22h4v1h-4zM24 22h1v1h-1zM26 22h2v1h-2zM30 22h1v1h-1zM6 23h1v1h-1zM8 23h2v1h-2zM12 23h1v1h-1zM14 23h1v1h-1zM16 23h4v1h-4zM21 23h2v1h-2zM24 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM30 23h1v1h-1zM5 24h1v1h-1zM7 24h5v1h-5zM15 24h4v1h-4zM21 24h2v1h-2zM24 24h7v1h-7zM12 25h1v1h-1zM15 25h2v1h-2zM19 25h2v1h-2zM24 25h1v1h-1zM28 25h5v1h-5zM4 26h7v1h-7zM12 26h4v1h-4zM18 26h1v1h-1zM20 26h5v1h-5zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM4 27h1v1h-1zM10 27h1v1h-1zM12 27h4v1h-4zM17 27h2v1h-2zM22 27h1v1h-1zM24 27h1v1h-1zM28 27h2v1h-2zM31 27h2v1h-2zM4 28h1v1h-1zM6 28h3v1h-3zM10 28h1v1h-1zM15 28h2v1h-2zM21 28h1v1h-1zM24 28h5v1h-5zM30 28h1v1h-1zM4 29h1v1h-1zM6 29h3v1h-3zM10 29h1v1h-1zM12 29h3v1h-3zM16 29h2v1h-2zM19 29h1v1h-1zM21 29h3v1h-3zM27 29h3v1h-3zM32 29h1v1h-1zM4 30h1v1h-1zM6 30h3v1h-3zM10 30h1v1h-1zM12 30h3v1h-3zM16 30h1v1h-1zM18 30h1v1h-1zM21 30h1v1h-1zM27 30h1v1h-1zM30 30h1v1h-1zM32 30h1v1h-1zM4 31h1v1h-1zM10 31h1v1h-1zM17 31h1v1h-1zM19 31h2v1h-2zM24 31h1v1h-1zM26 31h2v1h-2zM29 31h1v1h-1zM31 31h1v1h-1zM4 32h7v1h-7zM12 32h1v1h-1zM15 32h2v1h-2zM22 32h3v1h-3zM26 32h1v1h-1zM31 32h1v1h-1z" fill="#000"/></svg></div>
+          <div class="about-actions">
+            <button type="button" class="primary" id="shareBtn"></button>
+            <button type="button" class="ghost" id="copyLinkBtn"></button>
+            <button type="button" class="ghost" id="aboutClose"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="updateOverlay" role="alertdialog" aria-modal="true" aria-labelledby="updateText">
+        <div class="modal-panel">
+          <p class="confirm-text" id="updateText"></p>
+          <div class="modal-actions">
+            <button type="button" class="ghost" id="updateLater"></button>
+            <button type="button" class="primary" id="updateNowBtn"></button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script>
       "use strict";
+      var APP_VERSION = "2026-12-21.1";
+      var APP_URL = "https://gorsoun.github.io/Muse-Store/";
       var API = "https://api.todoist.com/api/v1";
       var TOKEN_KEY = "pokupki_todoist_token";
       var INSTALL_HINT_KEY = "pokupki_install_hint_dismissed";
@@ -373,11 +460,11 @@
       var UI_LANG_KEY="pokupki_ui_lang", VOICE_LANG_KEY="pokupki_voice_lang", OAUTH_KEY="pokupki_oauth";
       var STR={
        ru:{title:"Покупки",left:"осталось",bought:"куплено",loading:"Загружаю список из Todoist…",empty:"Список пуст — всё куплено.",emptyHint:"Скажи «добавь …», чтобы добавить пункт.",more:"Ещё",retry:"Повторить",refresh:"Обновить список",settings:"Настройки",mic:"Нажми и говори: голосовая команда",markBought:"Отметить купленным: ",updated:"Список обновлён. Осталось купить: ",loadFail:"Не удалось загрузить список. Проверь интернет и нажми «Повторить».",refreshFail:"Не удалось обновить список — показан последний загруженный. ",noProject:"Проект «Покупки» не найден в твоём Todoist. Попроси организатора пригласить тебя в общий проект «Покупки» и прими приглашение, затем нажми «Повторить». Дубликат приложение не создаёт.",authFail:"Todoist не принял авторизацию. Подключись ещё раз.",returned:"Вернула в список: ",inCart:"В корзине: ",leftBuy:". Осталось: ",markFail:"Не удалось отметить в Todoist: ",updateFail:"Не удалось обновить в Todoist: ",added:"Добавлено: ",addFail:"Не удалось добавить: ",notFound:"Не нашла в списке: ",sayAdd:". Скажи «добавь …», если надо добавить.",unitsMismatch:"Количество в других единицах — не стала отмечать.",taken:"Взято: ",leftQty:". Осталось купить: ",already:"Уже было в списке — увеличила: ",alreadyIn:" уже в списке.",notUnderstood:"Не поняла, что именно. Скажи, например: «добавь молоко 2 литра».",micOn:"Включаю микрофон…",noSR:"Этот браузер не умеет распознавать речь. На iPhone голос может не работать — отмечай чек-боксами; на Android открой в Chrome.",micStopped:"Слушание остановлено. Нажми кнопку и скажи команду.",listening:"Слушаю… говори",listeningShort:"Слушаю…",heard:"Слушаю: «",command:"Команда: «",noMic:"Нет доступа к микрофону. Разреши микрофон для этого сайта в настройках браузера и нажми кнопку ещё раз.",noSpeech:"Не расслышала. Нажми кнопку и скажи команду ещё раз.",needNet:"Распознаванию речи нужен интернет — проверь соединение.",micError:"Ошибка микрофона. Нажми кнопку ещё раз.",micFail:"Не удалось включить микрофон. Нажми кнопку ещё раз.",connected:"Todoist подключён. Нажми кнопку и скажи команду.",installHint:"Добавь приложение на главный экран: меню ⋮ в Chrome → «Установить приложение» / «Добавить на главный экран». На iPhone: Share → «На экран Домой».",ok:"Понятно",
-        wizLang:"Язык",wizLangText:"Выбери язык интерфейса и язык голосовых команд. Настройки хранятся только на этом телефоне.",uiLang:"Язык интерфейса",voiceLang:"Язык голосовых команд",next:"Далее",back:"Назад",wizConnect:"Подключение Todoist",wizConnectText:"Подключи свой аккаунт Todoist. Приложение найдёт общий проект «Покупки» — дубликат не создаётся. Если проекта нет, сначала прими приглашение в него.",connectOAuth:"Подключить Todoist",legacy:"Подключить по API-токену (старый способ)",tokenPh:"Вставь токен сюда",connect:"Подключить",checking:"Проверяю…",tokenEmpty:"Вставь токен из настроек Todoist.",tokenBad:"Todoist не принял этот токен.",connFail:"Не удалось подключиться: ",wizInstall:"Установка на главный экран",installAndroid:"Нажми «Установить», либо меню ⋮ в Chrome → «Установить приложение».",installIos:"На iPhone: нажми Share (квадрат со стрелкой) → «На экран Домой» → «Добавить».",installBtn:"Установить приложение",installed:"Приложение уже установлено.",wizCheck:"Проверка",checkSync:"Проверить синхронизацию",checkMic:"Проверить микрофон",syncOk:"Синхронизация работает. Проект «Покупки», пунктов: ",micOk:"Микрофон работает, услышала: «",micNoSR:"Распознавание речи в этом браузере недоступно (часто на iPhone). Проверь отметку нажатием чек-бокса в списке.",micSay:"Скажи что-нибудь, например «молоко».",finish:"Готово — к списку",settingsTitle:"Настройки",todoistStatus:"Todoist: подключён",todoistOff:"Todoist: не подключён",disconnect:"Отключить Todoist",close:"Закрыть",oauthAlt:"Подключить через OAuth (вместо токена)",addManual:"Добавить товар вручную",cleanList:"Обновить список и убрать купленное",addTitle:"Добавить товар",item:"Товар",qty:"Количество",unit:"Единица",addItem:"Добавить товар",cancel:"Отмена",yes:"Да",no:"Нет",confirmClean:"Вы действительно хотите обновить список? Купленные товары будут убраны из него.",cleaned:"Список обновлён, купленное убрано.",nameRequired:"Укажи название товара.",qtyBad:"Количество должно быть числом больше нуля, например 0,5."},
+        wizLang:"Язык",wizLangText:"Выбери язык интерфейса и язык голосовых команд. Настройки хранятся только на этом телефоне.",uiLang:"Язык интерфейса",voiceLang:"Язык голосовых команд",next:"Далее",back:"Назад",wizConnect:"Подключение Todoist",wizConnectText:"Подключи свой аккаунт Todoist. Приложение найдёт общий проект «Покупки» — дубликат не создаётся. Если проекта нет, сначала прими приглашение в него.",connectOAuth:"Подключить Todoist",legacy:"Подключить по API-токену (старый способ)",tokenPh:"Вставь токен сюда",connect:"Подключить",checking:"Проверяю…",tokenEmpty:"Вставь токен из настроек Todoist.",tokenBad:"Todoist не принял этот токен.",connFail:"Не удалось подключиться: ",wizInstall:"Установка на главный экран",installAndroid:"Нажми «Установить», либо меню ⋮ в Chrome → «Установить приложение».",installIos:"На iPhone: нажми Share (квадрат со стрелкой) → «На экран Домой» → «Добавить».",installBtn:"Установить приложение",installed:"Приложение уже установлено.",wizCheck:"Проверка",checkSync:"Проверить синхронизацию",checkMic:"Проверить микрофон",syncOk:"Синхронизация работает. Проект «Покупки», пунктов: ",micOk:"Микрофон работает, услышала: «",micNoSR:"Распознавание речи в этом браузере недоступно (часто на iPhone). Проверь отметку нажатием чек-бокса в списке.",micSay:"Скажи что-нибудь, например «молоко».",finish:"Готово — к списку",settingsTitle:"Настройки",todoistStatus:"Todoist: подключён",todoistOff:"Todoist: не подключён",disconnect:"Отключить Todoist",close:"Закрыть",oauthAlt:"Подключить через OAuth (вместо токена)",addManual:"Добавить товар вручную",cleanList:"Обновить список и убрать купленное",addTitle:"Добавить товар",item:"Товар",qty:"Количество",unit:"Единица",addItem:"Добавить товар",cancel:"Отмена",yes:"Да",no:"Нет",confirmClean:"Вы действительно хотите обновить список? Купленные товары будут убраны из него.",cleaned:"Список обновлён, купленное убрано.",nameRequired:"Укажи название товара.",qtyBad:"Количество должно быть числом больше нуля, например 0,5.",menu:"Меню",checkVersion:"Проверка новой версии",updateNow:"Обновить",checkingVersion:"Проверяю версию…",latestVersion:"У вас последняя версия.",newVersion:"Доступна новая версия. Обновить сейчас?",versionCheckFail:"Не удалось проверить версию. Проверь интернет.",changeLang:"Смена языка",installOther:"Установить на другой телефон",about:"О программе",aboutDesc:"Голосовой список покупок для всей семьи: добавляй и отмечай купленное одной кнопкой микрофона, список общий и синхронизируется через Todoist.",versionLabel:"Версия ",shareApp:"Поделиться приложением",copyLink:"Скопировать ссылку",copied:"Ссылка скопирована.",shareText:"Наше приложение «Покупки» с голосовым списком:",installOtherText:"Чтобы установить на другой телефон: отсканируй QR-код камерой того телефона или отправь ссылку кнопкой ниже. Откроется мастер настройки на языке телефона.",scanNote:"Наведи камеру другого телефона на код.",installNote:"После установки открывай приложение по иконке на главном экране — вход уже сохранён на этом телефоне, подключаться заново не нужно. Если браузер спросит, разреши микрофон.",connectNote:"Нажми кнопку, войди в Todoist и разреши доступ — приложение само вернётся сюда и продолжит настройку.",checkNote:"Проверь синхронизацию и микрофон. Дальше приложение открывается по иконке, а список обновляется сам."},
        en:{title:"Shopping",left:"left",bought:"bought",loading:"Loading list from Todoist…",empty:"List is empty — everything bought.",emptyHint:"Say “add …” to add an item.",more:"More",retry:"Retry",refresh:"Refresh list",settings:"Settings",mic:"Tap and speak: voice command",markBought:"Mark bought: ",updated:"List updated. Left to buy: ",loadFail:"Could not load the list. Check internet and tap Retry.",refreshFail:"Could not refresh — showing last loaded list. ",noProject:"Project “Покупки” not found in your Todoist. Ask the organizer to invite you to the shared “Покупки” project and accept the invitation, then tap Retry. The app will not create a duplicate.",authFail:"Todoist rejected authorization. Please connect again.",returned:"Back on list: ",inCart:"In cart: ",leftBuy:". Left: ",markFail:"Could not mark in Todoist: ",updateFail:"Could not update Todoist: ",added:"Added: ",addFail:"Could not add: ",notFound:"Not found in list: ",sayAdd:". Say “add …” to add it.",unitsMismatch:"Quantity in different units — not marked.",taken:"Taken: ",leftQty:". Left to buy: ",already:"Already on list — increased: ",alreadyIn:" is already on the list.",notUnderstood:"Didn't understand. Say e.g. “add milk 2 liters”.",micOn:"Turning microphone on…",noSR:"This browser cannot recognize speech. On iPhone voice may not work — use checkboxes; on Android open in Chrome.",micStopped:"Listening stopped. Tap and speak.",listening:"Listening… speak",listeningShort:"Listening…",heard:"Heard: “",command:"Command: “",noMic:"No microphone access. Allow microphone for this site in browser settings and tap again.",noSpeech:"Didn't hear. Tap and say the command again.",needNet:"Speech recognition needs internet — check connection.",micError:"Microphone error. Tap again.",micFail:"Could not turn microphone on. Tap again.",connected:"Todoist connected. Tap and speak a command.",installHint:"Add the app to home screen: Chrome ⋮ menu → “Install app” / “Add to Home screen”. On iPhone: Share → “Add to Home Screen”.",ok:"Got it",
-        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Покупки” project — no duplicate is created. If there is no project, accept the invitation first.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Покупки”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5."},
+        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Покупки” project — no duplicate is created. If there is no project, accept the invitation first.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Покупки”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5.",menu:"Menu",checkVersion:"Check for new version",updateNow:"Update",checkingVersion:"Checking version…",latestVersion:"You have the latest version.",newVersion:"A new version is available. Update now?",versionCheckFail:"Could not check version. Check internet.",changeLang:"Language",installOther:"Install on another phone",about:"About",aboutDesc:"A voice shopping list for the whole family: add items and mark them bought with one microphone button; the list is shared and syncs via Todoist.",versionLabel:"Version ",shareApp:"Share the app",copyLink:"Copy link",copied:"Link copied.",shareText:"Our Shopping app with a voice list:",installOtherText:"To install on another phone: scan the QR code with that phone\u2019s camera, or send the link with the button below. A setup wizard opens in the phone\u2019s language.",scanNote:"Point the other phone\u2019s camera at the code.",installNote:"After installing, open the app from its home-screen icon — sign-in is already saved on this phone, no need to connect again. Allow the microphone if the browser asks.",connectNote:"Tap the button, sign in to Todoist and allow access — the app returns here by itself and continues setup.",checkNote:"Check sync and microphone. After that, open the app from its icon; the list updates by itself."},
        he:{title:"קניות",left:"נותרו",bought:"נקנו",loading:"טוען רשימה מ-Todoist…",empty:"הרשימה ריקה — הכל נקנה.",emptyHint:"אמור «הוסף …» כדי להוסיף פריט.",more:"עוד",retry:"נסה שוב",refresh:"רענן רשימה",settings:"הגדרות",mic:"לחץ ודבר: פקודה קולית",markBought:"סמן כנקנה: ",updated:"הרשימה עודכנה. נותר לקנות: ",loadFail:"לא ניתן לטעון. בדוק אינטרנט ולחץ נסה שוב.",refreshFail:"לא ניתן לרענן — מוצגת הרשימה האחרונה. ",noProject:"הפרויקט «Покупки» לא נמצא ב-Todoist שלך. בקש הזמנה לפרויקט המשותף וקבל אותה, ואז לחץ נסה שוב. האפליקציה לא יוצרת כפילות.",authFail:"Todoist דחה את האישור. התחבר שוב.",returned:"חזר לרשימה: ",inCart:"בעגלה: ",leftBuy:". נותרו: ",markFail:"לא ניתן לסמן ב-Todoist: ",updateFail:"לא ניתן לעדכן ב-Todoist: ",added:"נוסף: ",addFail:"לא ניתן להוסיף: ",notFound:"לא נמצא ברשימה: ",sayAdd:". אמור «הוסף …» כדי להוסיף.",unitsMismatch:"כמות ביחידות אחרות — לא סומן.",taken:"נלקח: ",leftQty:". נותר לקנות: ",already:"כבר ברשימה — הוגדל: ",alreadyIn:" כבר ברשימה.",notUnderstood:"לא הבנתי. אמור למשל «הוסף חלב».",micOn:"מפעיל מיקרופון…",noSR:"הדפדפן לא מזהה דיבור. באייפון קול עשוי לא לעבוד — סמן בתיבות; באנדרואיד פתח ב-Chrome.",micStopped:"ההאזנה הופסקה. לחץ ודבר.",listening:"מקשיב… דבר",listeningShort:"מקשיב…",heard:"שמעתי: «",command:"פקודה: «",noMic:"אין גישה למיקרופון. אפשר מיקרופון לאתר בהגדרות הדפדפן ולחץ שוב.",noSpeech:"לא שמעתי. לחץ ואמור שוב.",needNet:"זיהוי דיבור דורש אינטרנט — בדוק חיבור.",micError:"שגיאת מיקרופון. לחץ שוב.",micFail:"לא ניתן להפעיל מיקרופון. לחץ שוב.",connected:"Todoist מחובר. לחץ ואמור פקודה.",installHint:"הוסף למסך הבית: תפריט ⋮ ב-Chrome → «התקן אפליקציה». באייפון: Share → «הוסף למסך הבית».",ok:"הבנתי",
-        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «Покупки» — לא נוצרת כפילות. אם אין פרויקט, קבל קודם את ההזמנה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «Покупки», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5."}
+        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «Покупки» — לא נוצרת כפילות. אם אין פרויקט, קבל קודם את ההזמנה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «Покупки», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5.",menu:"תפריט",checkVersion:"בדוק גרסה חדשה",updateNow:"עדכן",checkingVersion:"בודק גרסה…",latestVersion:"יש לך את הגרסה האחרונה.",newVersion:"זמינה גרסה חדשה. לעדכן עכשיו?",versionCheckFail:"לא ניתן לבדוק גרסה. בדוק אינטרנט.",changeLang:"שפה",installOther:"התקן בטלפון אחר",about:"אודות",aboutDesc:"רשימת קניות קולית לכל המשפחה: הוסף וסמן פריטים שנקנו בכפתור מיקרופון אחד; הרשימה משותפת ומסונכרנת דרך Todoist.",versionLabel:"גרסה ",shareApp:"שתף את האפליקציה",copyLink:"העתק קישור",copied:"הקישור הועתק.",shareText:"אפליקציית הקניות שלנו עם רשימה קולית:",installOtherText:"להתקנה בטלפון אחר: סרוק את קוד ה-QR במצלמת הטלפון ההוא, או שלח את הקישור בכפתור למטה. ייפתח אשף הגדרה בשפת הטלפון.",scanNote:"כוון את מצלמת הטלפון האחר לקוד.",installNote:"לאחר ההתקנה פתח את האפליקציה מהסמל במסך הבית — ההתחברות כבר שמורה בטלפון זה, אין צורך להתחבר שוב. אפשר מיקרופון אם הדפדפן שואל.",connectNote:"לחץ על הכפתור, התחבר ל-Todoist ואפשר גישה — האפליקציה תחזור לכאן בעצמה ותמשיך בהגדרה.",checkNote:"בדוק סנכרון ומיקרופון. אחר כך פותחים את האפליקציה מהסמל והרשימה מתעדכנת בעצמה."}
       };
       function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved])return saved; }catch(e){}
         var langs=navigator.languages||[navigator.language||"en"];
@@ -393,7 +480,8 @@
         document.title=t("title");
         var at=$("appTitle"); if(at)at.textContent=t("title");
         var rb=$("refreshBtn"); if(rb)rb.setAttribute("aria-label",t("refresh"));
-        var sb=$("settingsBtn"); if(sb)sb.setAttribute("aria-label",t("settings"));
+        var mb2=$("menuBtn"); if(mb2)mb2.setAttribute("aria-label",t("menu"));
+        if(typeof applyMenuLang==="function")applyMenuLang();
         var mb=$("micBtn"); if(mb)mb.setAttribute("aria-label",t("mic"));
         var ab=$("addBtn"); if(ab)ab.setAttribute("aria-label",t("addManual"));
         var cb=$("cleanBtn"); if(cb)cb.setAttribute("aria-label",t("cleanList"));
@@ -404,7 +492,7 @@
       }
       /* ================= OAuth (PKCE, public client) ================= */
       var OAUTH_CLIENT_ID="https://gorsoun.github.io/Muse-Store/oauth-client.json";
-      var OAUTH_REDIRECT="https://gorsoun.github.io/Muse-Store/";
+      var OAUTH_REDIRECT=APP_URL;
       var oauth=null;
       try{ oauth=JSON.parse(localStorage.getItem(OAUTH_KEY)||"null"); }catch(e){ oauth=null; }
       function saveOAuth(){ try{ if(oauth)localStorage.setItem(OAUTH_KEY,JSON.stringify(oauth)); else localStorage.removeItem(OAUTH_KEY);}catch(e){} }
@@ -1309,7 +1397,7 @@
           $("wizNext").addEventListener("click", function(){ wizStep = state.token ? 3 : 2; renderSetup(); });
         } else if (wizStep === 2) {
           title.textContent = t("wizConnect");
-          body.innerHTML = '<p>'+esc(t("wizConnectText"))+'</p>' +
+          body.innerHTML = '<p>'+esc(t("wizConnectText"))+'</p><p>'+esc(t("connectNote"))+'</p>' +
             '<button class="big-btn" id="oauthBtn" type="button">'+esc(t("connectOAuth"))+'</button>' +
             '<details class="legacy"><summary>'+esc(t("legacy"))+'</summary>' +
             '<input id="tokenInput" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="'+esc(t("tokenPh"))+'" />' +
@@ -1319,14 +1407,14 @@
           $("wizBack").addEventListener("click", function(){ wizStep=1; renderSetup(); });
         } else if (wizStep === 3) {
           title.textContent = t("wizInstall");
-          body.innerHTML = '<p>'+esc(isStandalone() ? t("installed") : (isIos() ? t("installIos") : t("installAndroid")))+'</p>' +
+          body.innerHTML = '<p>'+esc(isStandalone() ? t("installed") : (isIos() ? t("installIos") : t("installAndroid")))+'</p><p>'+esc(t("installNote"))+'</p>' +
             (deferredInstall && !isStandalone() ? '<button class="big-btn" id="installBtn2" type="button">'+esc(t("installBtn"))+'</button>' : '') +
             '<button class="big-btn" id="wizNext" type="button">'+esc(t("next"))+'</button>';
           var ib2=$("installBtn2"); if(ib2)ib2.addEventListener("click", doInstall);
           $("wizNext").addEventListener("click", function(){ wizStep=4; renderSetup(); });
         } else {
           title.textContent = t("wizCheck");
-          body.innerHTML =
+          body.innerHTML = '<p>'+esc(t("checkNote"))+'</p>' +
             '<button class="big-btn" id="checkSyncBtn" type="button">'+esc(t("checkSync"))+'</button>' +
             '<div class="check-result" id="syncResult"></div>' +
             '<button class="ghost-btn" id="checkMicBtn" type="button">'+esc(t("checkMic"))+'</button>' +
@@ -1394,8 +1482,124 @@
         if (!isStandalone() && !dismissed) { applyLang(); $("installHint").classList.add("show"); }
       }
 
+
+      /* ================= Menu / About / version ================= */
+      function applyMenuLang() {
+        var set=function(id,txt){ var el=$(id); if(el)el.textContent=txt; };
+        set("menuCheckVersion", t("checkVersion"));
+        set("menuUpdate", t("updateNow"));
+        var ml=$("menuLang"); if(ml&&ml.firstChild)ml.firstChild.textContent=t("changeLang");
+        set("langUiLabel", t("uiLang"));
+        set("langVoiceLabel", t("voiceLang"));
+        set("menuSettings", t("settings"));
+        set("menuInstallOther", t("installOther"));
+        set("menuAbout", t("about"));
+        Array.prototype.forEach.call(document.querySelectorAll("[data-uilang]"), function(b){
+          b.classList.toggle("on", b.getAttribute("data-uilang")===uiLang); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-voicelang]"), function(b){
+          b.classList.toggle("on", b.getAttribute("data-voicelang")===voiceLang); });
+        set("aboutTitle", t("about"));
+        set("aboutVersion", t("title") + " · " + t("versionLabel") + APP_VERSION);
+        set("aboutDesc", t("aboutDesc"));
+        set("aboutInstallText", t("installOtherText") + " " + t("scanNote"));
+        set("shareBtn", t("shareApp"));
+        set("copyLinkBtn", t("copyLink"));
+        set("aboutClose", t("close"));
+        set("updateText", t("newVersion"));
+        set("updateLater", t("cancel"));
+        set("updateNowBtn", t("updateNow"));
+      }
+      function closeMenu() {
+        $("menu").classList.remove("show");
+        $("langPanel").classList.remove("show");
+        $("menuBtn").setAttribute("aria-expanded","false");
+        $("menuLang").setAttribute("aria-expanded","false");
+      }
+      function toggleMenu() {
+        var open=$("menu").classList.toggle("show");
+        $("menuBtn").setAttribute("aria-expanded", open?"true":"false");
+        if(open)applyMenuLang();
+      }
+      function openAbout() { closeMenu(); applyMenuLang(); $("aboutOverlay").classList.add("show"); }
+      function closeAbout() { $("aboutOverlay").classList.remove("show"); }
+      function copyAppLink() {
+        function done(){ setStatus(t("copied")); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(APP_URL).then(done).catch(function(){ fallbackCopy(); });
+        } else fallbackCopy();
+        function fallbackCopy() {
+          var ta=document.createElement("textarea");
+          ta.value=APP_URL; ta.style.position="fixed"; ta.style.opacity="0";
+          document.body.appendChild(ta); ta.select();
+          try{ document.execCommand("copy"); done(); }catch(e){ setStatus(t("copyLink"),"info"); }
+          document.body.removeChild(ta);
+        }
+      }
+      function shareApp() {
+        if (navigator.share) {
+          navigator.share({ title: t("title"), text: t("shareText"), url: APP_URL }).catch(function(){});
+        } else copyAppLink();
+      }
+      function checkVersion() {
+        closeMenu();
+        setStatus(t("checkingVersion"), "info");
+        var url = location.pathname + "?v=" + Date.now();
+        fetch(url, { cache: "no-store" }).then(function(r){ return r.text(); }).then(function(html){
+          var m = html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+          if (!m) { setStatus(t("versionCheckFail"), "error"); return; }
+          if (m[1] !== APP_VERSION) {
+            applyMenuLang();
+            $("updateOverlay").classList.add("show");
+          } else {
+            setStatus(t("latestVersion"));
+          }
+        }).catch(function(){ setStatus(t("versionCheckFail"), "error"); });
+      }
+      function updateNow() {
+        closeMenu();
+        $("updateOverlay").classList.remove("show");
+        var jobs = [];
+        if ("serviceWorker" in navigator) {
+          jobs.push(navigator.serviceWorker.getRegistration().then(function(reg){
+            if (reg) return reg.update();
+          }).catch(function(){}));
+        }
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function(keys){
+            return Promise.all(keys.map(function(k){ return caches.delete(k); }));
+          }).catch(function(){}));
+        }
+        Promise.all(jobs).then(function(){ location.reload(); });
+        setTimeout(function(){ location.reload(); }, 2500);
+      }
+
       /* ================= Wire up ================= */
-      $("settingsBtn").addEventListener("click", function () { showSetup(null, true); });
+      $("menuBtn").addEventListener("click", function (e) { e.stopPropagation(); toggleMenu(); });
+      $("menu").addEventListener("click", function (e) { e.stopPropagation(); });
+      document.addEventListener("click", function () { closeMenu(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeMenu(); closeAbout(); $("updateOverlay").classList.remove("show"); } });
+      $("menuCheckVersion").addEventListener("click", checkVersion);
+      $("menuUpdate").addEventListener("click", updateNow);
+      $("menuLang").addEventListener("click", function () {
+        var open=$("langPanel").classList.toggle("show");
+        this.setAttribute("aria-expanded", open?"true":"false");
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-uilang]"), function(b){
+        b.addEventListener("click", function(){ uiLang=this.getAttribute("data-uilang"); applyLang(); render(); });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll("[data-voicelang]"), function(b){
+        b.addEventListener("click", function(){ voiceLang=this.getAttribute("data-voicelang"); applyLang(); });
+      });
+      $("menuSettings").addEventListener("click", function () { closeMenu(); showSetup(null, true); });
+      $("menuInstallOther").addEventListener("click", openAbout);
+      $("menuAbout").addEventListener("click", openAbout);
+      $("aboutClose").addEventListener("click", closeAbout);
+      $("aboutOverlay").addEventListener("click", function (e) { if (e.target === this) closeAbout(); });
+      $("shareBtn").addEventListener("click", shareApp);
+      $("copyLinkBtn").addEventListener("click", copyAppLink);
+      $("updateLater").addEventListener("click", function () { $("updateOverlay").classList.remove("show"); });
+      $("updateNowBtn").addEventListener("click", updateNow);
+      $("updateOverlay").addEventListener("click", function (e) { if (e.target === this) this.classList.remove("show"); });
       $("refreshBtn").addEventListener("click", function () { refresh(true); });
       $("micBtn").addEventListener("click", startListening);
       $("addBtn").addEventListener("click", openAddForm);
