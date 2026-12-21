@@ -3,6 +3,7 @@
 //                             сами делают GET и сожгли бы ссылку до человека)
 // POST /i/<token>           — нажатие кнопки: сжечь токен, открыть мастер один раз
 // GET /admin/new?key=...    — создать одноразовую ссылку (секрет ADMIN_KEY)
+// GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
 // Всё остальное             — статика приложения (env.ASSETS)
 
 const INVITE_KEY = "balabos-f2eb1a841755"; // ключ мастера в index.html
@@ -29,19 +30,27 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // --- Создание одноразовой ссылки (только Robert, по секрету) ---
-    if (url.pathname === "/admin/new") {
+    // --- Админка владельца (секрет ADMIN_KEY) ---
+    // CORS нужен, чтобы кнопка «Поделиться» работала и с github.io-версии;
+    // без верного ключа эндпоинты всё равно отвечают 403.
+    if (url.pathname === "/admin/check" || url.pathname === "/admin/new") {
+      const cors = { "access-control-allow-origin": "*", "cache-control": "no-store" };
       const key =
         url.searchParams.get("key") ||
         (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
       if (!env.ADMIN_KEY || !timingSafeEqual(key, env.ADMIN_KEY)) {
-        return new Response("Forbidden", { status: 403 });
+        return new Response("Forbidden", { status: 403, headers: cors });
+      }
+      if (url.pathname === "/admin/check") {
+        return new Response("OK\n", {
+          headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
+        });
       }
       const token = randomToken();
       await env.INVITES.put(token, "new", { expirationTtl: TOKEN_TTL_SECONDS });
       const link = `${url.origin}/i/${token}`;
       return new Response(link + "\n", {
-        headers: { "content-type": "text/plain; charset=utf-8" },
+        headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
       });
     }
 
