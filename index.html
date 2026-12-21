@@ -436,7 +436,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.1";
+      var APP_VERSION = "2026-12-21.2";
       var APP_URL = "https://gorsoun.github.io/Muse-Store/";
       var API = "https://api.todoist.com/api/v1";
       var TOKEN_KEY = "pokupki_todoist_token";
@@ -1212,7 +1212,7 @@
         $("addQty").value = "";
         $("addUnit").value = "штук";
         $("addError").style.display = "none";
-        $("addOverlay").classList.add("show");
+        $("addOverlay").classList.add("show"); try { history.pushState({ overlay: true }, ""); } catch (e) {}
         setTimeout(function () { $("addName").focus(); }, 50);
       }
       function closeAddForm() { $("addOverlay").classList.remove("show"); }
@@ -1255,7 +1255,7 @@
             return;
           }
           applyFormLang();
-          $("confirmOverlay").classList.add("show");
+          $("confirmOverlay").classList.add("show"); try { history.pushState({ overlay: true }, ""); } catch (e) {}
         });
       }
       function confirmClean() {
@@ -1520,8 +1520,25 @@
         $("menuBtn").setAttribute("aria-expanded", open?"true":"false");
         if(open)applyMenuLang();
       }
-      function openAbout() { closeMenu(); applyMenuLang(); $("aboutOverlay").classList.add("show"); }
+      function openAbout() { closeMenu(); applyMenuLang(); $("aboutOverlay").classList.add("show"); pushOverlayState(); }
       function closeAbout() { $("aboutOverlay").classList.remove("show"); }
+      function pushOverlayState() {
+        try { history.pushState({ overlay: true }, ""); } catch (e) { /* ignore */ }
+      }
+      window.addEventListener("popstate", function () {
+        // Android back button: close any open modal/menu instead of exiting the app.
+        var closed = false;
+        ["aboutOverlay", "addOverlay", "confirmOverlay", "updateOverlay"].forEach(function (id) {
+          var el = $(id);
+          if (el && el.classList.contains("show")) { el.classList.remove("show"); closed = true; }
+        });
+        var menu = $("menu");
+        if (menu && menu.classList.contains("show")) { closeMenu(); closed = true; }
+        if (!closed) {
+          // Nothing was open: keep the user in the app on first back press.
+          pushOverlayState();
+        }
+      });
       function copyAppLink() {
         function done(){ setStatus(t("copied")); }
         if (navigator.clipboard && navigator.clipboard.writeText) {
