@@ -432,7 +432,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.25";
+      var APP_VERSION = "2026-12-21.26";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -1109,7 +1109,7 @@
         });
       }
       function stem(word) {
-        var w = norm(word).replace(/[^а-яa-z0-9-]/g, "");
+        var w = norm(word).replace(/[^а-яa-z0-9\u0590-\u05FF-]/g, "");
         var endings = ["ого", "его", "ому", "ему", "ыми", "ых", "их", "ые", "ие", "ым", "им", "ом", "ем", "ов", "ев", "ам", "ям", "ах", "ях", "ую", "юю", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "а", "я", "у", "ю", "е", "и", "о", "ы", "й"];
         for (var i = 0; i < endings.length; i++) {
           var e = endings[i];
@@ -1120,13 +1120,15 @@
         return w;
       }
       function findTask(queryName, includeDone) {
-        var qTokens = norm(queryName).split(/\s+/).filter(Boolean).map(stem);
+        var qName = typeof canonicalProductName === "function" ? canonicalProductName(queryName) : queryName;
+        var qTokens = norm(qName).split(/\s+/).filter(Boolean).map(stem);
         if (!qTokens.length) return null;
         var best = null, bestScore = 0;
         visibleTasks(state.tasks).forEach(function (t) {
           if (!includeDone && isDone(t)) return;
           var item = parseItem(t.content);
-          var tTokens = norm(item.name).split(/\s+/).filter(Boolean).map(stem);
+          var tName = typeof canonicalProductName === "function" ? canonicalProductName(item.name) : item.name;
+          var tTokens = norm(tName).split(/\s+/).filter(Boolean).map(stem);
           var score = 0, matched = 0;
           qTokens.forEach(function (qt) {
             var tokenBest = 0;
@@ -1960,6 +1962,159 @@
         return result;
       }
 
+
+      // Canonical (Russian dictionary) name for voice matching/storage.
+      // Known Hebrew/English products therefore find the same Todoist
+      // item as Russian commands; unknown names stay exactly as spoken.
+      function canonicalProductName(name) {
+        var text = String(name == null ? "" : name).trim();
+        if (!text) return text;
+        var exact = productLookup(text);
+        if (exact) return exact[0];
+        var tokens = text.split(/\s+/).filter(Boolean);
+        var out = [];
+        var i = 0;
+        while (i < tokens.length) {
+          var matched = null, matchedLen = 1;
+          for (var len = Math.min(4, tokens.length - i); len >= 1; len--) {
+            var row = productLookup(tokens.slice(i, i + len).join(" "));
+            if (row) { matched = row; matchedLen = len; break; }
+          }
+          if (matched && matchedLen === 1 && i + 1 < tokens.length) {
+            var nextRow = productLookup(tokens[i + 1]);
+            if (nextRow && !isProductAdjective(matched) && isProductAdjective(nextRow)) {
+              // Hebrew order is noun + adjective: «בירה בהירה».
+              out.push(adjustRussianAdjective(nextRow[0], matched[0]));
+              out.push(matched[0]);
+              i += 2;
+              continue;
+            }
+            if (nextRow && isProductAdjective(matched) && !isProductAdjective(nextRow)) {
+              out.push(adjustRussianAdjective(matched[0], nextRow[0]));
+              i++;
+              continue;
+            }
+          }
+          out.push(matched ? matched[0] : tokens[i]);
+          i += matched ? matchedLen : 1;
+        }
+        return out.join(" ");
+      }
+
+      /* ================= Hebrew voice commands ================= */
+      var HEBREW_NUMBER_WORDS = {
+        "אחד": 1, "אחת": 1,
+        "שני": 2, "שניים": 2, "שתיים": 2, "שתי": 2,
+        "שלושה": 3, "שלוש": 3,
+        "ארבעה": 4, "ארבע": 4,
+        "חמישה": 5, "חמש": 5,
+        "שישה": 6, "שש": 6,
+        "שבעה": 7, "שבע": 7,
+        "שמונה": 8,
+        "תשעה": 9, "תשע": 9,
+        "עשרה": 10, "עשר": 10,
+        "חצי": 0.5
+      };
+      var HEBREW_UNIT_ROOTS = {
+        "בקבוק": "бутыл", "בקבוקים": "бутыл", "בקבוקי": "бутыл",
+        "חבילה": "пачк", "חבילות": "пачк", "חבילת": "пачк",
+        "אריזה": "упаков", "אריזות": "упаков", "אריזת": "упаков",
+        "קופסה": "банк", "קופסאות": "банк", "קופסת": "банк",
+        "שקית": "пакет", "שקיות": "пакет",
+        "יחידה": "штук", "יחידות": "штук",
+        "כיכר": "бухан", "כיכרות": "бухан",
+        "צרור": "пуч", "צרורות": "пуч",
+        "ק\"ג": "кг", "קג": "кг", "קילו": "кг",
+        "קילוגרם": "кг", "קילוגרמים": "кг",
+        "גרם": "г", "גרמים": "г",
+        "ליטר": "л", "ליטרים": "л",
+        "מ\"ל": "мл", "מל": "мл", "מיליליטר": "мл", "מיליליטרים": "мл"
+      };
+      function hebrewQtyValue(token) {
+        var t = String(token || "").replace(/^[.,]+|[.,]+$/g, "");
+        if (/^\d+(?:[.,]\d+)?$/.test(t)) return parseFloat(t.replace(",", "."));
+        return Object.prototype.hasOwnProperty.call(HEBREW_NUMBER_WORDS, t)
+          ? HEBREW_NUMBER_WORDS[t] : null;
+      }
+      function cleanHebrewProductName(name) {
+        var n = String(name || "").replace(/\s+/g, " ").trim();
+        n = n.replace(/^(את|כל)\s+/, "").replace(/\s+בבקשה$/, "").trim();
+        if (!n || productLookup(n)) return n;
+        var words = n.split(" ");
+        // Definite article: «הבירה» -> «בירה», but do not strip a real
+        // initial ה when the stripped form is not a known product.
+        if (/^ה/.test(words[0])) {
+          var stripped = [words[0].slice(1)].concat(words.slice(1)).join(" ");
+          if (productLookup(stripped)) return stripped;
+        }
+        return n;
+      }
+      function extractHebrewQty(rest) {
+        var tokens = String(rest || "").split(/\s+/).filter(Boolean);
+        function result(nameTokens, qty, root) {
+          var name = cleanHebrewProductName(nameTokens.join(" "));
+          return name ? { name: name, qty: qty, root: root } : null;
+        }
+        if (tokens.length >= 3) {
+          var q0 = hebrewQtyValue(tokens[0]);
+          var u1 = HEBREW_UNIT_ROOTS[tokens[1]];
+          if (q0 != null && u1) return result(tokens.slice(2), q0, u1);
+          var qLast = hebrewQtyValue(tokens[tokens.length - 2]);
+          var uLast = HEBREW_UNIT_ROOTS[tokens[tokens.length - 1]];
+          if (qLast != null && uLast) {
+            return result(tokens.slice(0, tokens.length - 2), qLast, uLast);
+          }
+        }
+        if (tokens.length >= 2) {
+          var qFirst = hebrewQtyValue(tokens[0]);
+          if (qFirst != null) return result(tokens.slice(1), qFirst, null);
+          var qTail = hebrewQtyValue(tokens[tokens.length - 1]);
+          if (qTail != null) return result(tokens.slice(0, -1), qTail, null);
+          var uFirst = HEBREW_UNIT_ROOTS[tokens[0]];
+          if (uFirst) return result(tokens.slice(1), 1, uFirst);
+          var uTail = HEBREW_UNIT_ROOTS[tokens[tokens.length - 1]];
+          if (uTail) return result(tokens.slice(0, -1), 1, uTail);
+        }
+        return result(tokens, null, null);
+      }
+      function parseHebrewCommand(text) {
+        if (!/[\u0590-\u05FF]/.test(text)) return null;
+        var rest = String(text || "")
+          .replace(/[״”]/g, "\"")
+          .replace(/\s+בבקשה$/, "")
+          .replace(/\s+מהרשימת הקניות$/, "")
+          .replace(/\s+מהרשימה$/, "")
+          .trim();
+        var action = null, m = null;
+        var removeVerb = "(?:תוריד|תורידי|להוריד|הורד|תמחק|תמחקי|למחוק|מחק|הסר|תסיר|תסירי|להסיר|תוציא|תוציאי|להוציא)";
+        var addVerb = "(?:תוסיף|תוסיפי|הוסף|להוסיף|תקנה|תקני|קנה|לקנות)";
+        if ((m = rest.match(new RegExp("^(?:אפשר\\s+)?" + removeVerb + "\\s+(.+)$")))) {
+          action = "remove"; rest = m[1];
+        } else if ((m = rest.match(/^לא\s+(?:צריך|צריכה|צריכים)\s+(?:את\s+)?(.+)$/))) {
+          action = "remove"; rest = m[1];
+        } else if ((m = rest.match(new RegExp("^(.+?)\\s+(?:" + removeVerb + "|לא צריך|לא צריכה)$")))) {
+          action = "remove"; rest = m[1];
+        } else if ((m = rest.match(/^(?:קניתי|לקחתי|שמתי בעגלה|שמתי בסל)\s+(?:את\s+)?(.+)$/))) {
+          action = "taken"; rest = m[1];
+        } else if ((m = rest.match(/^(.+?)\s+(?:בעגלה|בסל|נקנה|נקנתה|נקנו|קניתי|לקחתי)$/))) {
+          action = "taken"; rest = m[1];
+        } else if ((m = rest.match(new RegExp("^(?:אפשר\\s+)?" + addVerb + "\\s+(?:את\\s+)?(.+)$")))) {
+          action = "add"; rest = m[1];
+        } else if ((m = rest.match(/^צריך\s+(?:לקנות\s+)?(?:את\s+)?(.+)$/))) {
+          action = "add"; rest = m[1];
+        } else if ((m = rest.match(new RegExp("^(.+?)\\s+" + addVerb + "$")))) {
+          action = "add"; rest = m[1];
+        }
+        var q = extractHebrewQty(rest);
+        if (!q || !q.name) return null;
+        return {
+          action: action,
+          name: canonicalProductName(q.name),
+          qty: q.qty,
+          root: q.root
+        };
+      }
+
       /* ================= Section guessing ================= */
       var SECTION_HINTS = [
         { section: "pharmacy", keys: ["аптек", "уход", "здоров"], words: ["таблет", "витамин", "пластыр", "бинт", "вата", "крем", "зубн", "шампун", "дезодорант", "бритв", "лосьон", "мазь", "капл", "сироп", "парацетамол", "ибупрофен", "аспирин", "антисептик", "гель для душа", "пена для бритья", "щетк"] },
@@ -2327,9 +2482,10 @@
       // «убери 2 бутылки пива» — уменьшить количество, а если убирают
       // всё или больше — убрать пункт полностью.
       function handleRemove(name, qty, root) {
-        var task = findTask(normalizeName(name), true) || findTask(name, true);
+        var lookupName = productLookup(name) ? canonicalProductName(name) : normalizeName(name);
+        var task = findTask(lookupName, true) || findTask(name, true);
         if (!task) {
-          var shown = uiLang === "ru" ? genitiveName(normalizeName(name)) : displayProductName(normalizeName(name));
+          var shown = uiLang === "ru" ? genitiveName(lookupName) : displayProductName(lookupName);
           setStatus(shown + t("notInListSuffix"), "error");
           return;
         }
@@ -2361,7 +2517,8 @@
         });
       }
       function handleTaken(name, qty, root) {
-        var task = findTask(normalizeName(name)) || findTask(name);
+        var lookupName = productLookup(name) ? canonicalProductName(name) : normalizeName(name);
+        var task = findTask(lookupName) || findTask(name);
         if (!task) {
           setStatus(t("notFound") + name + t("sayAdd"), "error");
           return;
@@ -2445,12 +2602,22 @@
         text = text.replace(/^пожалуйста[, ]+/, "").replace(/[, ]+пожалуйста$/, "");
 
 
-        // Basic English / Hebrew commands (Russian parsing below untouched)
+        // Hebrew commands: «תוריד שני בקבוקי בירה», «תוסיף חלב»,
+        // «קניתי בירה», «הבירה בעגלה» (numbers and units in words too).
+        var hebrew = parseHebrewCommand(text);
+        if (hebrew) {
+          var heAction = hebrew.action ||
+            (findTask(hebrew.name) ? "taken" : "add");
+          if (heAction === "add") handleAdd(hebrew.name, hebrew.qty, hebrew.root, true);
+          else if (heAction === "remove") handleRemove(hebrew.name, hebrew.qty, hebrew.root);
+          else handleTaken(hebrew.name, hebrew.qty, hebrew.root);
+          return;
+        }
+        // Basic English commands (Russian parsing below untouched)
         var enRemove = text.match(/^(remove|delete)\s+(.+)$/);
-        var heRemove = text.match(/^(הסר|מחק|תמחק|תסיר|להסיר|למחוק)\s+(.+)$/);
-        if (enRemove || heRemove) {
-          var restR = (enRemove ? enRemove[2] : heRemove[2]).trim()
-            .replace(/\s+from (the )?list$/, "").replace(/\s+מהרשימה$/, "").trim();
+        if (enRemove) {
+          var restR = enRemove[2].trim()
+            .replace(/\s+from (the )?list$/, "").trim();
           var rootMapR = { kg:"кг", g:"г", liter:"л", liters:"л", l:"л", ml:"мл", pack:"пачк", packs:"пачк", bottle:"бутыл", bottles:"бутыл", piece:"штук", pieces:"штук" };
           var qFirst = restR.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|liters?|l|ml|packs?|bottles?|pieces?)?\s+(?:of\s+)?(.+)$/);
           var qLast = restR.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(kg|g|liters?|l|ml|packs?|bottles?|pieces?)?$/);
@@ -2460,9 +2627,8 @@
           return;
         }
         var enAdd = text.match(/^(add|buy)\s+(.+)$/);
-        var heAdd = text.match(/^הוסף\s+(.+)$/);
-        if (enAdd || heAdd) {
-          var restE = (enAdd ? enAdd[2] : heAdd[1]).trim();
+        if (enAdd) {
+          var restE = enAdd[2].trim();
           var qE = restE.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(kg|g|liters?|l|ml|packs?|bottles?|pieces?)?$/);
           if (qE) {
             var rootMap = { kg:"кг", g:"г", liter:"л", liters:"л", l:"л", ml:"мл", pack:"пачк", packs:"пачк", bottle:"бутыл", bottles:"бутыл", piece:"штук", pieces:"штук" };
@@ -2471,8 +2637,7 @@
           return;
         }
         var enTaken = text.match(/^(.+?)\s+(bought|in (the )?(cart|basket|trolley))$/);
-        var heTaken = text.match(/^(.+?)\s+(נקנה|נקנתה|בעגלה|בסל)$/);
-        if (enTaken || heTaken) { handleTaken((enTaken ? enTaken[1] : heTaken[1]).trim(), null, null); return; }
+        if (enTaken) { handleTaken(enTaken[1].trim(), null, null); return; }
         var action = null;
         var rest = text;
         var removeRest = removeCommandRest(rest);
