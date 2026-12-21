@@ -1,0 +1,22 @@
+{
+  // Balabos на Cloudflare Workers: статика + одноразовые приглашения (worker.js).
+  // Деплой из Git командой: npx wrangler deploy
+  "name": "balabos",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "INVITES",
+      // TODO: сюда вписать id KV namespace, который Robert создаст в dashboard
+      // (Workers & Pages -> Storage & databases -> KV). Без реального id деплой упадёт.
+      "id": "ff05c19ed24e429ca67b6f4e982b0ee6"
+    }
+  ]
+  // Секрет ADMIN_KEY здесь НЕ пишется: задаётся в dashboard
+  // (balabos -> Settings -> Variables and Secrets -> Add -> Secret).
+  // Секреты переживают деплои из Git и в репозиторий не попадают.
+}

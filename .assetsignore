@@ -1,0 +1,5 @@
+# Не раздавать как статику служебные файлы Worker'а
+worker.js
+wrangler.jsonc
+wrangler.toml
+.assetsignore
