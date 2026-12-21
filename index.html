@@ -422,7 +422,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.18";
+      var APP_VERSION = "2026-12-21.19";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -576,12 +576,12 @@
       /* ================= i18n ================= */
       var UI_LANG_KEY="pokupki_ui_lang", VOICE_LANG_KEY="pokupki_voice_lang", OAUTH_KEY="pokupki_oauth";
       var STR={
-       ru:{title:"Balabos",left:"осталось",bought:"куплено",loading:"Загружаю список из Todoist…",empty:"Список пуст — всё куплено.",emptyHint:"Скажи «добавь …», чтобы добавить пункт.",more:"Ещё",retry:"Повторить",refresh:"Обновить список",settings:"Настройки",mic:"Нажми и говори: голосовая команда",markBought:"Отметить купленным: ",updated:"Список обновлён. Осталось купить: ",loadFail:"Не удалось загрузить список. Проверь интернет и нажми «Повторить».",refreshFail:"Не удалось обновить список — показан последний загруженный. ",noProject:"Проект «Покупки» не найден в твоём Todoist. Попроси организатора пригласить тебя в общий проект «Покупки» и прими приглашение, затем нажми «Повторить». Дубликат приложение не создаёт.",authFail:"Todoist не принял авторизацию. Подключись ещё раз.",returned:"Вернула в список: ",inCart:"В корзине: ",leftBuy:". Осталось: ",markFail:"Не удалось отметить в Todoist: ",updateFail:"Не удалось обновить в Todoist: ",added:"Добавлено: ",addFail:"Не удалось добавить: ",notFound:"Не нашла в списке: ",sayAdd:". Скажи «добавь …», если надо добавить.",unitsMismatch:"Количество в других единицах — не стала отмечать.",taken:"Взято: ",leftQty:". Осталось купить: ",already:"Уже было в списке — увеличила: ",alreadyIn:" уже в списке.",notUnderstood:"Не поняла, что именно. Скажи, например: «добавь молоко 2 литра».",micOn:"Включаю микрофон…",noSR:"Этот браузер не умеет распознавать речь. На iPhone голос может не работать — отмечай чек-боксами; на Android открой в Chrome.",micStopped:"Слушание остановлено. Нажми кнопку и скажи команду.",listening:"Слушаю… говори",listeningShort:"Слушаю…",heard:"Слушаю: «",command:"Команда: «",noMic:"Нет доступа к микрофону. Разреши микрофон для этого сайта в настройках браузера и нажми кнопку ещё раз.",noSpeech:"Не расслышала. Нажми кнопку и скажи команду ещё раз.",needNet:"Распознаванию речи нужен интернет — проверь соединение.",micError:"Ошибка микрофона. Нажми кнопку ещё раз.",micFail:"Не удалось включить микрофон. Нажми кнопку ещё раз.",connected:"Todoist подключён. Нажми кнопку и скажи команду.",installHint:"Добавь приложение на главный экран: меню ⋮ в Chrome → «Установить приложение» / «Добавить на главный экран». На iPhone: Share → «На экран Домой».",ok:"Понятно",
+       ru:{title:"Balabos",left:"осталось",bought:"куплено",projectName:"Покупки",sectionProducts:"Продукты",sectionHome:"Дом и быт",sectionPharmacy:"Аптека и уход",sectionMisc:"Разное",ready:"Готово. Нажми кнопку и скажи команду.",loading:"Загружаю список из Todoist…",empty:"Список пуст — всё куплено.",emptyHint:"Скажи «добавь …», чтобы добавить пункт.",more:"Ещё",retry:"Повторить",refresh:"Обновить список",settings:"Настройки",mic:"Нажми и говори: голосовая команда",markBought:"Отметить купленным: ",updated:"Список обновлён. Осталось купить: ",loadFail:"Не удалось загрузить список. Проверь интернет и нажми «Повторить».",refreshFail:"Не удалось обновить список — показан последний загруженный. ",noProject:"Проект «Покупки» не найден в твоём Todoist. Попроси организатора пригласить тебя в общий проект «Покупки» и прими приглашение, затем нажми «Повторить». Дубликат приложение не создаёт.",authFail:"Todoist не принял авторизацию. Подключись ещё раз.",returned:"Вернула в список: ",inCart:"В корзине: ",leftBuy:". Осталось: ",markFail:"Не удалось отметить в Todoist: ",updateFail:"Не удалось обновить в Todoist: ",added:"Добавлено: ",addFail:"Не удалось добавить: ",notFound:"Не нашла в списке: ",sayAdd:". Скажи «добавь …», если надо добавить.",unitsMismatch:"Количество в других единицах — не стала отмечать.",taken:"Взято: ",leftQty:". Осталось купить: ",already:"Уже было в списке — увеличила: ",alreadyIn:" уже в списке.",notUnderstood:"Не поняла, что именно. Скажи, например: «добавь молоко 2 литра».",micOn:"Включаю микрофон…",noSR:"Этот браузер не умеет распознавать речь. На iPhone голос может не работать — отмечай чек-боксами; на Android открой в Chrome.",micStopped:"Слушание остановлено. Нажми кнопку и скажи команду.",listening:"Слушаю… говори",listeningShort:"Слушаю…",heard:"Слушаю: «",command:"Команда: «",noMic:"Нет доступа к микрофону. Разреши микрофон для этого сайта в настройках браузера и нажми кнопку ещё раз.",noSpeech:"Не расслышала. Нажми кнопку и скажи команду ещё раз.",needNet:"Распознаванию речи нужен интернет — проверь соединение.",micError:"Ошибка микрофона. Нажми кнопку ещё раз.",micFail:"Не удалось включить микрофон. Нажми кнопку ещё раз.",connected:"Todoist подключён. Нажми кнопку и скажи команду.",installHint:"Добавь приложение на главный экран: меню ⋮ в Chrome → «Установить приложение» / «Добавить на главный экран». На iPhone: Share → «На экран Домой».",ok:"Понятно",
         wizLang:"Язык",wizLangText:"Выбери язык интерфейса и язык голосовых команд. Настройки хранятся только на этом телефоне.",uiLang:"Язык интерфейса",voiceLang:"Язык голосовых команд",next:"Далее",back:"Назад",wizConnect:"Подключение Todoist",wizConnectText:"Подключи свой аккаунт Todoist. Приложение найдёт общий проект «Покупки», а если его нет — создаст проект и разделы само, без ручных действий.",connectOAuth:"Подключить Todoist",legacy:"Подключить по API-токену (старый способ)",tokenPh:"Вставь токен сюда",connect:"Подключить",checking:"Проверяю…",tokenEmpty:"Вставь токен из настроек Todoist.",tokenBad:"Todoist не принял этот токен.",connFail:"Не удалось подключиться: ",wizInstall:"Установка на главный экран",installAndroid:"Нажми «Установить», либо меню ⋮ в Chrome → «Установить приложение».",installIos:"На iPhone: нажми Share (квадрат со стрелкой) → «На экран Домой» → «Добавить».",installBtn:"Установить приложение",installed:"Приложение уже установлено.",wizCheck:"Проверка",checkSync:"Проверить синхронизацию",checkMic:"Проверить микрофон",syncOk:"Синхронизация работает. Проект «Покупки», пунктов: ",micOk:"Микрофон работает, услышала: «",micNoSR:"Распознавание речи в этом браузере недоступно (часто на iPhone). Проверь отметку нажатием чек-бокса в списке.",micSay:"Скажи что-нибудь, например «молоко».",finish:"Готово — к списку",settingsTitle:"Настройки",todoistStatus:"Todoist: подключён",todoistOff:"Todoist: не подключён",disconnect:"Отключить Todoist",close:"Закрыть",assistantName:"Имя твоего ассистента",assistantHint:"Фраза, начинающаяся с этого имени, откроет WhatsApp с готовым текстом: выбери чат со своим ассистентом и нажми «отправить».",assistantEmpty:"Скажи фразу после имени, например: «Муся, что приготовить из купленного?»",oauthAlt:"Подключить через OAuth (вместо токена)",addManual:"Добавить товар вручную",cleanList:"Обновить список и убрать купленное",addTitle:"Добавить товар",item:"Товар",qty:"Количество",unit:"Единица",addItem:"Добавить товар",cancel:"Отмена",yes:"Да",no:"Нет",confirmClean:"Вы действительно хотите обновить список? Купленные товары будут убраны из него.",cleaned:"Список обновлён, купленное убрано.",nameRequired:"Укажи название товара.",qtyBad:"Количество должно быть числом больше нуля, например 0,5.",menu:"Меню",checkVersion:"Проверка новой версии",updateNow:"Обновить",checkingVersion:"Проверяю версию…",latestVersion:"У вас последняя версия.",newVersion:"Доступна новая версия. Обновить сейчас?",versionCheckFail:"Не удалось проверить версию. Проверь интернет.",changeLang:"Смена языка",about:"О программе",aboutDesc:"Список покупок, обновляемый голосом, для всей семьи: добавляй и отмечай купленное одной кнопкой микрофона, список общий и синхронизируется через Todoist.",versionLabel:"Версия ",installNote:"После установки открывай приложение по иконке на главном экране — вход уже сохранён на этом телефоне, подключаться заново не нужно. Если браузер спросит, разреши микрофон.",connectNote:"Нажми кнопку, войди в Todoist и разреши доступ — приложение само вернётся сюда и продолжит настройку.",checkNote:"Проверь синхронизацию и микрофон. Дальше приложение открывается по иконке, а список обновляется сам.",wizFamily:"Семья и стартовый список",starterText:"Добавить стартовый список базовых продуктов в «Продукты»? Его потом легко править.",starterYes:"Да, добавить стартовый список",starterNo:"Нет, начать с пустого",starterAdded:"Стартовый список добавлен: ",inviteTitle:"Пригласить семью",inviteText:"Введи email члена семьи — Todoist отправит приглашение в общий проект «Покупки».",inviteEmailPh:"email члена семьи",inviteBtn:"Пригласить",inviteSent:"Приглашение отправлено: ",inviteFail:"Не удалось отправить приглашение через Todoist. Пригласи вручную в проекте: ",inviteBadEmail:"Проверь email.",projectCreated:"Проект «Покупки» и разделы созданы автоматически.",exitToList:"Выйти к списку",familyNote:"Если проекта «Покупки» ещё нет, приложение создаст его и разделы само. Если проект уже есть — подключится к нему без дублей.",introTagline:"Семейный список покупок, обновляемый голосом",introHow:"Нажал микрофон — сказал «добавь молоко 2 литра» или «молоко в корзине».",introShared:"Список общий для всей семьи, купленное остаётся перечёркнутым.",introNeed:"Нужен только бесплатный Todoist — мастер сам создаст проект и разделы.",introLangs:"Русский, English, עברית.",startSetup:"Начать установку",inviteOnly:"Приложение доступно по приглашению.",reconnect:"Переподключиться",shareApp:"Поделиться Balabos",ownerKey:"Ключ владельца",ownerHint:"Только для владельца: открывает кнопку «Поделиться». Хранится только на этом телефоне.",ownerOk:"Ключ сохранён — кнопка «Поделиться» есть в меню «…».",ownerBad:"Ключ не подошёл, но кнопка «Поделиться» в меню «…» есть — проверь ключ при отправке.",showKey:"Показать ключ",hideKey:"Скрыть ключ",linkCopied:"Ссылка скопирована.",shareFail:"Не удалось создать ссылку. Проверь интернет и ключ владельца.",shareText:"Balabos — семейный список покупок, обновляемый голосом.\nНажал микрофон, сказал «добавь молоко 2 литра» — готово; в магазине: «молоко в корзине».\nСписок общий для всей семьи. Эту ссылку можно переслать членам семьи — она работает только с тем же списком. Установка по ссылке:",installNoteIos:"Добавь приложение на главный экран, затем открой его по иконке — настройка продолжится уже внутри приложения, там и подключишь Todoist. Вход из Safari в приложение не переносится.",safariWarn:"Открывай ссылку-приглашение в Safari, а не во встроенном браузере мессенджера: там нет пункта «На экран Домой». Если ты уже во встроенном браузере, открой эту страницу в Safari.",pasteInvite:"Есть ссылка-приглашение?",pasteInvitePh:"Вставь ссылку-приглашение сюда",pasteInviteBtn:"Открыть мастер по ссылке",pasteInviteBad:"Это не похоже на ссылку-приглашение Balabos.",inviteWrongFamily:"Эта ссылка для другой семьи: у твоего аккаунта Todoist нет доступа к тому же списку «Покупки». Попроси главу семьи пригласить тебя в общий проект Todoist, прими приглашение и открой ссылку ещё раз.",inviteVerifyFail:"Не удалось проверить ссылку-приглашение. Проверь интернет и попробуй ещё раз.",familyLinkNote:"Эту же ссылку можно переслать членам семьи: она работает только с тем же общим списком Todoist, чужая семья по ней не войдёт.",familyConnectNote:"Эта ссылка уже привязана к списку твоей семьи. Подключи тот аккаунт Todoist, у которого есть доступ к общему проекту «Покупки»."},
-       en:{title:"Balabos",left:"left",bought:"bought",loading:"Loading list from Todoist…",empty:"List is empty — everything bought.",emptyHint:"Say “add …” to add an item.",more:"More",retry:"Retry",refresh:"Refresh list",settings:"Settings",mic:"Tap and speak: voice command",markBought:"Mark bought: ",updated:"List updated. Left to buy: ",loadFail:"Could not load the list. Check internet and tap Retry.",refreshFail:"Could not refresh — showing last loaded list. ",noProject:"Project “Покупки” not found in your Todoist. Ask the organizer to invite you to the shared “Покупки” project and accept the invitation, then tap Retry. The app will not create a duplicate.",authFail:"Todoist rejected authorization. Please connect again.",returned:"Back on list: ",inCart:"In cart: ",leftBuy:". Left: ",markFail:"Could not mark in Todoist: ",updateFail:"Could not update Todoist: ",added:"Added: ",addFail:"Could not add: ",notFound:"Not found in list: ",sayAdd:". Say “add …” to add it.",unitsMismatch:"Quantity in different units — not marked.",taken:"Taken: ",leftQty:". Left to buy: ",already:"Already on list — increased: ",alreadyIn:" is already on the list.",notUnderstood:"Didn't understand. Say e.g. “add milk 2 liters”.",micOn:"Turning microphone on…",noSR:"This browser cannot recognize speech. On iPhone voice may not work — use checkboxes; on Android open in Chrome.",micStopped:"Listening stopped. Tap and speak.",listening:"Listening… speak",listeningShort:"Listening…",heard:"Heard: “",command:"Command: “",noMic:"No microphone access. Allow microphone for this site in browser settings and tap again.",noSpeech:"Didn't hear. Tap and say the command again.",needNet:"Speech recognition needs internet — check connection.",micError:"Microphone error. Tap again.",micFail:"Could not turn microphone on. Tap again.",connected:"Todoist connected. Tap and speak a command.",installHint:"Add the app to home screen: Chrome ⋮ menu → “Install app” / “Add to Home screen”. On iPhone: Share → “Add to Home Screen”.",ok:"Got it",
-        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Покупки” project, and if there is none, creates the project and sections automatically.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Покупки”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",assistantName:"Your assistant\u2019s name",assistantHint:"A phrase starting with this name opens WhatsApp with the text ready: choose the chat with your assistant and tap Send.",assistantEmpty:"Say something after the name, e.g. \u201cMusya, what can I cook from what I bought?\u201d",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5.",menu:"Menu",checkVersion:"Check for new version",updateNow:"Update",checkingVersion:"Checking version…",latestVersion:"You have the latest version.",newVersion:"A new version is available. Update now?",versionCheckFail:"Could not check version. Check internet.",changeLang:"Language",about:"About",aboutDesc:"A shopping list updated by voice for the whole family: add items and mark them bought with one microphone button; the list is shared and syncs via Todoist.",versionLabel:"Version ",installNote:"After installing, open the app from its home-screen icon — sign-in is already saved on this phone, no need to connect again. Allow the microphone if the browser asks.",connectNote:"Tap the button, sign in to Todoist and allow access — the app returns here by itself and continues setup.",checkNote:"Check sync and microphone. After that, open the app from its icon; the list updates by itself.",wizFamily:"Family and starter list",starterText:"Add a starter list of basic groceries to “Продукты”? You can edit it later.",starterYes:"Yes, add the starter list",starterNo:"No, start empty",starterAdded:"Starter list added: ",inviteTitle:"Invite family",inviteText:"Enter a family member’s email — Todoist will send an invitation to the shared “Покупки” project.",inviteEmailPh:"family member email",inviteBtn:"Invite",inviteSent:"Invitation sent: ",inviteFail:"Could not send the invitation via Todoist. Invite manually in the project: ",inviteBadEmail:"Check the email.",projectCreated:"The “Покупки” project and sections were created automatically.",exitToList:"Exit to the list",familyNote:"If the “Покупки” project does not exist yet, the app creates it and its sections automatically. If it exists, the app connects to it without duplicates.",introTagline:"A family shopping list updated by voice",introHow:"Tap the microphone and say “add milk 2 liters” or “milk is in the cart”.",introShared:"One shared list for the whole family; bought items stay crossed out.",introNeed:"All you need is free Todoist — the wizard creates the project and sections itself.",introLangs:"Русский, English, עברית.",startSetup:"Start setup",inviteOnly:"This app is available by invitation.",reconnect:"Reconnect",shareApp:"Share Balabos",ownerKey:"Owner key",ownerHint:"For the owner only: enables the Share button. Stored only on this phone.",ownerOk:"Key saved — the Share button is in the … menu.",ownerBad:"That key was not accepted, but the Share button is in the … menu — check the key when sending.",showKey:"Show key",hideKey:"Hide key",linkCopied:"Link copied.",shareFail:"Could not create a link. Check internet and the owner key.",shareText:"Balabos — a family shopping list updated by voice.\nTap the microphone, say \u201cadd milk 2 liters\u201d — done; in the store: \u201cmilk is in the cart\u201d.\nOne shared list for the whole family. You can forward this link to family members — it works only with the same list. Install from this link:",installNoteIos:"Add the app to your home screen, then open it from its icon — setup continues inside the app, and that is where you connect Todoist. Sign-in from Safari does not carry over into the app.",safariWarn:"Open the invitation link in Safari, not in a messenger\u2019s built-in browser: it has no \u201cAdd to Home Screen\u201d. If you are already in a built-in browser, open this page in Safari.",pasteInvite:"Have an invitation link?",pasteInvitePh:"Paste the invitation link here",pasteInviteBtn:"Open setup from link",pasteInviteBad:"That does not look like a Balabos invitation link.",inviteWrongFamily:"This link belongs to another family: your Todoist account has no access to the same “Покупки” list. Ask the family organizer to invite you to the shared Todoist project, accept it, and open the link again.",inviteVerifyFail:"Could not verify the invitation link. Check internet and try again.",familyLinkNote:"You can forward this same link to family members: it works only with the same shared Todoist list; another family cannot enter with it.",familyConnectNote:"This link is already bound to your family list. Connect the Todoist account that has access to the shared “Покупки” project."},
-       he:{title:"Balabos",left:"נותרו",bought:"נקנו",loading:"טוען רשימה מ-Todoist…",empty:"הרשימה ריקה — הכל נקנה.",emptyHint:"אמור «הוסף …» כדי להוסיף פריט.",more:"עוד",retry:"נסה שוב",refresh:"רענן רשימה",settings:"הגדרות",mic:"לחץ ודבר: פקודה קולית",markBought:"סמן כנקנה: ",updated:"הרשימה עודכנה. נותר לקנות: ",loadFail:"לא ניתן לטעון. בדוק אינטרנט ולחץ נסה שוב.",refreshFail:"לא ניתן לרענן — מוצגת הרשימה האחרונה. ",noProject:"הפרויקט «Покупки» לא נמצא ב-Todoist שלך. בקש הזמנה לפרויקט המשותף וקבל אותה, ואז לחץ נסה שוב. האפליקציה לא יוצרת כפילות.",authFail:"Todoist דחה את האישור. התחבר שוב.",returned:"חזר לרשימה: ",inCart:"בעגלה: ",leftBuy:". נותרו: ",markFail:"לא ניתן לסמן ב-Todoist: ",updateFail:"לא ניתן לעדכן ב-Todoist: ",added:"נוסף: ",addFail:"לא ניתן להוסיף: ",notFound:"לא נמצא ברשימה: ",sayAdd:". אמור «הוסף …» כדי להוסיף.",unitsMismatch:"כמות ביחידות אחרות — לא סומן.",taken:"נלקח: ",leftQty:". נותר לקנות: ",already:"כבר ברשימה — הוגדל: ",alreadyIn:" כבר ברשימה.",notUnderstood:"לא הבנתי. אמור למשל «הוסף חלב».",micOn:"מפעיל מיקרופון…",noSR:"הדפדפן לא מזהה דיבור. באייפון קול עשוי לא לעבוד — סמן בתיבות; באנדרואיד פתח ב-Chrome.",micStopped:"ההאזנה הופסקה. לחץ ודבר.",listening:"מקשיב… דבר",listeningShort:"מקשיב…",heard:"שמעתי: «",command:"פקודה: «",noMic:"אין גישה למיקרופון. אפשר מיקרופון לאתר בהגדרות הדפדפן ולחץ שוב.",noSpeech:"לא שמעתי. לחץ ואמור שוב.",needNet:"זיהוי דיבור דורש אינטרנט — בדוק חיבור.",micError:"שגיאת מיקרופון. לחץ שוב.",micFail:"לא ניתן להפעיל מיקרופון. לחץ שוב.",connected:"Todoist מחובר. לחץ ואמור פקודה.",installHint:"הוסף למסך הבית: תפריט ⋮ ב-Chrome → «התקן אפליקציה». באייפון: Share → «הוסף למסך הבית».",ok:"הבנתי",
-        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «Покупки», ואם אין — תיצור את הפרויקט והמדורים בעצמה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «Покупки», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",assistantName:"שם העוזר שלך",assistantHint:"משפט שמתחיל בשם הזה יפתח את WhatsApp עם טקסט מוכן: בחר את הצ\u2019אט עם העוזר שלך ולחץ שלח.",assistantEmpty:"אמור משפט אחרי השם, למשל: «מוסיה, מה לבשל ממה שקניתי?»",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5.",menu:"תפריט",checkVersion:"בדוק גרסה חדשה",updateNow:"עדכן",checkingVersion:"בודק גרסה…",latestVersion:"יש לך את הגרסה האחרונה.",newVersion:"זמינה גרסה חדשה. לעדכן עכשיו?",versionCheckFail:"לא ניתן לבדוק גרסה. בדוק אינטרנט.",changeLang:"שפה",about:"אודות",aboutDesc:"רשימת קניות שמתעדכנת בקול לכל המשפחה: הוסף וסמן פריטים שנקנו בכפתור מיקרופון אחד; הרשימה משותפת ומסונכרנת דרך Todoist.",versionLabel:"גרסה ",installNote:"לאחר ההתקנה פתח את האפליקציה מהסמל במסך הבית — ההתחברות כבר שמורה בטלפון זה, אין צורך להתחבר שוב. אפשר מיקרופון אם הדפדפן שואל.",connectNote:"לחץ על הכפתור, התחבר ל-Todoist ואפשר גישה — האפליקציה תחזור לכאן בעצמה ותמשיך בהגדרה.",checkNote:"בדוק סנכרון ומיקרופון. אחר כך פותחים את האפליקציה מהסמל והרשימה מתעדכנת בעצמה.",wizFamily:"משפחה ורשימת התחלה",starterText:"להוסיף רשימת התחלה של מוצרים בסיסיים ל«Продукты»? אפשר לערוך אחר כך.",starterYes:"כן, הוסף רשימת התחלה",starterNo:"לא, להתחיל מריק",starterAdded:"רשימת ההתחלה נוספה: ",inviteTitle:"הזמן משפחה",inviteText:"הזן אימייל של בן משפחה — Todoist ישלח הזמנה לפרויקט המשותף «Покупки».",inviteEmailPh:"אימייל של בן משפחה",inviteBtn:"הזמן",inviteSent:"ההזמנה נשלחה: ",inviteFail:"לא ניתן לשלוח הזמנה דרך Todoist. הזמן ידנית בפרויקט: ",inviteBadEmail:"בדוק את האימייל.",projectCreated:"הפרויקט «Покупки» והמדורים נוצרו אוטומטית.",exitToList:"יציאה לרשימה",familyNote:"אם הפרויקט «Покупки» עדיין לא קיים, האפליקציה תיצור אותו ואת המדורים בעצמה. אם הוא קיים — היא תתחבר אליו בלי כפילויות.",introTagline:"רשימת קניות משפחתית שמתעדכנת בקול",introHow:"לוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» או «החלב בעגלה».",introShared:"רשימה אחת משותפת לכל המשפחה; מה שנקנה נשאר מחוק בקו.",introNeed:"צריך רק Todoist חינמי — האשף ייצור את הפרויקט והמדורים בעצמו.",introLangs:"Русский, English, עברית.",startSetup:"התחל התקנה",inviteOnly:"האפליקציה זמינה בהזמנה בלבד.",reconnect:"התחבר מחדש",shareApp:"שתף את Balabos",ownerKey:"מפתח בעלים",ownerHint:"לבעלים בלבד: מפעיל את כפתור השיתוף. נשמר בטלפון זה בלבד.",ownerOk:"המפתח נשמר — כפתור השיתוף נמצא בתפריט ….",ownerBad:"המפתח לא התקבל, אבל כפתור השיתוף נמצא בתפריט … — בדוק את המפתח בעת השליחה.",showKey:"הצג מפתח",hideKey:"הסתר מפתח",linkCopied:"הקישור הועתק.",shareFail:"לא ניתן ליצור קישור. בדוק אינטרנט ואת מפתח הבעלים.",shareText:"Balabos — רשימת קניות משפחתית שמתעדכנת בקול.\nלוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» — וזהו; בחנות: «החלב בעגלה».\nרשימה אחת משותפת לכל המשפחה. אפשר להעביר את הקישור לבני המשפחה — הוא עובד רק עם אותה רשימה. התקנה מהקישור:",installNoteIos:"הוסף את האפליקציה למסך הבית, ואז פתח אותה מהסמל — ההגדרה תמשיך בתוך האפליקציה, ושם תחבר את Todoist. ההתחברות מ-Safari לא עוברת לאפליקציה.",safariWarn:"פתח את קישור ההזמנה ב-Safari, לא בדפדפן המובנה של המסנג\u2019ר: שם אין «הוסף למסך הבית». אם אתה כבר בדפדפן מובנה, פתח את הדף הזה ב-Safari.",pasteInvite:"יש לך קישור הזמנה?",pasteInvitePh:"הדבק כאן את קישור ההזמנה",pasteInviteBtn:"פתח הגדרה מהקישור",pasteInviteBad:"זה לא נראה כמו קישור הזמנה של Balabos.",inviteWrongFamily:"הקישור הזה שייך למשפחה אחרת: לחשבון Todoist שלך אין גישה לאותה רשימת «Покупки». בקש מהמארגן להזמין אותך לפרויקט המשותף, קבל את ההזמנה ופתח את הקישור שוב.",inviteVerifyFail:"לא ניתן לאמת את קישור ההזמנה. בדוק אינטרנט ונסה שוב.",familyLinkNote:"אפשר להעביר את אותו קישור לבני המשפחה: הוא עובד רק עם אותה רשימה משותפת ב-Todoist; משפחה אחרת לא תוכל להיכנס איתו.",familyConnectNote:"הקישור כבר מקושר לרשימת המשפחה שלך. חבר את חשבון Todoist שיש לו גישה לפרויקט המשותף «Покупки»."}
+       en:{title:"Balabos",left:"left",bought:"bought",projectName:"Shopping",sectionProducts:"Products",sectionHome:"Home & household",sectionPharmacy:"Pharmacy & care",sectionMisc:"Miscellaneous",ready:"Ready. Tap the button and say a command.",loading:"Loading list from Todoist…",empty:"List is empty — everything bought.",emptyHint:"Say “add …” to add an item.",more:"More",retry:"Retry",refresh:"Refresh list",settings:"Settings",mic:"Tap and speak: voice command",markBought:"Mark bought: ",updated:"List updated. Left to buy: ",loadFail:"Could not load the list. Check internet and tap Retry.",refreshFail:"Could not refresh — showing last loaded list. ",noProject:"Project “Shopping” not found in your Todoist. Ask the organizer to invite you to the shared “Shopping” project and accept the invitation, then tap Retry. The app will not create a duplicate.",authFail:"Todoist rejected authorization. Please connect again.",returned:"Back on list: ",inCart:"In cart: ",leftBuy:". Left: ",markFail:"Could not mark in Todoist: ",updateFail:"Could not update Todoist: ",added:"Added: ",addFail:"Could not add: ",notFound:"Not found in list: ",sayAdd:". Say “add …” to add it.",unitsMismatch:"Quantity in different units — not marked.",taken:"Taken: ",leftQty:". Left to buy: ",already:"Already on list — increased: ",alreadyIn:" is already on the list.",notUnderstood:"Didn't understand. Say e.g. “add milk 2 liters”.",micOn:"Turning microphone on…",noSR:"This browser cannot recognize speech. On iPhone voice may not work — use checkboxes; on Android open in Chrome.",micStopped:"Listening stopped. Tap and speak.",listening:"Listening… speak",listeningShort:"Listening…",heard:"Heard: “",command:"Command: “",noMic:"No microphone access. Allow microphone for this site in browser settings and tap again.",noSpeech:"Didn't hear. Tap and say the command again.",needNet:"Speech recognition needs internet — check connection.",micError:"Microphone error. Tap again.",micFail:"Could not turn microphone on. Tap again.",connected:"Todoist connected. Tap and speak a command.",installHint:"Add the app to home screen: Chrome ⋮ menu → “Install app” / “Add to Home screen”. On iPhone: Share → “Add to Home Screen”.",ok:"Got it",
+        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Shopping” project, and if there is none, creates the project and sections automatically.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Shopping”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",assistantName:"Your assistant\u2019s name",assistantHint:"A phrase starting with this name opens WhatsApp with the text ready: choose the chat with your assistant and tap Send.",assistantEmpty:"Say something after the name, e.g. \u201cMusya, what can I cook from what I bought?\u201d",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5.",menu:"Menu",checkVersion:"Check for new version",updateNow:"Update",checkingVersion:"Checking version…",latestVersion:"You have the latest version.",newVersion:"A new version is available. Update now?",versionCheckFail:"Could not check version. Check internet.",changeLang:"Language",about:"About",aboutDesc:"A shopping list updated by voice for the whole family: add items and mark them bought with one microphone button; the list is shared and syncs via Todoist.",versionLabel:"Version ",installNote:"After installing, open the app from its home-screen icon — sign-in is already saved on this phone, no need to connect again. Allow the microphone if the browser asks.",connectNote:"Tap the button, sign in to Todoist and allow access — the app returns here by itself and continues setup.",checkNote:"Check sync and microphone. After that, open the app from its icon; the list updates by itself.",wizFamily:"Family and starter list",starterText:"Add a starter list of basic groceries to “Products”? You can edit it later.",starterYes:"Yes, add the starter list",starterNo:"No, start empty",starterAdded:"Starter list added: ",inviteTitle:"Invite family",inviteText:"Enter a family member’s email — Todoist will send an invitation to the shared “Shopping” project.",inviteEmailPh:"family member email",inviteBtn:"Invite",inviteSent:"Invitation sent: ",inviteFail:"Could not send the invitation via Todoist. Invite manually in the project: ",inviteBadEmail:"Check the email.",projectCreated:"The “Shopping” project and sections were created automatically.",exitToList:"Exit to the list",familyNote:"If the “Shopping” project does not exist yet, the app creates it and its sections automatically. If it exists, the app connects to it without duplicates.",introTagline:"A family shopping list updated by voice",introHow:"Tap the microphone and say “add milk 2 liters” or “milk is in the cart”.",introShared:"One shared list for the whole family; bought items stay crossed out.",introNeed:"All you need is free Todoist — the wizard creates the project and sections itself.",introLangs:"Русский, English, עברית.",startSetup:"Start setup",inviteOnly:"This app is available by invitation.",reconnect:"Reconnect",shareApp:"Share Balabos",ownerKey:"Owner key",ownerHint:"For the owner only: enables the Share button. Stored only on this phone.",ownerOk:"Key saved — the Share button is in the … menu.",ownerBad:"That key was not accepted, but the Share button is in the … menu — check the key when sending.",showKey:"Show key",hideKey:"Hide key",linkCopied:"Link copied.",shareFail:"Could not create a link. Check internet and the owner key.",shareText:"Balabos — a family shopping list updated by voice.\nTap the microphone, say \u201cadd milk 2 liters\u201d — done; in the store: \u201cmilk is in the cart\u201d.\nOne shared list for the whole family. You can forward this link to family members — it works only with the same list. Install from this link:",installNoteIos:"Add the app to your home screen, then open it from its icon — setup continues inside the app, and that is where you connect Todoist. Sign-in from Safari does not carry over into the app.",safariWarn:"Open the invitation link in Safari, not in a messenger\u2019s built-in browser: it has no \u201cAdd to Home Screen\u201d. If you are already in a built-in browser, open this page in Safari.",pasteInvite:"Have an invitation link?",pasteInvitePh:"Paste the invitation link here",pasteInviteBtn:"Open setup from link",pasteInviteBad:"That does not look like a Balabos invitation link.",inviteWrongFamily:"This link belongs to another family: your Todoist account has no access to the same “Shopping” list. Ask the family organizer to invite you to the shared Todoist project, accept it, and open the link again.",inviteVerifyFail:"Could not verify the invitation link. Check internet and try again.",familyLinkNote:"You can forward this same link to family members: it works only with the same shared Todoist list; another family cannot enter with it.",familyConnectNote:"This link is already bound to your family list. Connect the Todoist account that has access to the shared “Shopping” project."},
+       he:{title:"Balabos",left:"נותרו",bought:"נקנו",projectName:"קניות",sectionProducts:"מוצרים",sectionHome:"בית",sectionPharmacy:"בית מרקחת וטיפוח",sectionMisc:"שונות",ready:"מוכן. לחץ על הכפתור ואמור פקודה.",loading:"טוען רשימה מ-Todoist…",empty:"הרשימה ריקה — הכל נקנה.",emptyHint:"אמור «הוסף …» כדי להוסיף פריט.",more:"עוד",retry:"נסה שוב",refresh:"רענן רשימה",settings:"הגדרות",mic:"לחץ ודבר: פקודה קולית",markBought:"סמן כנקנה: ",updated:"הרשימה עודכנה. נותר לקנות: ",loadFail:"לא ניתן לטעון. בדוק אינטרנט ולחץ נסה שוב.",refreshFail:"לא ניתן לרענן — מוצגת הרשימה האחרונה. ",noProject:"הפרויקט «קניות» לא נמצא ב-Todoist שלך. בקש הזמנה לפרויקט המשותף וקבל אותה, ואז לחץ נסה שוב. האפליקציה לא יוצרת כפילות.",authFail:"Todoist דחה את האישור. התחבר שוב.",returned:"חזר לרשימה: ",inCart:"בעגלה: ",leftBuy:". נותרו: ",markFail:"לא ניתן לסמן ב-Todoist: ",updateFail:"לא ניתן לעדכן ב-Todoist: ",added:"נוסף: ",addFail:"לא ניתן להוסיף: ",notFound:"לא נמצא ברשימה: ",sayAdd:". אמור «הוסף …» כדי להוסיף.",unitsMismatch:"כמות ביחידות אחרות — לא סומן.",taken:"נלקח: ",leftQty:". נותר לקנות: ",already:"כבר ברשימה — הוגדל: ",alreadyIn:" כבר ברשימה.",notUnderstood:"לא הבנתי. אמור למשל «הוסף חלב».",micOn:"מפעיל מיקרופון…",noSR:"הדפדפן לא מזהה דיבור. באייפון קול עשוי לא לעבוד — סמן בתיבות; באנדרואיד פתח ב-Chrome.",micStopped:"ההאזנה הופסקה. לחץ ודבר.",listening:"מקשיב… דבר",listeningShort:"מקשיב…",heard:"שמעתי: «",command:"פקודה: «",noMic:"אין גישה למיקרופון. אפשר מיקרופון לאתר בהגדרות הדפדפן ולחץ שוב.",noSpeech:"לא שמעתי. לחץ ואמור שוב.",needNet:"זיהוי דיבור דורש אינטרנט — בדוק חיבור.",micError:"שגיאת מיקרופון. לחץ שוב.",micFail:"לא ניתן להפעיל מיקרופון. לחץ שוב.",connected:"Todoist מחובר. לחץ ואמור פקודה.",installHint:"הוסף למסך הבית: תפריט ⋮ ב-Chrome → «התקן אפליקציה». באייפון: Share → «הוסף למסך הבית».",ok:"הבנתי",
+        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «קניות», ואם אין — תיצור את הפרויקט והמדורים בעצמה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «קניות», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",assistantName:"שם העוזר שלך",assistantHint:"משפט שמתחיל בשם הזה יפתח את WhatsApp עם טקסט מוכן: בחר את הצ\u2019אט עם העוזר שלך ולחץ שלח.",assistantEmpty:"אמור משפט אחרי השם, למשל: «מוסיה, מה לבשל ממה שקניתי?»",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5.",menu:"תפריט",checkVersion:"בדוק גרסה חדשה",updateNow:"עדכן",checkingVersion:"בודק גרסה…",latestVersion:"יש לך את הגרסה האחרונה.",newVersion:"זמינה גרסה חדשה. לעדכן עכשיו?",versionCheckFail:"לא ניתן לבדוק גרסה. בדוק אינטרנט.",changeLang:"שפה",about:"אודות",aboutDesc:"רשימת קניות שמתעדכנת בקול לכל המשפחה: הוסף וסמן פריטים שנקנו בכפתור מיקרופון אחד; הרשימה משותפת ומסונכרנת דרך Todoist.",versionLabel:"גרסה ",installNote:"לאחר ההתקנה פתח את האפליקציה מהסמל במסך הבית — ההתחברות כבר שמורה בטלפון זה, אין צורך להתחבר שוב. אפשר מיקרופון אם הדפדפן שואל.",connectNote:"לחץ על הכפתור, התחבר ל-Todoist ואפשר גישה — האפליקציה תחזור לכאן בעצמה ותמשיך בהגדרה.",checkNote:"בדוק סנכרון ומיקרופון. אחר כך פותחים את האפליקציה מהסמל והרשימה מתעדכנת בעצמה.",wizFamily:"משפחה ורשימת התחלה",starterText:"להוסיף רשימת התחלה של מוצרים בסיסיים ל«מוצרים»? אפשר לערוך אחר כך.",starterYes:"כן, הוסף רשימת התחלה",starterNo:"לא, להתחיל מריק",starterAdded:"רשימת ההתחלה נוספה: ",inviteTitle:"הזמן משפחה",inviteText:"הזן אימייל של בן משפחה — Todoist ישלח הזמנה לפרויקט המשותף «קניות».",inviteEmailPh:"אימייל של בן משפחה",inviteBtn:"הזמן",inviteSent:"ההזמנה נשלחה: ",inviteFail:"לא ניתן לשלוח הזמנה דרך Todoist. הזמן ידנית בפרויקט: ",inviteBadEmail:"בדוק את האימייל.",projectCreated:"הפרויקט «קניות» והמדורים נוצרו אוטומטית.",exitToList:"יציאה לרשימה",familyNote:"אם הפרויקט «קניות» עדיין לא קיים, האפליקציה תיצור אותו ואת המדורים בעצמה. אם הוא קיים — היא תתחבר אליו בלי כפילויות.",introTagline:"רשימת קניות משפחתית שמתעדכנת בקול",introHow:"לוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» או «החלב בעגלה».",introShared:"רשימה אחת משותפת לכל המשפחה; מה שנקנה נשאר מחוק בקו.",introNeed:"צריך רק Todoist חינמי — האשף ייצור את הפרויקט והמדורים בעצמו.",introLangs:"Русский, English, עברית.",startSetup:"התחל התקנה",inviteOnly:"האפליקציה זמינה בהזמנה בלבד.",reconnect:"התחבר מחדש",shareApp:"שתף את Balabos",ownerKey:"מפתח בעלים",ownerHint:"לבעלים בלבד: מפעיל את כפתור השיתוף. נשמר בטלפון זה בלבד.",ownerOk:"המפתח נשמר — כפתור השיתוף נמצא בתפריט ….",ownerBad:"המפתח לא התקבל, אבל כפתור השיתוף נמצא בתפריט … — בדוק את המפתח בעת השליחה.",showKey:"הצג מפתח",hideKey:"הסתר מפתח",linkCopied:"הקישור הועתק.",shareFail:"לא ניתן ליצור קישור. בדוק אינטרנט ואת מפתח הבעלים.",shareText:"Balabos — רשימת קניות משפחתית שמתעדכנת בקול.\nלוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» — וזהו; בחנות: «החלב בעגלה».\nרשימה אחת משותפת לכל המשפחה. אפשר להעביר את הקישור לבני המשפחה — הוא עובד רק עם אותה רשימה. התקנה מהקישור:",installNoteIos:"הוסף את האפליקציה למסך הבית, ואז פתח אותה מהסמל — ההגדרה תמשיך בתוך האפליקציה, ושם תחבר את Todoist. ההתחברות מ-Safari לא עוברת לאפליקציה.",safariWarn:"פתח את קישור ההזמנה ב-Safari, לא בדפדפן המובנה של המסנג\u2019ר: שם אין «הוסף למסך הבית». אם אתה כבר בדפדפן מובנה, פתח את הדף הזה ב-Safari.",pasteInvite:"יש לך קישור הזמנה?",pasteInvitePh:"הדבק כאן את קישור ההזמנה",pasteInviteBtn:"פתח הגדרה מהקישור",pasteInviteBad:"זה לא נראה כמו קישור הזמנה של Balabos.",inviteWrongFamily:"הקישור הזה שייך למשפחה אחרת: לחשבון Todoist שלך אין גישה לאותה רשימת «קניות». בקש מהמארגן להזמין אותך לפרויקט המשותף, קבל את ההזמנה ופתח את הקישור שוב.",inviteVerifyFail:"לא ניתן לאמת את קישור ההזמנה. בדוק אינטרנט ונסה שוב.",familyLinkNote:"אפשר להעביר את אותו קישור לבני המשפחה: הוא עובד רק עם אותה רשימה משותפת ב-Todoist; משפחה אחרת לא תוכל להיכנס איתו.",familyConnectNote:"הקישור כבר מקושר לרשימת המשפחה שלך. חבר את חשבון Todoist שיש לו גישה לפרויקט המשותף «קניות»."}
       };
       function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved])return saved; }catch(e){}
         var langs=navigator.languages||[navigator.language||"en"];
@@ -709,6 +709,8 @@
         if(typeof applyFormLang==="function")applyFormLang();
         var ih=$("installHintText"); if(ih)ih.textContent=t("installHint");
         var idb=$("installDismiss"); if(idb)idb.textContent=t("ok");
+        var st=$("status"), stt=$("statusText");
+        if(st && stt && !st.classList.contains("show")) stt.textContent=t("ready");
         try{ localStorage.setItem(UI_LANG_KEY,uiLang); localStorage.setItem(VOICE_LANG_KEY,voiceLang); }catch(e){}
       }
       /* ================= OAuth (PKCE, public client) ================= */
@@ -843,6 +845,50 @@
         if (qty == null) return "";
         if (!root) return fmtNum(qty);
         return fmtNum(qty) + " " + pluralForm(qty, UNIT_FORMS[root]);
+      }
+      var UNIT_DISPLAY_FORMS = {
+        en: {
+          "кг": ["kg", "kg", "kg"], "г": ["g", "g", "g"],
+          "л": ["L", "L", "L"], "мл": ["ml", "ml", "ml"],
+          "пачк": ["pack", "packs", "packs"],
+          "бутыл": ["bottle", "bottles", "bottles"],
+          "штук": ["piece", "pieces", "pieces"],
+          "пакет": ["bag", "bags", "bags"],
+          "короб": ["box", "boxes", "boxes"],
+          "банк": ["can/jar", "cans/jars", "cans/jars"],
+          "упаков": ["package", "packages", "packages"],
+          "бухан": ["loaf", "loaves", "loaves"],
+          "пуч": ["bunch", "bunches", "bunches"]
+        },
+        he: {
+          "кг": ["ק\"ג", "ק\"ג", "ק\"ג"], "г": ["גרם", "גרם", "גרם"],
+          "л": ["ליטר", "ליטר", "ליטר"], "мл": ["מ\"ל", "מ\"ל", "מ\"ל"],
+          "пачк": ["חבילה", "חבילות", "חבילות"],
+          "бутыл": ["בקבוק", "בקבוקים", "בקבוקים"],
+          "штук": ["יחידה", "יחידות", "יחידות"],
+          "пакет": ["שקית", "שקיות", "שקיות"],
+          "короб": ["קופסה", "קופסאות", "קופסאות"],
+          "банк": ["קופסה", "קופסאות", "קופסאות"],
+          "упаков": ["אריזה", "אריזות", "אריזות"],
+          "бухан": ["כיכר", "כיכרות", "כיכרות"],
+          "пуч": ["צרור", "צרורות", "צרורות"]
+        }
+      };
+      function fmtDisplayNum(n) {
+        var r = Math.round(n * 100) / 100;
+        return uiLang === "ru" ? String(r).replace(".", ",") : String(r);
+      }
+      function displayQtyText(qty, root) {
+        if (qty == null) return "";
+        if (!root) return fmtDisplayNum(qty);
+        var forms = uiLang === "ru" ? UNIT_FORMS[root] :
+          (UNIT_DISPLAY_FORMS[uiLang] && UNIT_DISPLAY_FORMS[uiLang][root]) || UNIT_FORMS[root];
+        return fmtDisplayNum(qty) + " " + pluralForm(qty, forms);
+      }
+      function displayContent(content) {
+        var item = parseItem(content);
+        if (item.qty == null) return displayProductName(item.name) + (item.qtyText ? " — " + item.qtyText : "");
+        return displayProductName(item.name) + " — " + displayQtyText(item.qty, item.root);
       }
 
       // Pull "2 литра" / "одну пачку" / "500 г" out of a phrase.
@@ -1000,6 +1046,31 @@
       }
       /* ================= Name matching (Russian cases) ================= */
       function norm(s) { return String(s || "").toLowerCase().replace(/ё/g, "е").trim(); }
+      var STANDARD_SECTION_KEYS = {
+        products: "sectionProducts",
+        home: "sectionHome",
+        pharmacy: "sectionPharmacy",
+        misc: "sectionMisc"
+      };
+      var STANDARD_SECTION_ORDER = ["products", "home", "pharmacy", "misc"];
+      function normalizeSectionName(name) { return norm(name).replace(/\s+/g, " "); }
+      function standardSectionKey(name) {
+        var n = normalizeSectionName(name);
+        for (var i = 0; i < STANDARD_SECTION_ORDER.length; i++) {
+          var key = STANDARD_SECTION_ORDER[i];
+          var strKey = STANDARD_SECTION_KEYS[key];
+          var langs = ["ru", "en", "he"];
+          for (var j = 0; j < langs.length; j++) {
+            if (normalizeSectionName(STR[langs[j]][strKey]) === n) return key;
+          }
+        }
+        return null;
+      }
+      function standardSectionName(key) { return t(STANDARD_SECTION_KEYS[key]); }
+      function displaySectionName(name) {
+        var key = standardSectionKey(name);
+        return key ? standardSectionName(key) : name;
+      }
       function stem(word) {
         var w = norm(word).replace(/[^а-яa-z0-9-]/g, "");
         var endings = ["ого", "его", "ому", "ему", "ыми", "ов", "ев", "ам", "ям", "ах", "ях", "ую", "юю", "ая", "яя", "ое", "ее", "ый", "ий", "ой", "а", "я", "у", "ю", "е", "и", "о", "ы", "й"];
@@ -1034,11 +1105,741 @@
         return best;
       }
 
+
+      /* ================= Product-name display translation ================= */
+      // Display only: Todoist content is never renamed. Rows are
+      // [ru, en, he, aliases?]. Unknown names/brands stay as entered;
+      // composite names use the longest known phrase, then word by word.
+      var PRODUCT_TRANSLATIONS = [
+        ["молоко", "milk", "חלב", ["молока"]],
+        ["кефир", "kefir", "קפיר", ["кефира"]],
+        ["ряженка", "ryazhenka", "ריאז'נקה"],
+        ["сметана", "sour cream", "שמנת חמוצה", ["сметаны"]],
+        ["сливки", "cream", "שמנת", ["сливок"]],
+        ["сливки для взбивания", "whipping cream", "שמנת להקצפה"],
+        ["сливки для готовки", "cooking cream", "שמנת לבישול"],
+        ["творог", "cottage cheese", "טבורוג", ["творога", "quark"]],
+        ["сыр", "cheese", "גבינה", ["сыра"]],
+        ["сыр твёрдый", "hard cheese", "גבינה קשה", ["твёрдый сыр"]],
+        ["сыр мягкий", "soft cheese", "גבינה רכה", ["мягкий сыр"]],
+        ["плавленый сыр", "processed cheese", "גבינה מותכת"],
+        ["моцарелла", "mozzarella", "מוצרלה"],
+        ["пармезан", "parmesan", "פרמזן"],
+        ["фета", "feta cheese", "גבינת פטה"],
+        ["брынза", "brined cheese", "גבינה בולגרית"],
+        ["йогурт", "yogurt", "יוגורט", ["йогурта", "yoghurt"]],
+        ["греческий йогурт", "Greek yogurt", "יוגורט יווני", ["йогурт греческий"]],
+        ["масло", "butter", "חמאה", ["масла"]],
+        ["сливочное масло", "butter", "חמאה", ["масло сливочное"]],
+        ["растительное масло", "vegetable oil", "שמן צמחי", ["масло растительное"]],
+        ["оливковое масло", "olive oil", "שמן זית", ["масло оливковое"]],
+        ["подсолнечное масло", "sunflower oil", "שמן חמניות", ["масло подсолнечное"]],
+        ["кукурузное масло", "corn oil", "שמן תירס"],
+        ["кокосовое масло", "coconut oil", "שמן קוקוס"],
+        ["маргарин", "margarine", "מרגרינה"],
+        ["яйца", "eggs", "ביצים", ["яйцо", "egg", "ביצה"]],
+        ["перепелиные яйца", "quail eggs", "ביצי שליו"],
+        ["майонез", "mayonnaise", "מיונז"],
+        ["сгущённое молоко", "condensed milk", "חלב מרוכז", ["сгущёнка"]],
+        ["сухое молоко", "milk powder", "אבקת חלב"],
+        ["мороженое", "ice cream", "גלידה"],
+        ["пломбир", "plombir ice cream", "גלידת שמנת"],
+        ["сырок глазированный", "chocolate-covered curd snack", "חטיף גבינה מצופה שוקולד"],
+        ["айран", "ayran", "איירן"],
+        ["тан", "tan drink", "טאן"],
+        ["хлеб", "bread", "לחם", ["хлеба"]],
+        ["белый хлеб", "white bread", "לחם לבן", ["хлеб белый"]],
+        ["чёрный хлеб", "black bread", "לחם שחור", ["хлеб чёрный"]],
+        ["цельнозерновой хлеб", "whole grain bread", "לחם מלא", ["хлеб цельнозерновой"]],
+        ["ржаной хлеб", "rye bread", "לחם שיפון", ["хлеб ржаной"]],
+        ["батон", "loaf", "כיכר לחם"],
+        ["булка", "bun", "לחמנייה", ["булочка", "булки"]],
+        ["булочки", "buns", "לחמניות"],
+        ["круассан", "croissant", "קרואסון", ["круассаны", "croissants", "קרואסונים"]],
+        ["багет", "baguette", "באגט"],
+        ["пита", "pita", "פיתה", ["питы", "pitas", "פיתות"]],
+        ["лаваш", "lavash", "לאפה"],
+        ["тортилья", "tortilla", "טורטייה", ["тортильи", "tortillas", "טורטיות"]],
+        ["хлебцы", "crispbread", "פריכיות"],
+        ["сухари", "rusks", "צנימים"],
+        ["панировочные сухари", "breadcrumbs", "פירורי לחם", ["панировочных сухарей", "breadcrumb"]],
+        ["сушки", "dry bread rings", "בייגלה יבש"],
+        ["баранки", "bread rings", "בייגל רוסי"],
+        ["пирог", "pie", "פאי", ["пироги", "pies"]],
+        ["пирожки", "pastries", "מאפים ממולאים", ["пирожок", "pastry"]],
+        ["блины", "pancakes", "פנקייקים", ["блин", "pancake", "חביתיות"]],
+        ["оладьи", "fritters", "לביבות"],
+        ["тесто", "dough", "בצק"],
+        ["слоёное тесто", "puff pastry", "בצק עלים"],
+        ["дрожжевое тесто", "yeast dough", "בצק שמרים"],
+        ["торт", "cake", "עוגה", ["торты", "cakes", "עוגות"]],
+        ["пирожное", "cake slice", "עוגה אישית", ["пирожные", "pastries"]],
+        ["печенье", "cookies", "עוגיות", ["cookie", "עוגייה"]],
+        ["вафли", "waffles", "ופלים", ["вафля", "waffle", "ופל"]],
+        ["пряники", "gingerbread cookies", "עוגיות דבש"],
+        ["мясо", "meat", "בשר", ["мяса"]],
+        ["говядина", "beef", "בקר", ["говядины"]],
+        ["телятина", "veal", "עגל"],
+        ["свинина", "pork", "חזיר", ["свинины"]],
+        ["баранина", "lamb", "כבש"],
+        ["курица", "chicken", "עוף", ["курицы"]],
+        ["индейка", "turkey", "הודו"],
+        ["утка", "duck", "ברווז"],
+        ["кролик", "rabbit", "ארנב"],
+        ["фарш", "ground meat", "בשר טחון", ["фарша", "minced meat"]],
+        ["говяжий фарш", "ground beef", "בשר בקר טחון", ["фарш говяжий"]],
+        ["куриный фарш", "ground chicken", "עוף טחון", ["фарш куриный"]],
+        ["куриные ножки", "chicken legs", "שוקי עוף", ["куриных ножек", "куриная ножка", "chicken leg", "שוק עוף"]],
+        ["куриные крылья", "chicken wings", "כנפי עוף", ["куриное крыло", "chicken wing", "כנף עוף"]],
+        ["куриное филе", "chicken fillet", "פילה עוף", ["филе куриное"]],
+        ["куриная грудка", "chicken breast", "חזה עוף", ["грудка куриная"]],
+        ["целая курица", "whole chicken", "עוף שלם", ["курица целая"]],
+        ["стейк", "steak", "סטייק", ["стейки", "steaks", "סטייקים"]],
+        ["антрекот", "entrecôte", "אנטרקוט"],
+        ["рёбрышки", "ribs", "צלעות", ["ребрышки"]],
+        ["колбаса", "sausage", "נקניק", ["колбасы"]],
+        ["сосиски", "sausages", "נקניקיות", ["сосиска", "נקניקייה"]],
+        ["сардельки", "thick sausages", "נקניקיות עבות"],
+        ["ветчина", "ham", "שינקן", ["ветчины"]],
+        ["бекон", "bacon", "בייקון"],
+        ["салями", "salami", "סלמי"],
+        ["паштет", "pâté", "פטה"],
+        ["котлеты", "cutlets", "קציצות", ["котлета", "cutlet", "קציצה"]],
+        ["шницель", "schnitzel", "שניצל", ["шницели", "schnitzels", "שניצלים"]],
+        ["пельмени", "dumplings", "כיסונים", ["пельмень", "dumpling", "כיסון"]],
+        ["вареники", "varenyky", "ורניקי"],
+        ["хинкали", "khinkali", "חינקלי"],
+        ["манты", "manti", "מנטי"],
+        ["шашлык", "shashlik", "שיפודים", ["шашлыки"]],
+        ["кебаб", "kebab", "קבב", ["кебабы", "kebabs", "קבבים"]],
+        ["люля-кебаб", "lula kebab", "קבב טחון"],
+        ["бургер", "burger", "המבורגר", ["бургеры", "burgers", "המבורגרים"]],
+        ["наггетсы", "nuggets", "נאגטס", ["наггетс", "nugget"]],
+        ["печень", "liver", "כבד"],
+        ["сердце", "heart", "לב"],
+        ["язык", "tongue", "לשון"],
+        ["кости", "bones", "עצמות", ["кость", "bone", "עצם"]],
+        ["сало", "lard", "שומן חזיר"],
+        ["рыба", "fish", "דג", ["рыбы", "דגים"]],
+        ["лосось", "salmon", "סלמון", ["соломон", "лосося"]],
+        ["соломон копчёный", "smoked salmon", "סלמון מעושן", ["копчёный соломон", "копченый соломон", "соломона копчёного"]],
+        ["форель", "trout", "פורל"],
+        ["тунец", "tuna", "טונה", ["тунца"]],
+        ["сельдь", "herring", "הרינג", ["селёдка", "селедка"]],
+        ["скумбрия", "mackerel", "מקרל"],
+        ["сардины", "sardines", "סרדינים", ["сардина", "sardine", "סרדין"]],
+        ["треска", "cod", "בקלה"],
+        ["хек", "hake", "הייק"],
+        ["минтай", "pollock", "פולוק"],
+        ["карп", "carp", "קרפיון"],
+        ["щука", "pike", "זאב נהרות"],
+        ["окунь", "perch", "אמנון"],
+        ["дорада", "sea bream", "דניס"],
+        ["сибас", "sea bass", "לברק"],
+        ["тилапия", "tilapia", "מושט"],
+        ["камбала", "flounder", "דג שטוח"],
+        ["палтус", "halibut", "הליבוט"],
+        ["креветки", "shrimp", "שרימפס", ["креветка", "shrimps", "חסילונים"]],
+        ["кальмары", "squid", "קלמרי", ["кальмар"]],
+        ["мидии", "mussels", "מולים", ["мидия", "mussel", "מול"]],
+        ["устрицы", "oysters", "צדפות", ["устрица", "oyster", "צדפה"]],
+        ["краб", "crab", "סרטן", ["крабы", "crabs", "סרטנים"]],
+        ["лобстер", "lobster", "לובסטר"],
+        ["осьминог", "octopus", "תמנון"],
+        ["икра", "caviar", "קוויאר", ["икры"]],
+        ["красная икра", "red caviar", "קוויאר אדום"],
+        ["чёрная икра", "black caviar", "קוויאר שחור"],
+        ["рыбные консервы", "canned fish", "שימורי דגים"],
+        ["консервированный тунец", "canned tuna", "טונה משומרת", ["тунец консервированный"]],
+        ["крабовые палочки", "crab sticks", "מקלות סרטן"],
+        ["овощи", "vegetables", "ירקות", ["овощ", "vegetable", "ירק"]],
+        ["помидоры", "tomatoes", "עגבניות", ["помидор", "tomato", "עגבנייה"]],
+        ["помидоры черри", "cherry tomatoes", "עגבניות שרי", ["черри"]],
+        ["огурцы", "cucumbers", "מלפפונים", ["огурец", "cucumber", "מלפפון"]],
+        ["картофель", "potatoes", "תפוחי אדמה", ["картошка", "картофеля", "potato", "תפוח אדמה"]],
+        ["морковь", "carrots", "גזר", ["моркови", "carrot"]],
+        ["лук", "onions", "בצל", ["лука", "onion"]],
+        ["красный лук", "red onions", "בצל אדום", ["лук красный"]],
+        ["зелёный лук", "green onions", "בצל ירוק", ["лук зелёный", "scallions"]],
+        ["чеснок", "garlic", "שום", ["чеснока"]],
+        ["капуста", "cabbage", "כרוב", ["капусты"]],
+        ["цветная капуста", "cauliflower", "כרובית", ["капуста цветная"]],
+        ["брокколи", "broccoli", "ברוקולי"],
+        ["перец", "peppers", "פלפלים", ["перца", "pepper", "פלפל"]],
+        ["болгарский перец", "bell peppers", "פלפלים מתוקים", ["перец болгарский", "bell pepper"]],
+        ["острый перец", "hot peppers", "פלפלים חריפים", ["перец острый", "chili peppers"]],
+        ["баклажаны", "eggplants", "חצילים", ["баклажан", "eggplant", "חציל"]],
+        ["кабачки", "zucchini", "קישואים", ["кабачок", "courgette", "קישוא"]],
+        ["тыква", "pumpkin", "דלעת", ["тыквы"]],
+        ["свёкла", "beets", "סלק", ["свекла", "свёклы", "beet"]],
+        ["редис", "radishes", "צנוניות", ["редиска", "radish", "צנונית"]],
+        ["редька", "black radish", "צנון שחור"],
+        ["салат листовой", "lettuce", "חסה"],
+        ["шпинат", "spinach", "תרד"],
+        ["укроп", "dill", "שמיר", ["укропа"]],
+        ["петрушка", "parsley", "פטרוזיליה", ["петрушки"]],
+        ["кинза", "cilantro", "כוסברה", ["кориандр", "coriander"]],
+        ["базилик", "basil", "בזיליקום"],
+        ["мята", "mint", "נענע"],
+        ["розмарин", "rosemary", "רוזמרין"],
+        ["сельдерей", "celery", "סלרי"],
+        ["грибы", "mushrooms", "פטריות", ["гриб", "mushroom", "פטרייה"]],
+        ["шампиньоны", "button mushrooms", "פטריות שמפיניון", ["шампиньон"]],
+        ["вешенки", "oyster mushrooms", "פטריות יער"],
+        ["лисички", "chanterelles", "שנטרל"],
+        ["кукуруза", "corn", "תירס", ["кукурузы"]],
+        ["горошек", "peas", "אפונה", ["зелёный горошек", "green peas"]],
+        ["фасоль стручковая", "green beans", "שעועית ירוקה", ["стручковая фасоль"]],
+        ["спаржа", "asparagus", "אספרגוס"],
+        ["артишоки", "artichokes", "ארטישוק", ["артишок", "artichoke"]],
+        ["авокадо", "avocado", "אבוקדו", ["авокадо", "avocados"]],
+        ["оливки", "olives", "זיתים", ["оливка", "olive", "זית"]],
+        ["маслины", "black olives", "זיתים שחורים", ["маслина"]],
+        ["каперсы", "capers", "צלפים"],
+        ["имбирь", "ginger", "ג'ינג'ר", ["имбиря"]],
+        ["хрен", "horseradish", "חזרת"],
+        ["батат", "sweet potatoes", "בטטה", ["сладкий картофель", "sweet potato"]],
+        ["репа", "turnips", "לפת", ["репы", "turnip"]],
+        ["кольраби", "kohlrabi", "קולרבי"],
+        ["фенхель", "fennel", "שומר"],
+        ["порей", "leeks", "כרישה", ["лук-порей", "leek"]],
+        ["щавель", "sorrel", "חומעה"],
+        ["рукола", "arugula", "רוקט", ["руккола", "rocket"]],
+        ["айсберг", "iceberg lettuce", "חסה אייסברג"],
+        ["фрукты", "fruit", "פירות", ["фрукт", "fruits", "פרי"]],
+        ["яблоки", "apples", "תפוחים", ["яблоко", "apple", "תפוח"]],
+        ["груши", "pears", "אגסים", ["груша", "pear", "אגס"]],
+        ["бананы", "bananas", "בננות", ["банан", "banana", "בננה"]],
+        ["апельсины", "oranges", "תפוזים", ["апельсин", "orange", "תפוז"]],
+        ["мандарины", "mandarins", "קלמנטינות", ["мандарин", "mandarin", "tangerines", "קלמנטינה"]],
+        ["лимоны", "lemons", "לימונים", ["лимон", "lemon", "לימון"]],
+        ["лайм", "limes", "ליים", ["лаймы", "lime"]],
+        ["грейпфрут", "grapefruit", "אשכולית", ["грейпфруты", "grapefruits", "אשכוליות"]],
+        ["помело", "pomelo", "פומלה"],
+        ["виноград", "grapes", "ענבים", ["винограда", "grape", "ענב"]],
+        ["киви", "kiwi", "קיווי", ["kiwis"]],
+        ["манго", "mango", "מנגו", ["mangoes"]],
+        ["ананас", "pineapple", "אננס", ["ананасы", "pineapples"]],
+        ["персики", "peaches", "אפרסקים", ["персик", "peach", "אפרסק"]],
+        ["нектарин", "nectarines", "נקטרינות", ["нектарины", "nectarine", "נקטרינה"]],
+        ["сливы", "plums", "שזיפים", ["слива", "plum", "שזיף"]],
+        ["абрикосы", "apricots", "משמשים", ["абрикос", "apricot", "משמש"]],
+        ["вишня", "sour cherries", "דובדבנים חמוצים", ["вишни", "sour cherries"]],
+        ["черешня", "cherries", "דובדבנים", ["черешни", "cherry", "דובדבן"]],
+        ["клубника", "strawberries", "תותים", ["клубники", "strawberry", "תות"]],
+        ["малина", "raspberries", "פטל", ["малины", "raspberry"]],
+        ["черника", "blueberries", "אוכמניות", ["черники", "blueberry", "אוכמנית"]],
+        ["голубика", "blueberries", "אוכמניות כחולות"],
+        ["ежевика", "blackberries", "פטל שחור", ["ежевики", "blackberry"]],
+        ["смородина", "currants", "דומדמניות", ["смородины", "currant"]],
+        ["клюква", "cranberries", "חמוציות", ["клюквы", "cranberry", "חמוצית"]],
+        ["арбуз", "watermelon", "אבטיח", ["арбузы", "watermelons", "אבטיחים"]],
+        ["дыня", "melon", "מלון", ["дыни", "melons", "מלונים"]],
+        ["гранат", "pomegranate", "רימון", ["гранаты", "pomegranates", "רימונים"]],
+        ["хурма", "persimmon", "אפרסמון", ["хурмы", "persimmons"]],
+        ["инжир", "figs", "תאנים", ["fig", "תאנה"]],
+        ["финики", "dates", "תמרים", ["финик", "date", "תמר"]],
+        ["кокос", "coconut", "קוקוס", ["кокосы", "coconuts"]],
+        ["папайя", "papaya", "פפאיה"],
+        ["маракуйя", "passion fruit", "פסיפלורה"],
+        ["личи", "lychee", "ליצ'י"],
+        ["орехи", "nuts", "אגוזים", ["орех", "nut", "אגוז"]],
+        ["грецкие орехи", "walnuts", "אגוזי מלך", ["грецкий орех", "walnut", "אגוז מלך"]],
+        ["миндаль", "almonds", "שקדים", ["миндаля", "almond", "שקד"]],
+        ["фундук", "hazelnuts", "אגוזי לוז", ["фундука", "hazelnut"]],
+        ["кешью", "cashews", "קשיו", ["cashew"]],
+        ["фисташки", "pistachios", "פיסטוקים", ["фисташка", "pistachio", "פיסטוק"]],
+        ["арахис", "peanuts", "בוטנים", ["арахиса", "peanut", "בוטן"]],
+        ["семечки", "seeds", "גרעינים", ["семена"]],
+        ["тыквенные семечки", "pumpkin seeds", "גרעיני דלעת"],
+        ["подсолнечные семечки", "sunflower seeds", "גרעיני חמניות", ["семечки подсолнечника"]],
+        ["сухофрукты", "dried fruit", "פירות יבשים"],
+        ["изюм", "raisins", "צימוקים", ["изюма", "raisin"]],
+        ["курага", "dried apricots", "משמשים מיובשים"],
+        ["чернослив", "prunes", "שזיפים מיובשים", ["чернослива", "prune"]],
+        ["сахар", "sugar", "סוכר", ["сахара"]],
+        ["соль", "salt", "מלח", ["соли"]],
+        ["мука", "flour", "קמח", ["муки"]],
+        ["рис", "rice", "אורז", ["риса"]],
+        ["гречка", "buckwheat", "כוסמת", ["гречки", "гречневая крупа"]],
+        ["макароны", "pasta", "פסטה", ["макарон", "паста"]],
+        ["спагетти", "spaghetti", "ספגטי"],
+        ["лапша", "noodles", "אטריות", ["лапши", "noodle"]],
+        ["овсянка", "oatmeal", "שיבולת שועל", ["овсянки", "oats"]],
+        ["крупа", "groats", "גריסים", ["крупы"]],
+        ["пшено", "millet", "דוחן", ["пшена"]],
+        ["перловка", "pearl barley", "גריסי פנינה"],
+        ["манка", "semolina", "סולת", ["манная крупа"]],
+        ["кускус", "couscous", "קוסקוס"],
+        ["булгур", "bulgur", "בורגול"],
+        ["киноа", "quinoa", "קינואה"],
+        ["чечевица", "lentils", "עדשים", ["чечевицы", "lentil"]],
+        ["фасоль", "beans", "שעועית", ["фасоли", "bean"]],
+        ["нут", "chickpeas", "חומוס גרגרים", ["нута", "chickpea", "גרגירי חומוס"]],
+        ["горох", "dry peas", "אפונה יבשה", ["гороха"]],
+        ["соя", "soybeans", "סויה", ["сои", "soy"]],
+        ["хлопья", "cereal", "דגני בוקר", ["хлопьев"]],
+        ["мюсли", "muesli", "מוזלי"],
+        ["гранола", "granola", "גרנולה"],
+        ["каша", "porridge", "דייסה", ["каши"]],
+        ["дрожжи", "yeast", "שמרים", ["дрожжей"]],
+        ["разрыхлитель", "baking powder", "אבקת אפייה"],
+        ["сода", "baking soda", "סודה לשתייה", ["пищевая сода"]],
+        ["ваниль", "vanilla", "וניל", ["ванили"]],
+        ["корица", "cinnamon", "קינמון", ["корицы"]],
+        ["какао", "cocoa", "קקאו"],
+        ["крахмал", "starch", "עמילן", ["крахмала"]],
+        ["желатин", "gelatin", "ג'לטין"],
+        ["сахарная пудра", "powdered sugar", "אבקת סוכר"],
+        ["коричневый сахар", "brown sugar", "סוכר חום", ["сахар коричневый"]],
+        ["мёд", "honey", "דבש", ["мед", "мёда", "меда"]],
+        ["варенье", "jam", "ריבה", ["варенья"]],
+        ["джем", "jam", "ריבה"],
+        ["конфитюр", "preserves", "קונפיטורה"],
+        ["арахисовая паста", "peanut butter", "חמאת בוטנים"],
+        ["шоколадная паста", "chocolate spread", "ממרח שוקולד"],
+        ["нутелла", "Nutella", "נוטלה"],
+        ["кетчуп", "ketchup", "קטשופ"],
+        ["соус", "sauce", "רוטב", ["соуса", "соусы", "sauces", "רטבים"]],
+        ["соевый соус", "soy sauce", "רוטב סויה", ["соус соевый"]],
+        ["острый соус", "hot sauce", "רוטב חריף", ["соус острый"]],
+        ["томатная паста", "tomato paste", "רסק עגבניות"],
+        ["томатный соус", "tomato sauce", "רוטב עגבניות", ["соус томатный"]],
+        ["горчица", "mustard", "חרדל", ["горчицы"]],
+        ["уксус", "vinegar", "חומץ", ["уксуса"]],
+        ["бальзамический уксус", "balsamic vinegar", "חומץ בלסמי"],
+        ["специи", "spices", "תבלינים", ["специй", "spice", "תבלין"]],
+        ["перец чёрный", "black pepper", "פלפל שחור", ["чёрный перец"]],
+        ["паприка", "paprika", "פפריקה"],
+        ["куркума", "turmeric", "כורכום"],
+        ["зира", "cumin", "כמון", ["кумин"]],
+        ["кориандр молотый", "ground coriander", "כוסברה טחונה"],
+        ["лавровый лист", "bay leaves", "עלי דפנה", ["лавровые листья", "bay leaf", "עלה דפנה"]],
+        ["чесночный порошок", "garlic powder", "אבקת שום"],
+        ["луковый порошок", "onion powder", "אבקת בצל"],
+        ["приправа", "seasoning", "תערובת תבלינים", ["приправы"]],
+        ["бульонные кубики", "bouillon cubes", "קוביות ציר", ["кубики бульонные"]],
+        ["бульон", "broth", "ציר", ["бульона", "stock"]],
+        ["хумус", "hummus", "חומוס"],
+        ["тхина", "tahini", "טחינה", ["тахини"]],
+        ["гуакамоле", "guacamole", "גואקמולי"],
+        ["песто", "pesto", "פסטו"],
+        ["аджика", "adjika", "אדג'יקה"],
+        ["хрен столовый", "prepared horseradish", "חזרת מוכנה"],
+        ["консервы", "canned food", "שימורים", ["консервов"]],
+        ["кукуруза консервированная", "canned corn", "תירס משומר", ["консервированная кукуруза"]],
+        ["горошек консервированный", "canned peas", "אפונה משומרת"],
+        ["фасоль консервированная", "canned beans", "שעועית משומרת"],
+        ["оливки консервированные", "canned olives", "זיתים משומרים"],
+        ["огурцы маринованные", "pickled cucumbers", "מלפפונים כבושים", ["маринованные огурцы", "pickles"]],
+        ["помидоры маринованные", "pickled tomatoes", "עגבניות כבושות"],
+        ["квашеная капуста", "sauerkraut", "כרוב כבוש", ["капуста квашеная"]],
+        ["шоколад", "chocolate", "שוקולד", ["шоколада"]],
+        ["молочный шоколад", "milk chocolate", "שוקולד חלב", ["шоколад молочный"]],
+        ["тёмный шоколад", "dark chocolate", "שוקולד מריר", ["шоколад тёмный", "темный шоколад"]],
+        ["белый шоколад", "white chocolate", "שוקולד לבן", ["шоколад белый"]],
+        ["конфеты", "candies", "סוכריות", ["конфета", "candy", "סוכרייה"]],
+        ["леденцы", "lollipops", "סוכריות על מקל", ["леденец", "lollipop"]],
+        ["карамель", "caramel", "קרמל"],
+        ["мармелад", "marmalade", "מרמלדה"],
+        ["зефир", "zephyr marshmallow", "זפיר"],
+        ["пастила", "pastila", "פסטילה"],
+        ["халва", "halva", "חלבה"],
+        ["чипсы", "chips", "צ'יפס", ["чипс", "crisps"]],
+        ["сухарики", "croutons", "קרוטונים"],
+        ["крекеры", "crackers", "קרקרים", ["крекер", "cracker", "קרקר"]],
+        ["попкорн", "popcorn", "פופקורן"],
+        ["батончик", "bar", "חטיף", ["батончики", "bars", "חטיפים"]],
+        ["протеиновый батончик", "protein bar", "חטיף חלבון", ["батончик протеиновый"]],
+        ["жевательная резинка", "chewing gum", "מסטיק", ["жвачка"]],
+        ["вода", "water", "מים", ["воды"]],
+        ["минеральная вода", "mineral water", "מים מינרליים", ["вода минеральная"]],
+        ["газированная вода", "sparkling water", "מים מוגזים", ["вода газированная"]],
+        ["сок", "juice", "מיץ", ["сока", "соки", "juices", "מיצים"]],
+        ["апельсиновый сок", "orange juice", "מיץ תפוזים", ["сок апельсиновый"]],
+        ["яблочный сок", "apple juice", "מיץ תפוחים", ["сок яблочный"]],
+        ["томатный сок", "tomato juice", "מיץ עגבניות", ["сок томатный"]],
+        ["лимонад", "lemonade", "לימונדה"],
+        ["кола", "cola", "קולה"],
+        ["газировка", "soda", "משקה מוגז", ["сладкая газировка"]],
+        ["кофе", "coffee", "קפה"],
+        ["кофе молотый", "ground coffee", "קפה טחון", ["молотый кофе"]],
+        ["кофе в зёрнах", "coffee beans", "פולי קפה", ["кофе в зернах", "зерновой кофе"]],
+        ["растворимый кофе", "instant coffee", "קפה נמס", ["кофе растворимый"]],
+        ["чай", "tea", "תה", ["чая"]],
+        ["чёрный чай", "black tea", "תה שחור", ["чай чёрный", "чай черный"]],
+        ["зелёный чай", "green tea", "תה ירוק", ["чай зелёный", "чай зеленый"]],
+        ["травяной чай", "herbal tea", "תה צמחים", ["чай травяной"]],
+        ["чай в пакетиках", "tea bags", "שקיקי תה", ["пакетированный чай"]],
+        ["какао-напиток", "hot chocolate", "שוקו", ["горячий шоколад"]],
+        ["пиво", "beer", "בירה", ["пива"]],
+        ["вино", "wine", "יין", ["вина"]],
+        ["красное вино", "red wine", "יין אדום", ["вино красное"]],
+        ["белое вино", "white wine", "יין לבן", ["вино белое"]],
+        ["розовое вино", "rosé wine", "יין רוזה", ["вино розовое", "rose wine"]],
+        ["игристое вино", "sparkling wine", "יין מבעבע", ["вино игристое"]],
+        ["шампанское", "champagne", "שמפניה"],
+        ["водка", "vodka", "וודקה", ["водки"]],
+        ["виски", "whiskey", "וויסקי", ["whisky"]],
+        ["коньяк", "cognac", "קוניאק"],
+        ["бренди", "brandy", "ברנדי"],
+        ["ром", "rum", "רום"],
+        ["джин", "gin", "ג'ין"],
+        ["текила", "tequila", "טקילה"],
+        ["ликёр", "liqueur", "ליקר", ["ликер"]],
+        ["вермут", "vermouth", "ורמוט"],
+        ["сидр", "cider", "סיידר"],
+        ["пицца", "pizza", "פיצה", ["пиццы", "pizzas", "פיצות"]],
+        ["суши", "sushi", "סושי"],
+        ["роллы", "rolls", "רולים", ["ролл", "roll", "רול"]],
+        ["салат", "salad", "סלט", ["салата", "салаты", "salads", "סלטים"]],
+        ["суп", "soup", "מרק", ["супа", "супы", "soups", "מרקים"]],
+        ["борщ", "borscht", "בורשט"],
+        ["щи", "cabbage soup", "מרק כרוב"],
+        ["плов", "pilaf", "פילאף"],
+        ["паста с соусом", "pasta with sauce", "פסטה ברוטב"],
+        ["лазанья", "lasagna", "לזניה"],
+        ["равиоли", "ravioli", "רביולי"],
+        ["котлеты куриные", "chicken cutlets", "קציצות עוף", ["куриные котлеты"]],
+        ["рыбные котлеты", "fish cutlets", "קציצות דגים", ["котлеты рыбные"]],
+        ["овощные котлеты", "vegetable cutlets", "קציצות ירקות", ["котлеты овощные"]],
+        ["голубцы", "stuffed cabbage rolls", "כרוב ממולא"],
+        ["фаршированный перец", "stuffed peppers", "פלפלים ממולאים", ["перец фаршированный"]],
+        ["запеканка", "casserole", "מאפה בתנור"],
+        ["творожная запеканка", "curd casserole", "מאפה גבינה", ["запеканка творожная"]],
+        ["сырники", "syrniki", "סירניקי"],
+        ["омлет", "omelette", "חביתה", ["omelet"]],
+        ["яичница", "fried eggs", "ביצים מטוגנות"],
+        ["каша овсяная", "oatmeal porridge", "דייסת שיבולת שועל", ["овсяная каша"]],
+        ["гречневая каша", "buckwheat porridge", "דייסת כוסמת", ["каша гречневая"]],
+        ["рисовая каша", "rice porridge", "דייסת אורז", ["каша рисовая"]],
+        ["картофельное пюре", "mashed potatoes", "פירה", ["пюре картофельное"]],
+        ["жареный картофель", "fried potatoes", "תפוחי אדמה מטוגנים", ["картофель жареный"]],
+        ["картофель фри", "French fries", "צ'יפס", ["фри"]],
+        ["овощная смесь", "mixed vegetables", "ירקות מעורבים", ["смесь овощная"]],
+        ["замороженные овощи", "frozen vegetables", "ירקות קפואים", ["овощи замороженные"]],
+        ["замороженные ягоды", "frozen berries", "פירות יער קפואים", ["ягоды замороженные"]],
+        ["мороженое эскимо", "ice cream bar", "ארטיק", ["эскимо"]],
+        ["фалафель", "falafel", "פלאפל"],
+        ["шаурма", "shawarma", "שווארמה"],
+        ["сендвич", "sandwich", "כריך", ["сэндвич", "сендвичи", "sandwiches", "כריכים"]],
+        ["мыло", "soap", "סבון", ["мыла"]],
+        ["жидкое мыло", "liquid soap", "סבון נוזלי", ["мыло жидкое"]],
+        ["шампунь", "shampoo", "שמפו", ["шампуня"]],
+        ["кондиционер для волос", "hair conditioner", "מרכך שיער"],
+        ["гель для душа", "shower gel", "ג'ל רחצה"],
+        ["зубная паста", "toothpaste", "משחת שיניים", ["паста зубная"]],
+        ["зубная щётка", "toothbrush", "מברשת שיניים", ["зубная щетка", "щётка зубная", "toothbrushes", "מברשות שיניים"]],
+        ["дезодорант", "deodorant", "דאודורנט"],
+        ["крем", "cream", "קרם", ["крема", "кремы", "creams", "קרמים"]],
+        ["крем для рук", "hand cream", "קרם ידיים"],
+        ["крем для лица", "face cream", "קרם פנים"],
+        ["туалетная бумага", "toilet paper", "נייר טואלט", ["бумага туалетная"]],
+        ["бумажные полотенца", "paper towels", "מגבות נייר", ["полотенца бумажные"]],
+        ["салфетки", "napkins", "מפיות", ["салфетка", "napkin", "מפית"]],
+        ["влажные салфетки", "wet wipes", "מגבונים לחים", ["салфетки влажные"]],
+        ["стиральный порошок", "laundry detergent", "אבקת כביסה", ["порошок стиральный"]],
+        ["гель для стирки", "laundry gel", "ג'ל כביסה"],
+        ["кондиционер для белья", "fabric softener", "מרכך כביסה"],
+        ["средство для посуды", "dish soap", "סבון כלים", ["моющее средство для посуды"]],
+        ["губки", "sponges", "ספוגים", ["губка", "sponge", "ספוג"]],
+        ["пакеты для мусора", "trash bags", "שקיות אשפה", ["мусорные пакеты"]],
+        ["фольга", "foil", "נייר כסף", ["фольги", "aluminum foil"]],
+        ["пищевая плёнка", "plastic wrap", "ניילון נצמד", ["пищевая пленка", "плёнка пищевая"]],
+        ["пергамент", "parchment paper", "נייר אפייה", ["бумага для выпечки"]],
+        ["батарейки", "batteries", "סוללות", ["батарейка", "battery", "סוללה"]],
+        ["лампочки", "light bulbs", "נורות", ["лампочка", "light bulb", "נורה"]],
+        ["свечи", "candles", "נרות", ["свеча", "candle", "נר"]],
+        ["спички", "matches", "גפרורים", ["спичка", "match", "גפרור"]],
+        ["зажигалка", "lighter", "מצית", ["зажигалки", "lighters", "מציתים"]],
+        ["таблетки", "tablets", "כדורים", ["таблетка", "tablet", "כדור"]],
+        ["витамины", "vitamins", "ויטמינים", ["витамин", "vitamin", "ויטמין"]],
+        ["пластырь", "adhesive bandages", "פלסטרים", ["пластыри", "bandage", "פלסטר"]],
+        ["бинт", "gauze bandage", "תחבושת", ["бинты", "bandages", "תחבושות"]],
+        ["вата", "cotton wool", "צמר גפן", ["ваты"]],
+        ["антисептик", "antiseptic", "חומר חיטוי"],
+        ["парацетамол", "paracetamol", "אקמול", ["acetaminophen"]],
+        ["ибупрофен", "ibuprofen", "איבופרופן"],
+        ["аспирин", "aspirin", "אספירין"],
+        ["капли", "drops", "טיפות", ["капля", "drop", "טיפה"]],
+        ["сироп от кашля", "cough syrup", "סירופ לשיעול"],
+        ["мазь", "ointment", "משחה", ["мази", "ointments", "משחות"]],
+        ["подгузники", "diapers", "חיתולים", ["подгузник", "diaper", "חיתול"]],
+        ["детское питание", "baby food", "מזון לתינוקות", ["питание детское"]],
+        ["корм для кошек", "cat food", "מזון לחתולים"],
+        ["корм для собак", "dog food", "מזון לכלבים"],
+        ["куриный суп", "chicken soup", "מרק עוף", ["суп куриный"]],
+        ["овощной суп", "vegetable soup", "מרק ירקות", ["суп овощной"]],
+        ["грибной суп", "mushroom soup", "מרק פטריות", ["суп грибной"]],
+        ["томатный суп", "tomato soup", "מרק עגבניות", ["суп томатный"]],
+        ["шоколадный торт", "chocolate cake", "עוגת שוקולד", ["торт шоколадный"]],
+        ["ванильный йогурт", "vanilla yogurt", "יוגורט וניל", ["йогурт ванильный"]],
+        ["клубничный йогурт", "strawberry yogurt", "יוגורט תות", ["йогурт клубничный"]],
+        ["творожный сыр", "cream cheese", "גבינת שמנת", ["сыр творожный"]],
+        ["сливочный сыр", "cream cheese", "גבינת שמנת", ["сыр сливочный"]],
+        ["куриный бульон", "chicken broth", "ציר עוף", ["бульон куриный"]],
+        ["говяжий бульон", "beef broth", "ציר בקר", ["бульон говяжий"]],
+        ["рыбный суп", "fish soup", "מרק דגים", ["суп рыбный"]],
+        ["фруктовый салат", "fruit salad", "סלט פירות", ["салат фруктовый"]],
+        ["овощной салат", "vegetable salad", "סלט ירקות", ["салат овощной"]],
+        ["молочный коктейль", "milkshake", "מילקשייק", ["коктейль молочный"]],
+        ["свежий", "fresh", "טרי", ["свежая", "свежее"]],
+        ["свежие", "fresh", "טריים"],
+        ["копчёный", "smoked", "מעושן", ["копченый", "копчёная", "копчёное"]],
+        ["копчёные", "smoked", "מעושנים", ["копченые"]],
+        ["красный", "red", "אדום", ["красная", "красное"]],
+        ["красные", "red", "אדומים"],
+        ["белый", "white", "לבן", ["белая", "белое"]],
+        ["белые", "white", "לבנים"],
+        ["чёрный", "black", "שחור", ["черный", "чёрная", "чёрное"]],
+        ["чёрные", "black", "שחורים", ["черные"]],
+        ["зелёный", "green", "ירוק", ["зелёная", "зелёное", "зеленый"]],
+        ["зелёные", "green", "ירוקים", ["зеленые"]],
+        ["жёлтый", "yellow", "צהוב", ["жёлтая", "жёлтое", "желтый"]],
+        ["жёлтые", "yellow", "צהובים", ["желтые"]],
+        ["острый", "spicy", "חריף", ["острая", "острое"]],
+        ["острые", "spicy", "חריפים"],
+        ["сладкий", "sweet", "מתוק", ["сладкая", "сладкое"]],
+        ["сладкие", "sweet", "מתוקים"],
+        ["кислый", "sour", "חמוץ", ["кислая", "кислое"]],
+        ["солёный", "salted", "מלוח", ["солёная", "солёное", "соленый"]],
+        ["маринованный", "pickled", "כבוש", ["маринованная", "маринованное"]],
+        ["маринованные", "pickled", "כבושים"],
+        ["консервированный", "canned", "משומר", ["консервированная", "консервированное"]],
+        ["консервированные", "canned", "משומרים"],
+        ["замороженный", "frozen", "קפוא", ["замороженная", "замороженное"]],
+        ["замороженные", "frozen", "קפואים"],
+        ["сушёный", "dried", "מיובש", ["сушёная", "сушёное", "сушеный"]],
+        ["сушёные", "dried", "מיובשים", ["сушеные"]],
+        ["варёный", "boiled", "מבושל", ["варёная", "варёное", "вареный"]],
+        ["варёные", "boiled", "מבושלים", ["вареные"]],
+        ["жареный", "fried", "מטוגן", ["жареная", "жареное"]],
+        ["жареные", "fried", "מטוגנים"],
+        ["печёный", "baked", "אפוי", ["печёная", "печёное", "печеный"]],
+        ["сырой", "raw", "נא", ["сырая", "сырое"]],
+        ["обезжиренный", "low-fat", "דל שומן", ["обезжиренная", "обезжиренное", "low fat"]],
+        ["нежирный", "lean", "רזה", ["нежирная", "нежирное"]],
+        ["жирный", "fatty", "עתיר שומן", ["жирная", "жирное"]],
+        ["твёрдый", "hard", "קשה", ["твёрдая", "твёрдое", "твердый"]],
+        ["мягкий", "soft", "רך", ["мягкая", "мягкое"]],
+        ["цельнозерновой", "whole grain", "מחיטה מלאה", ["цельнозерновая", "цельнозерновое", "whole-grain"]],
+        ["безглютеновый", "gluten-free", "ללא גלוטן", ["безглютеновая", "безглютеновое", "gluten free"]],
+        ["органический", "organic", "אורגני", ["органическая", "органическое"]],
+        ["домашний", "homemade", "ביתי", ["домашняя", "домашнее"]],
+        ["минеральный", "mineral", "מינרלי", ["минеральная", "минеральное"]],
+        ["газированный", "sparkling", "מוגז", ["газированная", "газированное"]],
+        ["негазированный", "still", "לא מוגז", ["негазированная", "негазированное"]],
+        ["натуральный", "natural", "טבעי", ["натуральная", "натуральное"]],
+        ["растворимый", "instant", "נמס", ["растворимая", "растворимое"]],
+        ["молотый", "ground", "טחון", ["молотая", "молотое"]],
+        ["листовой", "loose-leaf", "עלים", ["листовая", "листовое", "loose leaf"]],
+        ["крупный", "large", "גדול", ["крупная", "крупное"]],
+        ["мелкий", "small", "קטן", ["мелкая", "мелкое"]],
+        ["большой", "big", "גדול", ["большая", "большое"]],
+        ["маленький", "little", "קטן", ["маленькая", "маленькое"]],
+        ["горячий", "hot", "חם", ["горячая", "горячее"]],
+        ["холодный", "cold", "קר", ["холодная", "холодное"]],
+        ["тёплый", "warm", "חמים", ["тёплая", "тёплое", "теплый"]],
+        ["куриный", "chicken", "עוף", ["куриная", "куриное"]],
+        ["куриные", "chicken", "עוף"],
+        ["говяжий", "beef", "בקר", ["говяжья", "говяжье"]],
+        ["свиной", "pork", "חזיר", ["свиная", "свиное"]],
+        ["рыбный", "fish", "דגים", ["рыбная", "рыбное"]],
+        ["овощной", "vegetable", "ירקות", ["овощная", "овощное"]],
+        ["фруктовый", "fruit", "פירות", ["фруктовая", "фруктовое"]],
+        ["молочный", "dairy", "חלבי", ["молочная", "молочное"]],
+        ["шоколадный", "chocolate", "שוקולד", ["шоколадная", "шоколадное"]],
+        ["ванильный", "vanilla", "וניל", ["ванильная", "ванильное"]],
+        ["клубничный", "strawberry", "תות", ["клубничная", "клубничное"]],
+        ["яблочный", "apple", "תפוחים", ["яблочная", "яблочное"]],
+        ["апельсиновый", "orange", "תפוזים", ["апельсиновая", "апельсиновое"]],
+        ["томатный", "tomato", "עגבניות", ["томатная", "томатное"]],
+        ["чесночный", "garlic", "שום", ["чесночная", "чесночное"]],
+        ["луковый", "onion", "בצל", ["луковая", "луковое"]],
+        ["грибной", "mushroom", "פטריות", ["грибная", "грибное"]],
+        ["творожный", "curd", "גבינה", ["творожная", "творожное"]],
+        ["сливочный", "creamy", "שמנת", ["сливочная", "сливочное"]],
+        ["сухой", "dry", "יבש", ["сухая", "сухое"]],
+        ["полусухой", "semi-dry", "חצי יבש", ["полусухая", "полусухое", "semi dry"]],
+        ["полусладкий", "semi-sweet", "חצי מתוק", ["полусладкая", "полусладкое", "semi sweet"]],
+        ["светлое пиво", "light beer", "בירה בהירה", ["пиво светлое"]],
+        ["тёмное пиво", "dark beer", "בירה כהה", ["пиво тёмное", "пиво темное", "темное пиво"]],
+        ["питьевая вода", "drinking water", "מי שתייה", ["вода питьевая"]],
+        ["негазированная вода", "still water", "מים לא מוגזים", ["вода негазированная"]]
+      ];
+      var PRODUCT_LANG_INDEX = { ru: 0, en: 1, he: 2 };
+      function normalizeProductPhrase(s) {
+        return norm(s).replace(/[-–—]/g, " ").replace(/[«»"“”]/g, "")
+          .replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+      }
+      var PRODUCT_LOOKUP = {};
+      PRODUCT_TRANSLATIONS.forEach(function (row) {
+        var phrases = row.slice(0, 3).concat(row[3] || []);
+        phrases.forEach(function (phrase) {
+          var key = normalizeProductPhrase(phrase);
+          if (key && !Object.prototype.hasOwnProperty.call(PRODUCT_LOOKUP, key)) {
+            PRODUCT_LOOKUP[key] = row;
+          }
+        });
+      });
+      function singularEnglishWord(w) {
+        if (/ies$/.test(w) && w.length > 3) return w.slice(0, -3) + "y";
+        if (/oes$/.test(w)) return w.slice(0, -2);
+        if (/(ches|shes|sses|xes|zes)$/.test(w)) return w.slice(0, -2);
+        if (/men$/.test(w)) return w.slice(0, -3) + "man";
+        if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1);
+        return w;
+      }
+      function productLookup(phrase) {
+        var key = normalizeProductPhrase(phrase);
+        if (!key) return null;
+        if (PRODUCT_LOOKUP[key]) return PRODUCT_LOOKUP[key];
+        var words = key.split(" ");
+        var variants = [];
+        if (/[а-я]/.test(key) && typeof normalizeName === "function") {
+          variants.push(normalizeProductPhrase(normalizeName(phrase)));
+        }
+        variants.push(words.map(singularEnglishWord).join(" "));
+        variants.push(words.map(function (w) {
+          return w.replace(/(ים|ות)$/, "");
+        }).join(" "));
+        for (var i = 0; i < variants.length; i++) {
+          if (variants[i] && variants[i] !== key && PRODUCT_LOOKUP[variants[i]]) {
+            return PRODUCT_LOOKUP[variants[i]];
+          }
+        }
+        return null;
+      }
+      var PRODUCT_ADJECTIVES = {
+        "свежий":1,"свежие":1,"копчёный":1,"копчёные":1,"красный":1,"красные":1,
+        "белый":1,"белые":1,"чёрный":1,"чёрные":1,"зелёный":1,"зелёные":1,
+        "жёлтый":1,"жёлтые":1,"острый":1,"острые":1,"сладкий":1,"сладкие":1,
+        "кислый":1,"солёный":1,"маринованный":1,"маринованные":1,
+        "консервированный":1,"консервированные":1,"замороженный":1,"замороженные":1,
+        "сушёный":1,"сушёные":1,"варёный":1,"варёные":1,"жареный":1,"жареные":1,
+        "печёный":1,"сырой":1,"обезжиренный":1,"нежирный":1,"жирный":1,
+        "твёрдый":1,"мягкий":1,"цельнозерновой":1,"безглютеновый":1,
+        "органический":1,"домашний":1,"минеральный":1,"газированный":1,
+        "негазированный":1,"натуральный":1,"растворимый":1,"молотый":1,
+        "листовой":1,"крупный":1,"мелкий":1,"большой":1,"маленький":1,
+        "горячий":1,"холодный":1,"тёплый":1,"сухой":1,"полусухой":1,"полусладкий":1
+      };
+      function isProductAdjective(row) { return !!(row && PRODUCT_ADJECTIVES[row[0]]); }
+      function adjustRussianAdjective(adj, noun) {
+        if (!PRODUCT_ADJECTIVES[adj] || /ые$|ие$/.test(adj)) return adj;
+        var n = String(noun || "").toLowerCase();
+        if (/(ы|и)$/.test(n)) {
+          if (/ий$/.test(adj)) return adj.slice(0, -2) + "ие";
+          if (/(ый|ой)$/.test(adj)) return adj.slice(0, -2) + "ые";
+        } else if (/(а|я)$/.test(n)) {
+          if (/ий$/.test(adj)) return adj.slice(0, -2) + (/[жшчщ]$/.test(adj.slice(0, -2)) ? "ая" : "яя");
+          if (/(ый|ой)$/.test(adj)) return adj.slice(0, -2) + "ая";
+        } else if (/(о|е)$/.test(n)) {
+          if (/ий$/.test(adj)) return adj.slice(0, -2) + "ее";
+          if (/(ый|ой)$/.test(adj)) return adj.slice(0, -2) + "ое";
+        }
+        return adj;
+      }
+      function adjustHebrewAdjective(adj, noun) {
+        var n = String(noun || "");
+        var pluralMasc = /ים$/.test(n), pluralFem = /ות$/.test(n);
+        var fem = pluralFem || /(ה|ת)$/.test(n);
+        if (pluralMasc) return /ים$/.test(adj) ? adj : (/ה$/.test(adj) ? adj.slice(0, -1) + "ים" : adj + "ים");
+        if (pluralFem) return /ות$/.test(adj) ? adj : (/ה$/.test(adj) ? adj.slice(0, -1) + "ות" : adj + "ות");
+        if (fem) {
+          if (/ה$/.test(adj)) return adj;
+          if (adj === "טרי") return "טרייה";
+          if (/ן$/.test(adj)) return adj.slice(0, -1) + "נת";
+          return adj + "ה";
+        }
+        return adj;
+      }
+      function displayProductName(name) {
+        var text = String(name == null ? "" : name).trim();
+        if (!text) return text;
+        var targetIndex = PRODUCT_LANG_INDEX[uiLang];
+        if (targetIndex == null) targetIndex = 1;
+        function translated(row) { return row[targetIndex]; }
+        function capitalizeLike(original, value) {
+          if (uiLang === "he") return value;
+          return value.charAt(0).toUpperCase() + value.slice(1);
+        }
+        var exact = productLookup(text);
+        if (exact) return capitalizeLike(text, translated(exact));
+        var tokenRe = /[A-Za-zÀ-ÖØ-öø-ÿА-Яа-яЁё\u0590-\u05FF]+(?:['’][A-Za-zÀ-ÖØ-öø-ÿ]+)?/g;
+        var tokens = [], m;
+        while ((m = tokenRe.exec(text)) !== null) {
+          tokens.push({ text: m[0], start: m.index, end: m.index + m[0].length });
+        }
+        if (!tokens.length) return text;
+        var result = text.slice(0, tokens[0].start);
+        var i = 0;
+        while (i < tokens.length) {
+          if (i > 0) result += text.slice(tokens[i - 1].end, tokens[i].start);
+          var matched = null, matchedLen = 1;
+          var maxLen = Math.min(4, tokens.length - i);
+          for (var len = maxLen; len >= 1; len--) {
+            var phraseOk = true;
+            for (var j = i; j < i + len - 1; j++) {
+              var sep = text.slice(tokens[j].end, tokens[j + 1].start);
+              if (!/^[\s-]+$/.test(sep)) phraseOk = false;
+            }
+            if (!phraseOk) continue;
+            var phrase = tokens.slice(i, i + len).map(function (tok) { return tok.text; }).join(" ");
+            var row = productLookup(phrase);
+            if (row) { matched = row; matchedLen = len; break; }
+          }
+          if (matched && matchedLen === 1 && i + 1 < tokens.length &&
+              /^[\s-]+$/.test(text.slice(tokens[i].end, tokens[i + 1].start))) {
+            var nextRow = productLookup(tokens[i + 1].text);
+            if (nextRow && isProductAdjective(matched) && !isProductAdjective(nextRow)) {
+              if (uiLang === "he") {
+                var heValue = nextRow[2] + " " + adjustHebrewAdjective(matched[2], nextRow[2]);
+                if (i === 0) heValue = capitalizeLike(tokens[0].text, heValue);
+                result += heValue;
+                i += 2;
+                continue;
+              }
+              if (uiLang === "ru") {
+                var ruAdj = adjustRussianAdjective(matched[0], nextRow[0]);
+                if (i === 0) ruAdj = capitalizeLike(tokens[0].text, ruAdj);
+                result += ruAdj;
+                i++;
+                continue;
+              }
+            }
+            if (nextRow && !isProductAdjective(matched) && isProductAdjective(nextRow) &&
+                (uiLang === "en" || uiLang === "ru") &&
+                /[\u0590-\u05FF]/.test(tokens[i].text)) {
+              var adjValue = uiLang === "ru" ?
+                adjustRussianAdjective(nextRow[0], matched[0]) : nextRow[1];
+              var nounValue = translated(matched);
+              var reordered = adjValue + " " + nounValue.charAt(0).toLowerCase() + nounValue.slice(1);
+              if (i === 0) reordered = capitalizeLike(tokens[0].text, reordered);
+              result += reordered;
+              i += 2;
+              continue;
+            }
+          }
+          if (matched) {
+            var value = translated(matched);
+            if (i === 0) value = capitalizeLike(tokens[0].text, value);
+            result += value;
+            i += matchedLen;
+          } else {
+            result += tokens[i].text;
+            i++;
+          }
+        }
+        result += text.slice(tokens[tokens.length - 1].end);
+        return result;
+      }
+
       /* ================= Section guessing ================= */
       var SECTION_HINTS = [
-        { keys: ["аптек", "уход", "здоров"], words: ["таблет", "витамин", "пластыр", "бинт", "вата", "крем", "зубн", "шампун", "дезодорант", "бритв", "лосьон", "мазь", "капл", "сироп", "парацетамол", "ибупрофен", "аспирин", "антисептик", "гель для душа", "пена для бритья", "щетк"] },
-        { keys: ["дом", "быт", "хозяй"], words: ["порошок", "мыло", "туалетн", "салфет", "губк", "мусор", "батарей", "лампоч", "средство", "посуд", "стирк", "отбеливател", "фольг", "пленк", "перчат", "тряпк", "швабр", "веник", "клей", "скотч", "ножниц", "свеч", "спичк", "зажигал", "уголь", "розжиг", "кондиционер для белья"] },
-        { keys: ["продукт", "еда", "магазин"], words: ["молок", "творог", "сыр", "хлеб", "сахар", "соль", "мука", "рис", "гречк", "макарон", "яйц", "масло", "куриц", "курин", "ножк", "крыл", "филе", "мяс", "рыб", "помидор", "огур", "яблок", "банан", "картош", "картофел", "лук", "морков", "пиво", "вино", "водка", "сок", "вода", "кофе", "чай", "печень", "конфет", "колбас", "ветчин", "сметан", "кефир", "йогурт", "крупа", "овсян", "шоколад", "орех", "лимон", "апельсин", "груш", "виноград", "капуст", "перец", "зелень", "укроп", "петрушк", "чеснок", "мед", "варень", "морожен", "пельмен", "сосиск", "фарш", "говядин", "свинин", "лосос", "тунец", "консерв", "соус", "кетчуп", "майонез", "уксус", "специ", "дрожж", "сливк", "батон", "булк", "лаваш", "торт", "хлопья", "мюсли", "каша", "лапша", "спагетти", "оливк", "авокадо", "манго", "клубник", "малин", "черник", "арбуз", "дыня", "персик", "слива", "вишня", "черешня", "гранат", "киви", "ананас", "грейпфрут", "сельдерей", "брокколи", "кабачок", "баклажан", "свекл", "редис", "салат", "шпинат", "гриб", "шампиньон", "винa", "пицц", "бургер", "пельмен", "вареник", "блин", "сырник", "котлет", "шницел", "стейк", "шашлык", "кебаб", "хумус", "тхина", "пита", "фалафель", "суши", "ролл", "салат", "суп", "борщ", "плов", "паста", "спагетти", "лазань", "равиоли", "тортиль", "лаваш", "хумус", "оливк", "каперс", "анчоус", "тунец", "сардин", "скумбри", "сельд", "икра", "креветк", "кальмар", "мидии", "устриц", "краб", "лобстер", "соломон", "лосос", "форел", "дорада", "сибас", "тилапи", "карп", "щука", "окунь", "треск", "минтай", "хек", "камбал", "палтус"] }
+        { section: "pharmacy", keys: ["аптек", "уход", "здоров"], words: ["таблет", "витамин", "пластыр", "бинт", "вата", "крем", "зубн", "шампун", "дезодорант", "бритв", "лосьон", "мазь", "капл", "сироп", "парацетамол", "ибупрофен", "аспирин", "антисептик", "гель для душа", "пена для бритья", "щетк"] },
+        { section: "home", keys: ["дом", "быт", "хозяй"], words: ["порошок", "мыло", "туалетн", "салфет", "губк", "мусор", "батарей", "лампоч", "средство", "посуд", "стирк", "отбеливател", "фольг", "пленк", "перчат", "тряпк", "швабр", "веник", "клей", "скотч", "ножниц", "свеч", "спичк", "зажигал", "уголь", "розжиг", "кондиционер для белья"] },
+        { section: "products", keys: ["продукт", "еда", "магазин"], words: ["молок", "творог", "сыр", "хлеб", "сахар", "соль", "мука", "рис", "гречк", "макарон", "яйц", "масло", "куриц", "курин", "ножк", "крыл", "филе", "мяс", "рыб", "помидор", "огур", "яблок", "банан", "картош", "картофел", "лук", "морков", "пиво", "вино", "водка", "сок", "вода", "кофе", "чай", "печень", "конфет", "колбас", "ветчин", "сметан", "кефир", "йогурт", "крупа", "овсян", "шоколад", "орех", "лимон", "апельсин", "груш", "виноград", "капуст", "перец", "зелень", "укроп", "петрушк", "чеснок", "мед", "варень", "морожен", "пельмен", "сосиск", "фарш", "говядин", "свинин", "лосос", "тунец", "консерв", "соус", "кетчуп", "майонез", "уксус", "специ", "дрожж", "сливк", "батон", "булк", "лаваш", "торт", "хлопья", "мюсли", "каша", "лапша", "спагетти", "оливк", "авокадо", "манго", "клубник", "малин", "черник", "арбуз", "дыня", "персик", "слива", "вишня", "черешня", "гранат", "киви", "ананас", "грейпфрут", "сельдерей", "брокколи", "кабачок", "баклажан", "свекл", "редис", "салат", "шпинат", "гриб", "шампиньон", "винa", "пицц", "бургер", "пельмен", "вареник", "блин", "сырник", "котлет", "шницел", "стейк", "шашлык", "кебаб", "хумус", "тхина", "пита", "фалафель", "суши", "ролл", "салат", "суп", "борщ", "плов", "паста", "спагетти", "лазань", "равиоли", "тортиль", "лаваш", "хумус", "оливк", "каперс", "анчоус", "тунец", "сардин", "скумбри", "сельд", "икра", "креветк", "кальмар", "мидии", "устриц", "краб", "лобстер", "соломон", "лосос", "форел", "дорада", "сибас", "тилапи", "карп", "щука", "окунь", "треск", "минтай", "хек", "камбал", "палтус"] }
       ];
       function guessSectionId(name) {
         var n = norm(name);
@@ -1047,6 +1848,7 @@
           var hit = hint.words.some(function (w) { return n.indexOf(w) !== -1; });
           if (hit) {
             var sec = state.sections.filter(function (s) {
+              if (standardSectionKey(s.name) === hint.section) return true;
               var sn = norm(s.name);
               return hint.keys.some(function (k) { return sn.indexOf(k) !== -1; });
             })[0];
@@ -1054,8 +1856,7 @@
           }
         }
         var misc = state.sections.filter(function (s) {
-          var sn = norm(s.name);
-          return sn.indexOf("продукт") !== -1;
+          return standardSectionKey(s.name) === "products" || norm(s.name).indexOf("продукт") !== -1;
         })[0];
         return misc ? misc.id : null;
       }
@@ -1124,7 +1925,7 @@
         var list = $("list");
         var remaining = state.tasks.filter(function (t) { return !isDone(t); }).length;
         var boughtCount = state.tasks.length - remaining;
-        $("headerSub").textContent = "Todoist · «Покупки» · " + t("left") + ": " + remaining + (boughtCount ? " · " + t("bought") + ": " + boughtCount : "");
+        $("headerSub").textContent = "Todoist · «" + t("projectName") + "» · " + t("left") + ": " + remaining + (boughtCount ? " · " + t("bought") + ": " + boughtCount : "");
 
         if (state.loading && !state.tasks.length) {
           list.innerHTML = '<div class="loading">' + esc(t("loading")) + '</div>';
@@ -1147,9 +1948,9 @@
         function itemHtml(task) {
           var item = parseItem(task.content);
           return '<div class="item' + (isDone(task) ? " done" : "") + '" data-id="' + esc(task.id) + '">' +
-            '<button class="check" type="button" data-check="' + esc(task.id) + '" aria-label="' + esc(t("markBought")) + '' + esc(item.name) + '"><span class="box">✓</span></button>' +
-            '<span class="name">' + esc(item.name) + "</span>" +
-            (item.qtyText ? '<span class="qty">' + esc(item.qtyText) + "</span>" : "") +
+            '<button class="check" type="button" data-check="' + esc(task.id) + '" aria-label="' + esc(t("markBought")) + '' + esc(displayProductName(item.name)) + '"><span class="box">✓</span></button>' +
+            '<span class="name">' + esc(displayProductName(item.name)) + "</span>" +
+            ((item.qty != null || item.qtyText) ? '<span class="qty">' + esc(item.qty != null ? displayQtyText(item.qty, item.root) : item.qtyText) + "</span>" : "") +
             "</div>";
         }
         var html = "";
@@ -1160,7 +1961,7 @@
           var arr = bySection[sec.id];
           if (!arr || !arr.length) return;
           rendered[sec.id] = true;
-          html += '<section class="group"><h2>' + esc(sec.name) + "</h2>" + sortTasks(arr).map(itemHtml).join("") + "</section>";
+          html += '<section class="group"><h2>' + esc(displaySectionName(sec.name)) + "</h2>" + sortTasks(arr).map(itemHtml).join("") + "</section>";
         });
         var rest = [];
         Object.keys(bySection).forEach(function (key) {
@@ -1179,18 +1980,20 @@
       }
 
       /* ================= Loading / sync ================= */
-      var STANDARD_SECTIONS = ["Продукты", "Дом и быт", "Аптека и уход", "Разное"];
       var projectJustCreated = false;
       function ensureSections(project) {
         return apiAll("/sections?project_id=" + encodeURIComponent(project.id)).then(function (sections) {
           var have = {};
-          (sections || []).forEach(function (sec) { have[norm(sec.name)] = sec; });
+          (sections || []).forEach(function (sec) {
+            var key = standardSectionKey(sec.name);
+            if (key) have[key] = sec;
+          });
           var chain = Promise.resolve();
-          STANDARD_SECTIONS.forEach(function (name) {
-            if (!have[norm(name)]) {
+          STANDARD_SECTION_ORDER.forEach(function (key) {
+            if (!have[key]) {
               chain = chain.then(function () {
-                return api("/sections", { method: "POST", body: { name: name, project_id: project.id } })
-                  .then(function (sec) { sections.push(sec); have[norm(name)] = sec; });
+                return api("/sections", { method: "POST", body: { name: standardSectionName(key), project_id: project.id } })
+                  .then(function (sec) { sections.push(sec); have[key] = sec; });
               });
             }
           });
@@ -1219,7 +2022,7 @@
       function addStarterList() {
         if (starterDone) return Promise.resolve(0);
         return ensureProject().then(function (project) {
-          var sec = state.sections.filter(function (x) { return norm(x.name).indexOf("продукт") !== -1; })[0];
+          var sec = state.sections.filter(function (x) { return standardSectionKey(x.name) === "products"; })[0];
           return apiAll("/tasks?project_id=" + encodeURIComponent(project.id)).then(function (tasks) {
             var have = {};
             (tasks || []).forEach(function (task) { have[norm(parseItem(task.content).name)] = true; });
@@ -1303,7 +2106,7 @@
         ensureLabel.then(function () {
           return api("/tasks/" + encodeURIComponent(task.id), { method: "POST", body: { content: cleanContent, labels: labels } });
         }).then(function () {
-          setStatus(done ? t("returned") + item.name + "." : t("inCart") + item.name + t("leftBuy") + remaining + ".");
+          setStatus(done ? t("returned") + displayProductName(item.name) + "." : t("inCart") + displayProductName(item.name) + t("leftBuy") + remaining + ".");
           buzz();
         }).catch(function (err) {
           task.labels = oldLabels; task.content = oldContent;
@@ -1330,7 +2133,7 @@
         var sectionId = guessSectionId(name);
         if (sectionId) body.section_id = sectionId;
         return api("/tasks", { method: "POST", body: body }).then(function () {
-          setStatus(t("added") + content + ".");
+          setStatus(t("added") + displayContent(content) + ".");
           buzz();
           refresh(false);
         }).catch(function (err) {
@@ -1366,7 +2169,7 @@
           if (left > 0) {
             var newContent = buildContent(item.name, left, item.root);
             updateTaskContent(task, newContent,
-              t("taken") + qtyText(taken, item.root) + " — " + item.name + t("leftQty") + qtyText(left, item.root) + ".");
+              t("taken") + displayQtyText(taken, item.root) + " — " + displayProductName(item.name) + t("leftQty") + displayQtyText(left, item.root) + ".");
             return;
           }
         }
@@ -1382,18 +2185,18 @@
             if (add != null) {
               var total = Math.round((item.qty + add) * 100) / 100;
               var newContent = buildContent(item.name, total, item.root);
-              updateTaskContent(existing, newContent, t("already") + newContent + ".");
+              updateTaskContent(existing, newContent, t("already") + displayContent(newContent) + ".");
               return;
             }
           }
         }
         if (existing && qty != null && parseItem(existing.content).qty == null) {
           var mergedContent = buildContent(parseItem(existing.content).name, qty, root);
-          updateTaskContent(existing, mergedContent, t("already") + mergedContent + ".");
+          updateTaskContent(existing, mergedContent, t("already") + displayContent(mergedContent) + ".");
           return;
         }
         if (existing && qty == null) {
-          setStatus(parseItem(existing.content).name + t("alreadyIn"));
+          setStatus(displayProductName(parseItem(existing.content).name) + t("alreadyIn"));
           return;
         }
         addTask(name, qty, root);
@@ -1479,6 +2282,7 @@
         $("addSubmit").textContent = t("addItem");
         $("addCancel").textContent = t("cancel");
         $("confirmText").textContent = t("confirmClean");
+        $("addQty").placeholder = uiLang === "ru" ? "0,5" : "0.5";
         $("confirmYes").textContent = t("yes");
         $("confirmNo").textContent = t("no");
         var sel = $("addUnit"), cur = sel.value || "штук";
