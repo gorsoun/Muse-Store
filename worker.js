@@ -1,4 +1,7 @@
-// Balabos — одноразовые приглашения поверх статики.
+// Balabos — семейные приглашения поверх статики: одна ссылка — один
+// список Todoist. Первый пользователь привязывает ссылку к проекту
+// «Покупки»; следующие члены семьи по той же ссылке проходят, только
+// если у них доступ к тому же проекту. Чужая семья по ссылке не войдёт.
 // GET /i/<token>            — экран с кнопкой (НЕ сжигает: превью мессенджеров
 //                             сами делают GET и сожгли бы ссылку до человека)
 // POST /i/<token>           — нажатие кнопки: НЕ сжигает сразу; ставит cookie
@@ -7,13 +10,17 @@
 //                             экрана (iOS 17.2+), localStorage из Safari — нет.
 // POST /resume/exchange     — приложение по иконке обменивает resume-cookie
 //                             на completion-токен и продолжает мастер (один раз)
-// POST /invite/complete     — Todoist подключён: вот теперь инвайт сгорает
-// GET /admin/new?key=...    — создать одноразовую ссылку (секрет ADMIN_KEY)
+// POST /invite/complete     — Todoist подключён: первый привязывает инвайт
+//                             к хэшу project_id, следующие проверяются по нему
+// GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY)
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
 // Всё остальное             — статика приложения (env.ASSETS)
 
 const INVITE_KEY = "balabos-f2eb1a841755"; // ключ мастера в index.html
-const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // ссылка живёт 7 дней
+const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // resume/complete живут 7 дней
+// Семейная ссылка живёт 30 дней: семье нужно время собраться и установить
+// приложение всем, но вечная ссылка — лишний риск; Robert сгенерирует новую.
+const FAMILY_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 function randomToken() {
   const bytes = new Uint8Array(16); // 128 бит -> 32 hex-символа
@@ -48,6 +55,34 @@ async function readJson(request) {
   try { return await request.json(); } catch { return {}; }
 }
 
+// Состояние инвайта в KV (JSON): {s:"new"|"started"|"bound", exp, project_hash?}
+// Легаси: "new" строкой и {s:"started",resume} из версии .16; "used" — мёртв.
+function parseInviteState(state) {
+  if (!state || state === "used") return null;
+  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 };
+  try {
+    const o = JSON.parse(state);
+    if (o && (o.s === "new" || o.s === "started" || o.s === "bound")) {
+      if (!o.exp) o.exp = Date.now() + FAMILY_TTL_SECONDS * 1000;
+      if (o.exp <= Date.now()) return null;
+      return o;
+    }
+  } catch {}
+  return null;
+}
+function inviteTtl(state) {
+  return Math.max(60, Math.floor((state.exp - Date.now()) / 1000));
+}
+async function saveInvite(env, token, state) {
+  await env.INVITES.put(token, JSON.stringify(state), { expirationTtl: inviteTtl(state) });
+}
+// Только хэш project_id, никогда сырой ID и никогда токены Todoist.
+async function projectHash(projectId) {
+  const data = new TextEncoder().encode("balabos-project:" + String(projectId));
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -69,7 +104,7 @@ export default {
         });
       }
       const token = randomToken();
-      await env.INVITES.put(token, "new", { expirationTtl: TOKEN_TTL_SECONDS });
+      await saveInvite(env, token, { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 });
       const link = `${url.origin}/i/${token}`;
       return new Response(link + "\n", {
         headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
@@ -100,8 +135,8 @@ export default {
       if (!invite) {
         return Response.json({ ok: false }, { status: 410, headers: { "cache-control": "no-store" } });
       }
-      const state = await env.INVITES.get(invite);
-      if (!state || state === "used") {
+      const state = parseInviteState(await env.INVITES.get(invite));
+      if (!state) {
         await env.INVITES.delete("resume:" + resume);
         return Response.json({ ok: false }, { status: 410, headers: { "cache-control": "no-store" } });
       }
@@ -109,7 +144,7 @@ export default {
       await env.INVITES.delete("resume:" + resume);
       const complete = randomToken();
       await env.INVITES.put("complete:" + complete, invite, { expirationTtl: TOKEN_TTL_SECONDS });
-      return Response.json({ ok: true, complete_token: complete }, {
+      return Response.json({ ok: true, complete_token: complete, bound: state.s === "bound" }, {
         headers: {
           "cache-control": "no-store",
           "set-cookie": cookieHeader("balabos_complete", complete, TOKEN_TTL_SECONDS),
@@ -120,13 +155,40 @@ export default {
       const body = await readJson(request);
       const complete = body.token || parseCookies(request).balabos_complete || "";
       const invite = complete ? await env.INVITES.get("complete:" + complete) : null;
-      if (!invite) {
+      const state = invite ? parseInviteState(await env.INVITES.get(invite)) : null;
+      if (!invite || !state) {
         return Response.json({ ok: false }, { status: 410, headers: { "cache-control": "no-store" } });
       }
-      // Подключение Todoist завершено — инвайт сгорает один раз, здесь.
-      await env.INVITES.put(invite, "used", { expirationTtl: TOKEN_TTL_SECONDS });
+      if (!body.project_id) {
+        return Response.json({ ok: false, error: "project_required" },
+          { status: 400, headers: { "cache-control": "no-store" } });
+      }
+      const hash = await projectHash(body.project_id);
+      if (state.s !== "bound") {
+        // Первый пользователь семьи: привязываем ссылку к его списку.
+        // Ссылка НЕ сгорает — по ней войдут остальные члены семьи.
+        await saveInvite(env, invite, { s: "bound", exp: state.exp, project_hash: hash });
+        await env.INVITES.delete("complete:" + complete);
+        return Response.json({ ok: true, bound: true, first: true }, {
+          headers: {
+            "cache-control": "no-store",
+            "set-cookie": cookieHeader("balabos_complete", "", 0),
+          },
+        });
+      }
+      // Следующий член семьи: тот же список — проходим, другой — отказ.
+      if (!timingSafeEqual(hash, state.project_hash || "")) {
+        await env.INVITES.delete("complete:" + complete);
+        return Response.json({ ok: false, error: "project_mismatch" }, {
+          status: 403,
+          headers: {
+            "cache-control": "no-store",
+            "set-cookie": cookieHeader("balabos_complete", "", 0),
+          },
+        });
+      }
       await env.INVITES.delete("complete:" + complete);
-      return Response.json({ ok: true }, {
+      return Response.json({ ok: true, bound: true, first: false }, {
         headers: {
           "cache-control": "no-store",
           "set-cookie": cookieHeader("balabos_complete", "", 0),
@@ -134,15 +196,13 @@ export default {
       });
     }
 
-    // --- Одноразовая ссылка ---
+    // --- Семейная ссылка ---
     const match = url.pathname.match(/^\/i\/([0-9a-f]{32})$/);
     if (match) {
       const token = match[1];
-      const state = await env.INVITES.get(token);
-      let started = null;
-      try { started = state && state.startsWith("{") ? JSON.parse(state) : null; } catch {}
-      if (state !== "new" && !(started && started.s === "started")) {
-        // Нет такого токена или уже использован — нейтральный экран.
+      const state = parseInviteState(await env.INVITES.get(token));
+      if (!state) {
+        // Нет такого токена или срок вышел — нейтральный экран.
         return Response.redirect(`${url.origin}/`, 302);
       }
       if (request.method === "POST") {
@@ -150,14 +210,16 @@ export default {
         // иконке, куда localStorage из Safari не переносится. Ставим
         // first-party cookie с одноразовым resume-токеном (iOS 17.2+
         // копирует cookies при создании иконки); инвайт сгорит при
-        // завершении подключения Todoist через /invite/complete.
-        // Повторное нажатие до завершения выдаёт свежий resume и
-        // инвалидирует прежний.
-        if (started && started.resume) await env.INVITES.delete("resume:" + started.resume);
+        // завершении подключения Todoist через /invite/complete, где
+        // первый привяжет ссылку к списку, а остальные сверятся с ним.
+        // Каждый член семьи получает свой resume: нажатия не инвалидируют
+        // друг друга, семья может устанавливаться параллельно.
         const resume = randomToken();
-        await env.INVITES.put("resume:" + resume, token, { expirationTtl: TOKEN_TTL_SECONDS });
-        await env.INVITES.put(token, JSON.stringify({ s: "started", resume }),
-          { expirationTtl: TOKEN_TTL_SECONDS });
+        await env.INVITES.put("resume:" + resume, token,
+          { expirationTtl: Math.min(TOKEN_TTL_SECONDS, inviteTtl(state)) });
+        if (state.s === "new") {
+          await saveInvite(env, token, { s: "started", exp: state.exp });
+        }
         return new Response(null, {
           status: 302,
           headers: {
