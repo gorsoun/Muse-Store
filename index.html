@@ -422,7 +422,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.14";
+      var APP_VERSION = "2026-12-21.15";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -504,25 +504,53 @@
       // only on his phone. Verified against the worker; only then does the
       // "Share Balabos" menu item exist. Testers never see it.
       var OWNER_KEY="pokupki_owner_key";
+      var OWNER_VERIFIED_KEY="pokupki_owner_verified";
       var EYE_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
       var EYE_OFF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3.5 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/></svg>';
       var ADMIN_BASE="https://balabos.drg.co.il";
       var ownerKey="", ownerVerified=false;
-      try{ ownerKey=(localStorage.getItem(OWNER_KEY)||"").trim(); }catch(e){}
-      function saveOwnerKey(v){
-        ownerKey=String(v||"").trim();
-        ownerVerified=false;
+      function ownerKeyHash(v){
+        var h=5381, str=String(v||"");
+        for(var i=0;i<str.length;i++) h=((h<<5)+h+str.charCodeAt(i))>>>0;
+        return String(h);
+      }
+      function cachedOwnerVerified(){
+        if(!ownerKey) return false;
+        try{ return localStorage.getItem(OWNER_VERIFIED_KEY)===ownerKeyHash(ownerKey); }catch(e){ return false; }
+      }
+      function setCachedOwnerVerified(ok){
         try{
-          if(ownerKey) localStorage.setItem(OWNER_KEY,ownerKey);
-          else localStorage.removeItem(OWNER_KEY);
+          if(ok && ownerKey) localStorage.setItem(OWNER_VERIFIED_KEY,ownerKeyHash(ownerKey));
+          else localStorage.removeItem(OWNER_VERIFIED_KEY);
         }catch(e){}
       }
+      try{ ownerKey=(localStorage.getItem(OWNER_KEY)||"").trim(); }catch(e){}
+      ownerVerified=cachedOwnerVerified();
+      function saveOwnerKey(v){
+        ownerKey=String(v||"").trim();
+        // A previously verified key keeps the Share button even before the
+        // next network check; a different/empty key does not.
+        ownerVerified=cachedOwnerVerified();
+        try{
+          if(ownerKey) localStorage.setItem(OWNER_KEY,ownerKey);
+          else { localStorage.removeItem(OWNER_KEY); localStorage.removeItem(OWNER_VERIFIED_KEY); }
+        }catch(e){}
+      }
+      // Returns "ok" | "bad" | "unknown". Only an explicit 403 hides the
+      // Share button; a network error or other status keeps the cached
+      // verified state, so a temporary failure cannot lock the owner out.
       function verifyOwnerKey(fetchFn){
         if(!ownerKey){ ownerVerified=false; return Promise.resolve(false); }
         var f=fetchFn||fetch;
-        return f(ADMIN_BASE+"/admin/check?key="+encodeURIComponent(ownerKey),{cache:"no-store"})
-          .then(function(r){ ownerVerified=!!(r&&r.ok); return ownerVerified; })
-          .catch(function(){ ownerVerified=false; return false; });
+        var checkedKey=ownerKey;
+        return f(ADMIN_BASE+"/admin/check?key="+encodeURIComponent(checkedKey),{cache:"no-store"})
+          .then(function(r){
+            if(checkedKey!==ownerKey) return "unknown";
+            if(r&&r.ok){ ownerVerified=true; setCachedOwnerVerified(true); return "ok"; }
+            if(r&&r.status===403){ ownerVerified=false; setCachedOwnerVerified(false); return "bad"; }
+            return "unknown";
+          })
+          .catch(function(){ return "unknown"; });
       }
       function shareTextFor(link){ return t("shareText")+"\n"+link; }
       /* owner-share:end */
@@ -1522,6 +1550,8 @@
         Array.prototype.forEach.call(steps.children, function(el,i){ el.className = i < wizStep ? "on" : ""; });
         var body = $("setupBody"), title = $("setupTitle");
         if (settingsMode) {
+          try{ ownerKey=(localStorage.getItem(OWNER_KEY)||ownerKey||"").trim(); }catch(e){}
+          if(!ownerVerified) ownerVerified=cachedOwnerVerified();
           title.textContent = t("settingsTitle");
           body.innerHTML =
             '<label>'+esc(t("uiLang"))+'</label><select id="uiLangSel">'+langOptions(uiLang)+'</select>' +
@@ -1541,16 +1571,28 @@
           $("voiceLangSel").addEventListener("change", function(){ voiceLang=this.value; applyLang(); });
           $("assistantNameInput").addEventListener("input", function(){ saveAssistantName(this.value); });
           $("assistantNameInput").addEventListener("change", function(){ saveAssistantName(this.value); this.value=assistantName; });
-          $("ownerKeyInput").addEventListener("change", function(){
-            saveOwnerKey(this.value);
+          var ownerVerifyTimer=null;
+          function ownerKeyChanged(verifyNow){
+            var inp=$("ownerKeyInput");
+            saveOwnerKey(inp ? inp.value : "");
             var st=$("ownerKeyStatus");
             if(!ownerKey){ if(st)st.textContent=t("ownerHint"); applyMenuLang(); return; }
-            verifyOwnerKey().then(function(ok){
-              var st2=$("ownerKeyStatus");
-              if(st2)st2.textContent=ok ? t("ownerOk") : t("ownerBad");
-              applyMenuLang();
-            });
-          });
+            if(ownerVerified && st) st.textContent=t("ownerOk");
+            function runVerify(){
+              verifyOwnerKey().then(function(res){
+                var st2=$("ownerKeyStatus");
+                if(st2)st2.textContent=(res==="ok"||ownerVerified) ? t("ownerOk") : (res==="bad" ? t("ownerBad") : t("ownerHint"));
+                applyMenuLang();
+              });
+            }
+            if(ownerVerifyTimer) clearTimeout(ownerVerifyTimer);
+            if(verifyNow) runVerify();
+            else ownerVerifyTimer=setTimeout(runVerify,600);
+          }
+          // Save on every keystroke: "change" alone may never fire if the
+          // owner taps Close / leaves with the keyboard still open.
+          $("ownerKeyInput").addEventListener("input", function(){ ownerKeyChanged(false); });
+          $("ownerKeyInput").addEventListener("change", function(){ ownerKeyChanged(true); });
           var eyeBtn=$("ownerKeyEye");
           eyeBtn.addEventListener("mousedown", function(e){ e.preventDefault(); });
           eyeBtn.addEventListener("click", function(){
@@ -1759,7 +1801,7 @@
         $("menu").classList.add("show");
         $("menuBtn").setAttribute("aria-expanded","true");
         applyMenuLang();
-        if(ownerKey && !ownerVerified) verifyOwnerKey().then(function(){ applyMenuLang(); });
+        if(ownerKey) verifyOwnerKey().then(function(){ applyMenuLang(); });
         pushOverlayState("menu");
       }
       // Unified overlay history: every screen/window opened over the list
@@ -1771,8 +1813,15 @@
       var layerStack = [];     // open layers, topmost last
       var overlayDepth = 0;    // history entries we pushed and not yet popped
       var suppressPop = 0;     // entries we are consuming ourselves
+      var pendingOverlayPush = 0; // layer opened while a suppressed pop is in flight
       function pushOverlayState(id) {
         if (id && layerStack.indexOf(id) === -1) layerStack.push(id);
+        // history.back() is async: pushing a new entry before its popstate
+        // arrives makes the back navigation land on the entry *below* the
+        // new layer, so closing that layer later backs out of the app
+        // (menu -> settings -> Close exited Balabos). Defer the actual
+        // pushState until the suppressed popstate is handled.
+        if (suppressPop > 0) { pendingOverlayPush++; return; }
         try { history.pushState({ overlay: true }, ""); overlayDepth++; } catch (e) { /* ignore */ }
       }
       function closeLayer(id) {
@@ -1792,8 +1841,14 @@
         if (suppressPop > 0) {
           suppressPop--;
           // A new layer opened while we were consuming the previous entry
-          // (e.g. menu -> About/settings): re-arm its history entry.
-          if (layerStack.length > overlayDepth) pushOverlayState(null);
+          // (e.g. menu -> About/settings): now arm its history entry, so
+          // closing it backs to the list instead of out of the app.
+          if (pendingOverlayPush > 0 && layerStack.length > overlayDepth) {
+            pendingOverlayPush = 0;
+            pushOverlayState(null);
+          } else {
+            pendingOverlayPush = 0;
+          }
           return;
         }
         if (overlayDepth > 0) overlayDepth--;
@@ -1887,9 +1942,14 @@
       }
       function shareBalabos(){
         closeMenu();
-        if(!ownerVerified || !ownerKey) return;
+        if(!ownerKey) return;
         fetch(ADMIN_BASE+"/admin/new?key="+encodeURIComponent(ownerKey),{cache:"no-store"})
-          .then(function(r){ if(!r.ok) throw new Error("admin "+r.status); return r.text(); })
+          .then(function(r){
+            if(r.status===403){ ownerVerified=false; setCachedOwnerVerified(false); applyMenuLang(); }
+            if(!r.ok) throw new Error("admin "+r.status);
+            ownerVerified=true; setCachedOwnerVerified(true);
+            return r.text();
+          })
           .then(function(txt){
             var link=String(txt||"").trim();
             if(!/^https:\/\//.test(link)) throw new Error("bad link");
