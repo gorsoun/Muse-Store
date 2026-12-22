@@ -186,6 +186,21 @@
       .modal-panel input:focus, .modal-panel select:focus { outline: 2px solid #2f7bff; border-color: transparent; }
       .form-row { display: flex; gap: 12px; }
       .form-row .grow { flex: 1; min-width: 0; }
+      .form-row[hidden] { display: none; }
+      .modal-panel label.check-row {
+        display: flex; align-items: center; gap: 12px;
+        font-size: 18px; color: #fff; margin: 2px 0 16px; cursor: pointer;
+      }
+      .modal-panel label.check-row input[type="checkbox"] {
+        width: 26px; height: 26px; min-height: 26px; flex: none;
+        margin: 0; padding: 0; accent-color: #2f7bff;
+      }
+      .item.regular .check { cursor: default; }
+      .item.regular .check .box {
+        border-color: #3b4c6e; color: #8fb4e8; font-size: 16px;
+      }
+      .item.regular .name { color: #d7e2f2; }
+      .item.regular .qty { color: #9fb6d8; text-align: end; }
       .form-error { display: none; color: #fca5a5; font-size: 16px; margin: 0 0 12px; }
       .modal-actions { display: flex; gap: 12px; margin-top: 4px; }
       .modal-actions button { flex: 1; border-radius: 12px; font-size: 18px; font-weight: 700; padding: 15px; min-height: 56px; border: 0; }
@@ -380,6 +395,20 @@
               <select id="addUnit"></select>
             </div>
           </div>
+          <label class="check-row" for="addRegular">
+            <input id="addRegular" type="checkbox" />
+            <span id="addRegularLabel"></span>
+          </label>
+          <div class="form-row" id="addPeriodRow" hidden>
+            <div class="grow">
+              <label id="addPeriodLabel" for="addPeriodNum"></label>
+              <input id="addPeriodNum" type="text" inputmode="numeric" autocomplete="off" placeholder="7" />
+            </div>
+            <div class="grow">
+              <label id="addPeriodUnitLabel" for="addPeriodUnit"></label>
+              <select id="addPeriodUnit"></select>
+            </div>
+          </div>
           <div class="form-error" id="addError" role="alert"></div>
           <div class="modal-actions">
             <button type="button" class="ghost" id="addCancel"></button>
@@ -432,7 +461,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.28";
+      var APP_VERSION = "2026-12-21.29";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -587,11 +616,11 @@
       var UI_LANG_KEY="pokupki_ui_lang", VOICE_LANG_KEY="pokupki_voice_lang", OAUTH_KEY="pokupki_oauth";
       var STR={
        ru:{title:"Balabos",left:"осталось",bought:"куплено",projectName:"Покупки",sectionProducts:"Продукты",sectionHome:"Дом и быт",sectionPharmacy:"Аптека и уход",sectionMisc:"Разное",sectionRegular:"Регулярное",ready:"Готово. Нажми кнопку и скажи команду.",loading:"Загружаю список из Todoist…",empty:"Список пуст — всё куплено.",emptyHint:"Скажи «добавь …», чтобы добавить пункт.",more:"Ещё",retry:"Повторить",refresh:"Обновить список",settings:"Настройки",mic:"Нажми и говори: голосовая команда",markBought:"Отметить купленным: ",updated:"Список обновлён. Осталось купить: ",loadFail:"Не удалось загрузить список. Проверь интернет и нажми «Повторить».",refreshFail:"Не удалось обновить список — показан последний загруженный. ",noProject:"Проект «Покупки» не найден в твоём Todoist. Попроси организатора пригласить тебя в общий проект «Покупки» и прими приглашение, затем нажми «Повторить». Дубликат приложение не создаёт.",authFail:"Todoist не принял авторизацию. Подключись ещё раз.",returned:"Вернула в список: ",inCart:"В корзине: ",leftBuy:". Осталось: ",markFail:"Не удалось отметить в Todoist: ",updateFail:"Не удалось обновить в Todoist: ",added:"Добавлено: ",addFail:"Не удалось добавить: ",notFound:"Не нашла в списке: ",sayAdd:". Скажи «добавь …», если надо добавить.",unitsMismatch:"Количество в других единицах — не стала отмечать.",taken:"Взято: ",leftQty:". Осталось купить: ",already:"Уже было в списке — увеличила: ",alreadyIn:" уже в списке.",removed:"Убрано: ",removeFail:"Не удалось убрать: ",leftAfterRemove:": осталось ",leftAfterRemoveSuffix:"",notInListSuffix:" в списке нет.",notUnderstood:"Не поняла, что именно. Скажи, например: «добавь молоко 2 литра».",micOn:"Включаю микрофон…",noSR:"Этот браузер не умеет распознавать речь. На iPhone голос может не работать — отмечай чек-боксами; на Android открой в Chrome.",micStopped:"Слушание остановлено. Нажми кнопку и скажи команду.",listening:"Слушаю… говори",listeningShort:"Слушаю…",heard:"Слушаю: «",command:"Команда: «",noMic:"Нет доступа к микрофону. Разреши микрофон для этого сайта в настройках браузера и нажми кнопку ещё раз.",noSpeech:"Не расслышала. Нажми кнопку и скажи команду ещё раз.",needNet:"Распознаванию речи нужен интернет — проверь соединение.",micError:"Ошибка микрофона. Нажми кнопку ещё раз.",micFail:"Не удалось включить микрофон. Нажми кнопку ещё раз.",connected:"Todoist подключён. Нажми кнопку и скажи команду.",installHint:"Добавь приложение на главный экран: меню ⋮ в Chrome → «Установить приложение» / «Добавить на главный экран». На iPhone: Share → «На экран Домой».",ok:"Понятно",
-        wizLang:"Язык",wizLangText:"Выбери язык интерфейса и язык голосовых команд. Настройки хранятся только на этом телефоне.",uiLang:"Язык интерфейса",voiceLang:"Язык голосовых команд",next:"Далее",back:"Назад",wizConnect:"Подключение Todoist",wizConnectText:"Подключи свой аккаунт Todoist. Приложение найдёт общий проект «Покупки», а если его нет — создаст проект и разделы само, без ручных действий.",connectOAuth:"Подключить Todoist",legacy:"Подключить по API-токену (старый способ)",tokenPh:"Вставь токен сюда",connect:"Подключить",checking:"Проверяю…",tokenEmpty:"Вставь токен из настроек Todoist.",tokenBad:"Todoist не принял этот токен.",connFail:"Не удалось подключиться: ",wizInstall:"Установка на главный экран",installAndroid:"Нажми «Установить», либо меню ⋮ в Chrome → «Установить приложение».",installIos:"На iPhone: нажми Share (квадрат со стрелкой) → «На экран Домой» → «Добавить».",installBtn:"Установить приложение",installed:"Приложение уже установлено.",wizCheck:"Проверка",checkSync:"Проверить синхронизацию",checkMic:"Проверить микрофон",syncOk:"Синхронизация работает. Проект «Покупки», пунктов: ",micOk:"Микрофон работает, услышала: «",micNoSR:"Распознавание речи в этом браузере недоступно (часто на iPhone). Проверь отметку нажатием чек-бокса в списке.",micSay:"Скажи что-нибудь, например «молоко».",finish:"Готово — к списку",settingsTitle:"Настройки",todoistStatus:"Todoist: подключён",todoistOff:"Todoist: не подключён",disconnect:"Отключить Todoist",close:"Закрыть",assistantName:"Имя твоего ассистента",assistantHint:"Так ты обращаешься к своему ассистенту прямо из Balabos: нажми микрофон и начни фразу с этого имени, например: «Муся, что приготовить из купленного?» — откроется WhatsApp с готовым текстом, выбери чат ассистента и нажми «отправить».\n\nОбращаться можно с рецептами по списку, регулярным пополнением, вопросами и любыми просьбами. Команды списку давай без имени: «добавь молоко», «молоко в корзине».\n\nУ каждого члена семьи ассистент может называться по-своему, поэтому имя настраивается на каждом телефоне.",assistantEmpty:"Скажи фразу после имени, например: «Муся, что приготовить из купленного?»",oauthAlt:"Подключить через OAuth (вместо токена)",addManual:"Добавить товар вручную",cleanList:"Обновить список и убрать купленное",addTitle:"Добавить товар",item:"Товар",qty:"Количество",unit:"Единица",addItem:"Добавить товар",cancel:"Отмена",yes:"Да",no:"Нет",confirmClean:"Вы действительно хотите обновить список? Купленные товары будут убраны из него.",confirmDisconnect:"Действительно отключить Todoist? Список останется в Todoist, приложение перестанет его показывать.",cleaned:"Список обновлён, купленное убрано.",nameRequired:"Укажи название товара.",qtyBad:"Количество должно быть числом больше нуля, например 0,5.",menu:"Меню",checkVersion:"Проверка новой версии",updateNow:"Обновить",checkingVersion:"Проверяю версию…",latestVersion:"У вас последняя версия.",newVersion:"Доступна новая версия. Обновить сейчас?",versionCheckFail:"Не удалось проверить версию. Проверь интернет.",changeLang:"Смена языка",about:"О программе",aboutDesc:"Список покупок, обновляемый голосом, для всей семьи: добавляй и отмечай купленное одной кнопкой микрофона, список общий и синхронизируется через Todoist.\n\nТвой ассистент видит список: уточнив, что осталось дома, предложит рецепты по твоим пожеланиям, диете и ограничениям, а расходные продукты и вещи из твоего личного списка будет сам добавлять с нужной периодичностью. Чтобы задать такое, скажи своему ассистенту, например: «молоко 2 л раз в неделю» — он запишет количество и период и будет сам добавлять это в список.\n\nОбратиться к ассистенту можно прямо из Balabos: нажми микрофон и начни фразу с его имени, например «Муся, что приготовить из купленного?» — имя настраивается в настройках на каждом телефоне.",versionLabel:"Версия ",installNote:"После установки открывай приложение по иконке на главном экране — вход уже сохранён на этом телефоне, подключаться заново не нужно. Если браузер спросит, разреши микрофон.",connectNote:"Нажми кнопку, войди в Todoist и разреши доступ — приложение само вернётся сюда и продолжит настройку.",checkNote:"Проверь синхронизацию и микрофон. Дальше приложение открывается по иконке, а список обновляется сам.",wizFamily:"Семья и стартовый список",starterText:"Добавить стартовый список базовых продуктов в «Продукты»? Его потом легко править.",starterYes:"Да, добавить стартовый список",starterNo:"Нет, начать с пустого",starterAdded:"Стартовый список добавлен: ",inviteTitle:"Пригласить семью",inviteText:"Введи email члена семьи — Todoist отправит приглашение в общий проект «Покупки».",inviteEmailPh:"email члена семьи",inviteBtn:"Пригласить",inviteSent:"Приглашение отправлено: ",inviteFail:"Не удалось отправить приглашение через Todoist. Пригласи вручную в проекте: ",inviteBadEmail:"Проверь email.",projectCreated:"Проект «Покупки» и разделы созданы автоматически.",exitToList:"Выйти к списку",familyNote:"Если проекта «Покупки» ещё нет, приложение создаст его и разделы само. Если проект уже есть — подключится к нему без дублей.",introTagline:"Семейный список покупок, обновляемый голосом",introHow:"Нажал микрофон — сказал «добавь молоко 2 литра» или «молоко в корзине».",introShared:"Список общий для всей семьи, купленное остаётся перечёркнутым.",introNeed:"Нужен только бесплатный Todoist — мастер сам создаст проект и разделы.",introLangs:"Русский, English, עברית.",startSetup:"Начать установку",inviteOnly:"Приложение доступно по приглашению.",reconnect:"Переподключиться",shareApp:"Поделиться Balabos",ownerKey:"Ключ владельца",ownerHint:"Только для владельца: открывает кнопку «Поделиться». Хранится только на этом телефоне. После проверки поле покажет только фиксированные звёздочки.",ownerOk:"Пароль сохранён и принят — кнопка «Поделиться» есть в меню «…». Чтобы заменить пароль, нажми на поле и введи новый.",ownerBad:"Пароль не принят и не сохранён. Введи другой пароль.",ownerPending:"Проверяю пароль…",ownerUnknown:"Не удалось проверить пароль. Звёздочки появятся только после успешной проверки.",showKey:"Показать ключ",hideKey:"Скрыть ключ",linkCopied:"Ссылка скопирована.",shareFail:"Не удалось создать ссылку. Проверь интернет и ключ владельца.",shareText:"Balabos — семейный список покупок, обновляемый голосом.\nНажал микрофон, сказал «добавь молоко 2 литра» — готово; в магазине: «молоко в корзине».\nСписок общий для всей семьи. Твой ассистент видит список: предложит рецепты из купленного по твоей диете и сам добавит расходное с нужной периодичностью. Эту ссылку можно переслать членам семьи — она работает только с тем же списком. Установка по ссылке:",installNoteIos:"Добавь приложение на главный экран, затем открой его по иконке — настройка продолжится уже внутри приложения, там и подключишь Todoist. Вход из Safari в приложение не переносится.",safariWarn:"Открывай ссылку-приглашение в Safari, а не во встроенном браузере мессенджера: там нет пункта «На экран Домой». Если ты уже во встроенном браузере, открой эту страницу в Safari.",pasteInvite:"Есть ссылка-приглашение?",pasteInvitePh:"Вставь ссылку-приглашение сюда",pasteInviteBtn:"Открыть мастер по ссылке",pasteInviteBad:"Это не похоже на ссылку-приглашение Balabos.",inviteWrongFamily:"Эта ссылка для другой семьи: у твоего аккаунта Todoist нет доступа к тому же списку «Покупки». Попроси главу семьи пригласить тебя в общий проект Todoist, прими приглашение и открой ссылку ещё раз.",inviteVerifyFail:"Не удалось проверить ссылку-приглашение. Проверь интернет и попробуй ещё раз.",familyLinkNote:"Эту же ссылку можно переслать членам семьи: она работает только с тем же общим списком Todoist, чужая семья по ней не войдёт.",familyConnectNote:"Эта ссылка уже привязана к списку твоей семьи. Подключи тот аккаунт Todoist, у которого есть доступ к общему проекту «Покупки»."},
+        wizLang:"Язык",wizLangText:"Выбери язык интерфейса и язык голосовых команд. Настройки хранятся только на этом телефоне.",uiLang:"Язык интерфейса",voiceLang:"Язык голосовых команд",next:"Далее",back:"Назад",wizConnect:"Подключение Todoist",wizConnectText:"Подключи свой аккаунт Todoist. Приложение найдёт общий проект «Покупки», а если его нет — создаст проект и разделы само, без ручных действий.",connectOAuth:"Подключить Todoist",legacy:"Подключить по API-токену (старый способ)",tokenPh:"Вставь токен сюда",connect:"Подключить",checking:"Проверяю…",tokenEmpty:"Вставь токен из настроек Todoist.",tokenBad:"Todoist не принял этот токен.",connFail:"Не удалось подключиться: ",wizInstall:"Установка на главный экран",installAndroid:"Нажми «Установить», либо меню ⋮ в Chrome → «Установить приложение».",installIos:"На iPhone: нажми Share (квадрат со стрелкой) → «На экран Домой» → «Добавить».",installBtn:"Установить приложение",installed:"Приложение уже установлено.",wizCheck:"Проверка",checkSync:"Проверить синхронизацию",checkMic:"Проверить микрофон",syncOk:"Синхронизация работает. Проект «Покупки», пунктов: ",micOk:"Микрофон работает, услышала: «",micNoSR:"Распознавание речи в этом браузере недоступно (часто на iPhone). Проверь отметку нажатием чек-бокса в списке.",micSay:"Скажи что-нибудь, например «молоко».",finish:"Готово — к списку",settingsTitle:"Настройки",todoistStatus:"Todoist: подключён",todoistOff:"Todoist: не подключён",disconnect:"Отключить Todoist",close:"Закрыть",assistantName:"Имя твоего ассистента",assistantHint:"Так ты обращаешься к своему ассистенту прямо из Balabos: нажми микрофон и начни фразу с этого имени, например: «Муся, что приготовить из купленного?» — откроется WhatsApp с готовым текстом, выбери чат ассистента и нажми «отправить».\n\nОбращаться можно с рецептами по списку, регулярным пополнением, вопросами и любыми просьбами. Команды списку давай без имени: «добавь молоко», «молоко в корзине».\n\nУ каждого члена семьи ассистент может называться по-своему, поэтому имя настраивается на каждом телефоне.",assistantEmpty:"Скажи фразу после имени, например: «Муся, что приготовить из купленного?»",oauthAlt:"Подключить через OAuth (вместо токена)",addManual:"Добавить товар вручную",cleanList:"Обновить список и убрать купленное",addTitle:"Добавить товар",item:"Товар",qty:"Количество",unit:"Единица",addItem:"Добавить товар",cancel:"Отмена",yes:"Да",no:"Нет",confirmClean:"Вы действительно хотите обновить список? Купленные товары будут убраны из него.",confirmDisconnect:"Действительно отключить Todoist? Список останется в Todoist, приложение перестанет его показывать.",cleaned:"Список обновлён, купленное убрано.",nameRequired:"Укажи название товара.",qtyBad:"Количество должно быть числом больше нуля, например 0,5.",periodLabel:"Период пополнения",periodUnit:"Единица периода",periodDays:"Дни",periodWeeks:"Недели",periodBad:"Укажи период пополнения: целое число дней или недель больше нуля.",regularAdded:"В «Регулярное»: ",regularUpdated:"Обновлено в «Регулярное»: ",regularPeriodNeeded:"Укажи период, например: «каждые 5 дней» или «раз в неделю».",everyDays:"каждые ",dayForms:["день","дня","дней"],menu:"Меню",checkVersion:"Проверка новой версии",updateNow:"Обновить",checkingVersion:"Проверяю версию…",latestVersion:"У вас последняя версия.",newVersion:"Доступна новая версия. Обновить сейчас?",versionCheckFail:"Не удалось проверить версию. Проверь интернет.",changeLang:"Смена языка",about:"О программе",aboutDesc:"Список покупок, обновляемый голосом, для всей семьи: добавляй и отмечай купленное одной кнопкой микрофона, список общий и синхронизируется через Todoist.\n\nТвой ассистент видит список: уточнив, что осталось дома, предложит рецепты по твоим пожеланиям, диете и ограничениям, а расходные продукты и вещи из твоего личного списка будет сам добавлять с нужной периодичностью. Задать такое можно прямо при добавлении товара: отметь «Регулярное» и укажи период пополнения в днях или неделях, или скажи голосом: «добавь в регулярное молоко 2 литра раз в неделю». Раздел «Регулярное» виден в конце списка.\n\nОбратиться к ассистенту можно прямо из Balabos: нажми микрофон и начни фразу с его имени, например «Муся, что приготовить из купленного?» — имя настраивается в настройках на каждом телефоне.",versionLabel:"Версия ",installNote:"После установки открывай приложение по иконке на главном экране — вход уже сохранён на этом телефоне, подключаться заново не нужно. Если браузер спросит, разреши микрофон.",connectNote:"Нажми кнопку, войди в Todoist и разреши доступ — приложение само вернётся сюда и продолжит настройку.",checkNote:"Проверь синхронизацию и микрофон. Дальше приложение открывается по иконке, а список обновляется сам.",wizFamily:"Семья и стартовый список",starterText:"Добавить стартовый список базовых продуктов в «Продукты»? Его потом легко править.",starterYes:"Да, добавить стартовый список",starterNo:"Нет, начать с пустого",starterAdded:"Стартовый список добавлен: ",inviteTitle:"Пригласить семью",inviteText:"Введи email члена семьи — Todoist отправит приглашение в общий проект «Покупки».",inviteEmailPh:"email члена семьи",inviteBtn:"Пригласить",inviteSent:"Приглашение отправлено: ",inviteFail:"Не удалось отправить приглашение через Todoist. Пригласи вручную в проекте: ",inviteBadEmail:"Проверь email.",projectCreated:"Проект «Покупки» и разделы созданы автоматически.",exitToList:"Выйти к списку",familyNote:"Если проекта «Покупки» ещё нет, приложение создаст его и разделы само. Если проект уже есть — подключится к нему без дублей.",introTagline:"Семейный список покупок, обновляемый голосом",introHow:"Нажал микрофон — сказал «добавь молоко 2 литра» или «молоко в корзине».",introShared:"Список общий для всей семьи, купленное остаётся перечёркнутым.",introNeed:"Нужен только бесплатный Todoist — мастер сам создаст проект и разделы.",introLangs:"Русский, English, עברית.",startSetup:"Начать установку",inviteOnly:"Приложение доступно по приглашению.",reconnect:"Переподключиться",shareApp:"Поделиться Balabos",ownerKey:"Ключ владельца",ownerHint:"Только для владельца: открывает кнопку «Поделиться». Хранится только на этом телефоне. После проверки поле покажет только фиксированные звёздочки.",ownerOk:"Пароль сохранён и принят — кнопка «Поделиться» есть в меню «…». Чтобы заменить пароль, нажми на поле и введи новый.",ownerBad:"Пароль не принят и не сохранён. Введи другой пароль.",ownerPending:"Проверяю пароль…",ownerUnknown:"Не удалось проверить пароль. Звёздочки появятся только после успешной проверки.",showKey:"Показать ключ",hideKey:"Скрыть ключ",linkCopied:"Ссылка скопирована.",shareFail:"Не удалось создать ссылку. Проверь интернет и ключ владельца.",shareText:"Balabos — семейный список покупок, обновляемый голосом.\nНажал микрофон, сказал «добавь молоко 2 литра» — готово; в магазине: «молоко в корзине».\nСписок общий для всей семьи. Твой ассистент видит список: предложит рецепты из купленного по твоей диете и сам добавит расходное с нужной периодичностью. Эту ссылку можно переслать членам семьи — она работает только с тем же списком. Установка по ссылке:",installNoteIos:"Добавь приложение на главный экран, затем открой его по иконке — настройка продолжится уже внутри приложения, там и подключишь Todoist. Вход из Safari в приложение не переносится.",safariWarn:"Открывай ссылку-приглашение в Safari, а не во встроенном браузере мессенджера: там нет пункта «На экран Домой». Если ты уже во встроенном браузере, открой эту страницу в Safari.",pasteInvite:"Есть ссылка-приглашение?",pasteInvitePh:"Вставь ссылку-приглашение сюда",pasteInviteBtn:"Открыть мастер по ссылке",pasteInviteBad:"Это не похоже на ссылку-приглашение Balabos.",inviteWrongFamily:"Эта ссылка для другой семьи: у твоего аккаунта Todoist нет доступа к тому же списку «Покупки». Попроси главу семьи пригласить тебя в общий проект Todoist, прими приглашение и открой ссылку ещё раз.",inviteVerifyFail:"Не удалось проверить ссылку-приглашение. Проверь интернет и попробуй ещё раз.",familyLinkNote:"Эту же ссылку можно переслать членам семьи: она работает только с тем же общим списком Todoist, чужая семья по ней не войдёт.",familyConnectNote:"Эта ссылка уже привязана к списку твоей семьи. Подключи тот аккаунт Todoist, у которого есть доступ к общему проекту «Покупки»."},
        en:{title:"Balabos",left:"left",bought:"bought",projectName:"Shopping",sectionProducts:"Products",sectionHome:"Home & household",sectionPharmacy:"Pharmacy & care",sectionMisc:"Miscellaneous",sectionRegular:"Regular",ready:"Ready. Tap the button and say a command.",loading:"Loading list from Todoist…",empty:"List is empty — everything bought.",emptyHint:"Say “add …” to add an item.",more:"More",retry:"Retry",refresh:"Refresh list",settings:"Settings",mic:"Tap and speak: voice command",markBought:"Mark bought: ",updated:"List updated. Left to buy: ",loadFail:"Could not load the list. Check internet and tap Retry.",refreshFail:"Could not refresh — showing last loaded list. ",noProject:"Project “Shopping” not found in your Todoist. Ask the organizer to invite you to the shared “Shopping” project and accept the invitation, then tap Retry. The app will not create a duplicate.",authFail:"Todoist rejected authorization. Please connect again.",returned:"Back on list: ",inCart:"In cart: ",leftBuy:". Left: ",markFail:"Could not mark in Todoist: ",updateFail:"Could not update Todoist: ",added:"Added: ",addFail:"Could not add: ",notFound:"Not found in list: ",sayAdd:". Say “add …” to add it.",unitsMismatch:"Quantity in different units — not marked.",taken:"Taken: ",leftQty:". Left to buy: ",already:"Already on list — increased: ",alreadyIn:" is already on the list.",removed:"Removed: ",removeFail:"Could not remove: ",leftAfterRemove:": ",leftAfterRemoveSuffix:" left",notInListSuffix:" is not on the list.",notUnderstood:"Didn't understand. Say e.g. “add milk 2 liters”.",micOn:"Turning microphone on…",noSR:"This browser cannot recognize speech. On iPhone voice may not work — use checkboxes; on Android open in Chrome.",micStopped:"Listening stopped. Tap and speak.",listening:"Listening… speak",listeningShort:"Listening…",heard:"Heard: “",command:"Command: “",noMic:"No microphone access. Allow microphone for this site in browser settings and tap again.",noSpeech:"Didn't hear. Tap and say the command again.",needNet:"Speech recognition needs internet — check connection.",micError:"Microphone error. Tap again.",micFail:"Could not turn microphone on. Tap again.",connected:"Todoist connected. Tap and speak a command.",installHint:"Add the app to home screen: Chrome ⋮ menu → “Install app” / “Add to Home screen”. On iPhone: Share → “Add to Home Screen”.",ok:"Got it",
-        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Shopping” project, and if there is none, creates the project and sections automatically.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Shopping”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",assistantName:"Your assistant\u2019s name",assistantHint:"This is how you talk to your assistant right from Balabos: tap the microphone and start your phrase with this name, e.g. “Musya, what can I cook from what I bought?” — WhatsApp opens with the text ready; choose your assistant’s chat and tap Send.\n\nAsk for recipes from the list, regular restocking, questions, or anything else. Give list commands without the name: “add milk”, “milk is in the cart”.\n\nEach family member’s assistant may have a different name, so it is set on each phone.",assistantEmpty:"Say something after the name, e.g. \u201cMusya, what can I cook from what I bought?\u201d",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",confirmDisconnect:"Really disconnect Todoist? The list will stay in Todoist; the app will stop showing it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5.",menu:"Menu",checkVersion:"Check for new version",updateNow:"Update",checkingVersion:"Checking version…",latestVersion:"You have the latest version.",newVersion:"A new version is available. Update now?",versionCheckFail:"Could not check version. Check internet.",changeLang:"Language",about:"About",aboutDesc:"A shopping list updated by voice for the whole family: add items and mark them bought with one microphone button; the list is shared and syncs via Todoist.\n\nYour assistant can see the list: after checking what is left at home, it suggests recipes to your taste, diet and restrictions, and re-adds everyday groceries and supplies from your own list at the intervals you set. To set that up, tell your assistant, e.g. “milk 2 liters once a week” — it will note the quantity and interval and add it to the list itself.\n\nYou can talk to your assistant right from Balabos: tap the microphone and start with its name, e.g. “Musya, what can I cook from what I bought?” — the name is set in Settings on each phone.",versionLabel:"Version ",installNote:"After installing, open the app from its home-screen icon — sign-in is already saved on this phone, no need to connect again. Allow the microphone if the browser asks.",connectNote:"Tap the button, sign in to Todoist and allow access — the app returns here by itself and continues setup.",checkNote:"Check sync and microphone. After that, open the app from its icon; the list updates by itself.",wizFamily:"Family and starter list",starterText:"Add a starter list of basic groceries to “Products”? You can edit it later.",starterYes:"Yes, add the starter list",starterNo:"No, start empty",starterAdded:"Starter list added: ",inviteTitle:"Invite family",inviteText:"Enter a family member’s email — Todoist will send an invitation to the shared “Shopping” project.",inviteEmailPh:"family member email",inviteBtn:"Invite",inviteSent:"Invitation sent: ",inviteFail:"Could not send the invitation via Todoist. Invite manually in the project: ",inviteBadEmail:"Check the email.",projectCreated:"The “Shopping” project and sections were created automatically.",exitToList:"Exit to the list",familyNote:"If the “Shopping” project does not exist yet, the app creates it and its sections automatically. If it exists, the app connects to it without duplicates.",introTagline:"A family shopping list updated by voice",introHow:"Tap the microphone and say “add milk 2 liters” or “milk is in the cart”.",introShared:"One shared list for the whole family; bought items stay crossed out.",introNeed:"All you need is free Todoist — the wizard creates the project and sections itself.",introLangs:"Русский, English, עברית.",startSetup:"Start setup",inviteOnly:"This app is available by invitation.",reconnect:"Reconnect",shareApp:"Share Balabos",ownerKey:"Owner key",ownerHint:"For the owner only: enables the Share button. Stored only on this phone. After checking, the field shows only fixed stars.",ownerOk:"Password saved and accepted — the Share button is in the … menu. To replace it, tap the field and enter a new one.",ownerBad:"Password was not accepted and was not saved. Enter a different password.",ownerPending:"Checking password…",ownerUnknown:"Could not check the password. Stars will appear only after a successful check.",showKey:"Show key",hideKey:"Hide key",linkCopied:"Link copied.",shareFail:"Could not create a link. Check internet and the owner key.",shareText:"Balabos — a family shopping list updated by voice.\nTap the microphone, say \u201cadd milk 2 liters\u201d — done; in the store: \u201cmilk is in the cart\u201d.\nOne shared list for the whole family. Your assistant sees the list: it suggests recipes from what you bought, to your diet, and re-adds everyday items at intervals you set. You can forward this link to family members — it works only with the same list. Install from this link:",installNoteIos:"Add the app to your home screen, then open it from its icon — setup continues inside the app, and that is where you connect Todoist. Sign-in from Safari does not carry over into the app.",safariWarn:"Open the invitation link in Safari, not in a messenger\u2019s built-in browser: it has no \u201cAdd to Home Screen\u201d. If you are already in a built-in browser, open this page in Safari.",pasteInvite:"Have an invitation link?",pasteInvitePh:"Paste the invitation link here",pasteInviteBtn:"Open setup from link",pasteInviteBad:"That does not look like a Balabos invitation link.",inviteWrongFamily:"This link belongs to another family: your Todoist account has no access to the same “Shopping” list. Ask the family organizer to invite you to the shared Todoist project, accept it, and open the link again.",inviteVerifyFail:"Could not verify the invitation link. Check internet and try again.",familyLinkNote:"You can forward this same link to family members: it works only with the same shared Todoist list; another family cannot enter with it.",familyConnectNote:"This link is already bound to your family list. Connect the Todoist account that has access to the shared “Shopping” project."},
+        wizLang:"Language",wizLangText:"Choose interface language and voice-command language. Settings stay on this phone only.",uiLang:"Interface language",voiceLang:"Voice command language",next:"Next",back:"Back",wizConnect:"Connect Todoist",wizConnectText:"Connect your Todoist account. The app finds the shared “Shopping” project, and if there is none, creates the project and sections automatically.",connectOAuth:"Connect Todoist",legacy:"Connect with API token (old way)",tokenPh:"Paste token here",connect:"Connect",checking:"Checking…",tokenEmpty:"Paste the token from Todoist settings.",tokenBad:"Todoist rejected this token.",connFail:"Could not connect: ",wizInstall:"Install on home screen",installAndroid:"Tap Install, or Chrome ⋮ menu → “Install app”.",installIos:"On iPhone: tap Share → “Add to Home Screen” → “Add”.",installBtn:"Install app",installed:"App already installed.",wizCheck:"Check",checkSync:"Check sync",checkMic:"Check microphone",syncOk:"Sync works. Project “Shopping”, items: ",micOk:"Microphone works, heard: “",micNoSR:"Speech recognition is unavailable in this browser (common on iPhone). Check marking by tapping a checkbox in the list.",micSay:"Say something, e.g. “milk”.",finish:"Done — to the list",settingsTitle:"Settings",todoistStatus:"Todoist: connected",todoistOff:"Todoist: not connected",disconnect:"Disconnect Todoist",close:"Close",assistantName:"Your assistant\u2019s name",assistantHint:"This is how you talk to your assistant right from Balabos: tap the microphone and start your phrase with this name, e.g. “Musya, what can I cook from what I bought?” — WhatsApp opens with the text ready; choose your assistant’s chat and tap Send.\n\nAsk for recipes from the list, regular restocking, questions, or anything else. Give list commands without the name: “add milk”, “milk is in the cart”.\n\nEach family member’s assistant may have a different name, so it is set on each phone.",assistantEmpty:"Say something after the name, e.g. \u201cMusya, what can I cook from what I bought?\u201d",oauthAlt:"Connect via OAuth (instead of token)",addManual:"Add item manually",cleanList:"Refresh list and remove bought items",addTitle:"Add item",item:"Item",qty:"Quantity",unit:"Unit",addItem:"Add item",cancel:"Cancel",yes:"Yes",no:"No",confirmClean:"Do you really want to refresh the list? Bought items will be removed from it.",confirmDisconnect:"Really disconnect Todoist? The list will stay in Todoist; the app will stop showing it.",cleaned:"List refreshed, bought items removed.",nameRequired:"Enter the item name.",qtyBad:"Quantity must be a number above zero, e.g. 0.5.",periodLabel:"Restock period",periodUnit:"Period unit",periodDays:"Days",periodWeeks:"Weeks",periodBad:"Enter the restock period: a whole number of days or weeks above zero.",regularAdded:"Added to Regular: ",regularUpdated:"Updated in Regular: ",regularPeriodNeeded:"Say the period, e.g. “every 5 days” or “once a week”.",everyDays:"every ",dayForms:["day","days","days"],menu:"Menu",checkVersion:"Check for new version",updateNow:"Update",checkingVersion:"Checking version…",latestVersion:"You have the latest version.",newVersion:"A new version is available. Update now?",versionCheckFail:"Could not check version. Check internet.",changeLang:"Language",about:"About",aboutDesc:"A shopping list updated by voice for the whole family: add items and mark them bought with one microphone button; the list is shared and syncs via Todoist.\n\nYour assistant can see the list: after checking what is left at home, it suggests recipes to your taste, diet and restrictions, and re-adds everyday groceries and supplies from your own list at the intervals you set. Set it up right when adding an item: tick “Regular” and enter the restock period in days or weeks, or say by voice: “add milk 2 liters to regular every week”. The Regular section is shown at the end of the list.\n\nYou can talk to your assistant right from Balabos: tap the microphone and start with its name, e.g. “Musya, what can I cook from what I bought?” — the name is set in Settings on each phone.",versionLabel:"Version ",installNote:"After installing, open the app from its home-screen icon — sign-in is already saved on this phone, no need to connect again. Allow the microphone if the browser asks.",connectNote:"Tap the button, sign in to Todoist and allow access — the app returns here by itself and continues setup.",checkNote:"Check sync and microphone. After that, open the app from its icon; the list updates by itself.",wizFamily:"Family and starter list",starterText:"Add a starter list of basic groceries to “Products”? You can edit it later.",starterYes:"Yes, add the starter list",starterNo:"No, start empty",starterAdded:"Starter list added: ",inviteTitle:"Invite family",inviteText:"Enter a family member’s email — Todoist will send an invitation to the shared “Shopping” project.",inviteEmailPh:"family member email",inviteBtn:"Invite",inviteSent:"Invitation sent: ",inviteFail:"Could not send the invitation via Todoist. Invite manually in the project: ",inviteBadEmail:"Check the email.",projectCreated:"The “Shopping” project and sections were created automatically.",exitToList:"Exit to the list",familyNote:"If the “Shopping” project does not exist yet, the app creates it and its sections automatically. If it exists, the app connects to it without duplicates.",introTagline:"A family shopping list updated by voice",introHow:"Tap the microphone and say “add milk 2 liters” or “milk is in the cart”.",introShared:"One shared list for the whole family; bought items stay crossed out.",introNeed:"All you need is free Todoist — the wizard creates the project and sections itself.",introLangs:"Русский, English, עברית.",startSetup:"Start setup",inviteOnly:"This app is available by invitation.",reconnect:"Reconnect",shareApp:"Share Balabos",ownerKey:"Owner key",ownerHint:"For the owner only: enables the Share button. Stored only on this phone. After checking, the field shows only fixed stars.",ownerOk:"Password saved and accepted — the Share button is in the … menu. To replace it, tap the field and enter a new one.",ownerBad:"Password was not accepted and was not saved. Enter a different password.",ownerPending:"Checking password…",ownerUnknown:"Could not check the password. Stars will appear only after a successful check.",showKey:"Show key",hideKey:"Hide key",linkCopied:"Link copied.",shareFail:"Could not create a link. Check internet and the owner key.",shareText:"Balabos — a family shopping list updated by voice.\nTap the microphone, say \u201cadd milk 2 liters\u201d — done; in the store: \u201cmilk is in the cart\u201d.\nOne shared list for the whole family. Your assistant sees the list: it suggests recipes from what you bought, to your diet, and re-adds everyday items at intervals you set. You can forward this link to family members — it works only with the same list. Install from this link:",installNoteIos:"Add the app to your home screen, then open it from its icon — setup continues inside the app, and that is where you connect Todoist. Sign-in from Safari does not carry over into the app.",safariWarn:"Open the invitation link in Safari, not in a messenger\u2019s built-in browser: it has no \u201cAdd to Home Screen\u201d. If you are already in a built-in browser, open this page in Safari.",pasteInvite:"Have an invitation link?",pasteInvitePh:"Paste the invitation link here",pasteInviteBtn:"Open setup from link",pasteInviteBad:"That does not look like a Balabos invitation link.",inviteWrongFamily:"This link belongs to another family: your Todoist account has no access to the same “Shopping” list. Ask the family organizer to invite you to the shared Todoist project, accept it, and open the link again.",inviteVerifyFail:"Could not verify the invitation link. Check internet and try again.",familyLinkNote:"You can forward this same link to family members: it works only with the same shared Todoist list; another family cannot enter with it.",familyConnectNote:"This link is already bound to your family list. Connect the Todoist account that has access to the shared “Shopping” project."},
        he:{title:"Balabos",left:"נותרו",bought:"נקנו",projectName:"קניות",sectionProducts:"מוצרים",sectionHome:"בית",sectionPharmacy:"בית מרקחת וטיפוח",sectionMisc:"שונות",sectionRegular:"קבוע",ready:"מוכן. לחץ על הכפתור ואמור פקודה.",loading:"טוען רשימה מ-Todoist…",empty:"הרשימה ריקה — הכל נקנה.",emptyHint:"אמור «הוסף …» כדי להוסיף פריט.",more:"עוד",retry:"נסה שוב",refresh:"רענן רשימה",settings:"הגדרות",mic:"לחץ ודבר: פקודה קולית",markBought:"סמן כנקנה: ",updated:"הרשימה עודכנה. נותר לקנות: ",loadFail:"לא ניתן לטעון. בדוק אינטרנט ולחץ נסה שוב.",refreshFail:"לא ניתן לרענן — מוצגת הרשימה האחרונה. ",noProject:"הפרויקט «קניות» לא נמצא ב-Todoist שלך. בקש הזמנה לפרויקט המשותף וקבל אותה, ואז לחץ נסה שוב. האפליקציה לא יוצרת כפילות.",authFail:"Todoist דחה את האישור. התחבר שוב.",returned:"חזר לרשימה: ",inCart:"בעגלה: ",leftBuy:". נותרו: ",markFail:"לא ניתן לסמן ב-Todoist: ",updateFail:"לא ניתן לעדכן ב-Todoist: ",added:"נוסף: ",addFail:"לא ניתן להוסיף: ",notFound:"לא נמצא ברשימה: ",sayAdd:". אמור «הוסף …» כדי להוסיף.",unitsMismatch:"כמות ביחידות אחרות — לא סומן.",taken:"נלקח: ",leftQty:". נותר לקנות: ",already:"כבר ברשימה — הוגדל: ",alreadyIn:" כבר ברשימה.",removed:"הוסר: ",removeFail:"לא ניתן להסיר: ",leftAfterRemove:": נשארו ",leftAfterRemoveSuffix:"",notInListSuffix:" לא ברשימה.",notUnderstood:"לא הבנתי. אמור למשל «הוסף חלב».",micOn:"מפעיל מיקרופון…",noSR:"הדפדפן לא מזהה דיבור. באייפון קול עשוי לא לעבוד — סמן בתיבות; באנדרואיד פתח ב-Chrome.",micStopped:"ההאזנה הופסקה. לחץ ודבר.",listening:"מקשיב… דבר",listeningShort:"מקשיב…",heard:"שמעתי: «",command:"פקודה: «",noMic:"אין גישה למיקרופון. אפשר מיקרופון לאתר בהגדרות הדפדפן ולחץ שוב.",noSpeech:"לא שמעתי. לחץ ואמור שוב.",needNet:"זיהוי דיבור דורש אינטרנט — בדוק חיבור.",micError:"שגיאת מיקרופון. לחץ שוב.",micFail:"לא ניתן להפעיל מיקרופון. לחץ שוב.",connected:"Todoist מחובר. לחץ ואמור פקודה.",installHint:"הוסף למסך הבית: תפריט ⋮ ב-Chrome → «התקן אפליקציה». באייפון: Share → «הוסף למסך הבית».",ok:"הבנתי",
-        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «קניות», ואם אין — תיצור את הפרויקט והמדורים בעצמה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «קניות», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",assistantName:"שם העוזר שלך",assistantHint:"כך פונים לעוזר שלך ישירות מ-Balabos: לוחצים על המיקרופון ומתחילים את המשפט בשם הזה, למשל: «מוסיה, מה לבשל ממה שקניתי?» — WhatsApp ייפתח עם טקסט מוכן; בחר את הצ׳אט של העוזר ולחץ שלח.\n\nאפשר לבקש מתכונים מהרשימה, חידוש קבוע, שאלות וכל בקשה אחרת. פקודות לרשימה נותנים בלי השם: «הוסף חלב», «החלב בעגלה».\n\nלכל בן משפחה העוזר יכול להיקרא בשם אחר, לכן השם מוגדר בכל טלפון בנפרד.",assistantEmpty:"אמור משפט אחרי השם, למשל: «מוסיה, מה לבשל ממה שקניתי?»",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",confirmDisconnect:"באמת לנתק את Todoist? הרשימה תישאר ב-Todoist, והאפליקציה תפסיק להציג אותה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5.",menu:"תפריט",checkVersion:"בדוק גרסה חדשה",updateNow:"עדכן",checkingVersion:"בודק גרסה…",latestVersion:"יש לך את הגרסה האחרונה.",newVersion:"זמינה גרסה חדשה. לעדכן עכשיו?",versionCheckFail:"לא ניתן לבדוק גרסה. בדוק אינטרנט.",changeLang:"שפה",about:"אודות",aboutDesc:"רשימת קניות שמתעדכנת בקול לכל המשפחה: הוסף וסמן פריטים שנקנו בכפתור מיקרופון אחד; הרשימה משותפת ומסונכרנת דרך Todoist.\n\nהעוזר שלך רואה את הרשימה: לאחר בדיקה מה נשאר בבית הוא יציע מתכונים לפי הטעם, הדיאטה והמגבלות שלך, ויוסיף בעצמו מוצרים ודברים מתכלים מהרשימה האישית שלך בתדירות שתקבע. כדי להגדיר זאת, אמור לעוזר שלך, למשל: «חלב 2 ליטר פעם בשבוע» — הוא ירשום את הכמות והתדירות ויוסיף זאת לרשימה בעצמו.\n\nאפשר לפנות לעוזר ישירות מ-Balabos: לוחצים על המיקרופון ומתחילים בשם שלו, למשל «מוסיה, מה לבשל ממה שקניתי?» — השם מוגדר בהגדרות בכל טלפון.",versionLabel:"גרסה ",installNote:"לאחר ההתקנה פתח את האפליקציה מהסמל במסך הבית — ההתחברות כבר שמורה בטלפון זה, אין צורך להתחבר שוב. אפשר מיקרופון אם הדפדפן שואל.",connectNote:"לחץ על הכפתור, התחבר ל-Todoist ואפשר גישה — האפליקציה תחזור לכאן בעצמה ותמשיך בהגדרה.",checkNote:"בדוק סנכרון ומיקרופון. אחר כך פותחים את האפליקציה מהסמל והרשימה מתעדכנת בעצמה.",wizFamily:"משפחה ורשימת התחלה",starterText:"להוסיף רשימת התחלה של מוצרים בסיסיים ל«מוצרים»? אפשר לערוך אחר כך.",starterYes:"כן, הוסף רשימת התחלה",starterNo:"לא, להתחיל מריק",starterAdded:"רשימת ההתחלה נוספה: ",inviteTitle:"הזמן משפחה",inviteText:"הזן אימייל של בן משפחה — Todoist ישלח הזמנה לפרויקט המשותף «קניות».",inviteEmailPh:"אימייל של בן משפחה",inviteBtn:"הזמן",inviteSent:"ההזמנה נשלחה: ",inviteFail:"לא ניתן לשלוח הזמנה דרך Todoist. הזמן ידנית בפרויקט: ",inviteBadEmail:"בדוק את האימייל.",projectCreated:"הפרויקט «קניות» והמדורים נוצרו אוטומטית.",exitToList:"יציאה לרשימה",familyNote:"אם הפרויקט «קניות» עדיין לא קיים, האפליקציה תיצור אותו ואת המדורים בעצמה. אם הוא קיים — היא תתחבר אליו בלי כפילויות.",introTagline:"רשימת קניות משפחתית שמתעדכנת בקול",introHow:"לוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» או «החלב בעגלה».",introShared:"רשימה אחת משותפת לכל המשפחה; מה שנקנה נשאר מחוק בקו.",introNeed:"צריך רק Todoist חינמי — האשף ייצור את הפרויקט והמדורים בעצמו.",introLangs:"Русский, English, עברית.",startSetup:"התחל התקנה",inviteOnly:"האפליקציה זמינה בהזמנה בלבד.",reconnect:"התחבר מחדש",shareApp:"שתף את Balabos",ownerKey:"מפתח בעלים",ownerHint:"לבעלים בלבד: מפעיל את כפתור השיתוף. נשמר בטלפון זה בלבד. לאחר הבדיקה השדה יציג רק כוכביות קבועות.",ownerOk:"הסיסמה נשמרה והתקבלה — כפתור השיתוף נמצא בתפריט …. כדי להחליף אותה, לחץ על השדה והזן סיסמה חדשה.",ownerBad:"הסיסמה לא התקבלה ולא נשמרה. הזן סיסמה אחרת.",ownerPending:"בודק סיסמה…",ownerUnknown:"לא ניתן לבדוק את הסיסמה. כוכביות יופיעו רק לאחר בדיקה מוצלחת.",showKey:"הצג מפתח",hideKey:"הסתר מפתח",linkCopied:"הקישור הועתק.",shareFail:"לא ניתן ליצור קישור. בדוק אינטרנט ואת מפתח הבעלים.",shareText:"Balabos — רשימת קניות משפחתית שמתעדכנת בקול.\nלוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» — וזהו; בחנות: «החלב בעגלה».\nרשימה אחת משותפת לכל המשפחה. העוזר שלך רואה את הרשימה: יציע מתכונים ממה שקנית לפי הדיאטה שלך ויוסיף בעצמו דברים מתכלים בתדירות שתקבע. אפשר להעביר את הקישור לבני המשפחה — הוא עובד רק עם אותה רשימה. התקנה מהקישור:",installNoteIos:"הוסף את האפליקציה למסך הבית, ואז פתח אותה מהסמל — ההגדרה תמשיך בתוך האפליקציה, ושם תחבר את Todoist. ההתחברות מ-Safari לא עוברת לאפליקציה.",safariWarn:"פתח את קישור ההזמנה ב-Safari, לא בדפדפן המובנה של המסנג\u2019ר: שם אין «הוסף למסך הבית». אם אתה כבר בדפדפן מובנה, פתח את הדף הזה ב-Safari.",pasteInvite:"יש לך קישור הזמנה?",pasteInvitePh:"הדבק כאן את קישור ההזמנה",pasteInviteBtn:"פתח הגדרה מהקישור",pasteInviteBad:"זה לא נראה כמו קישור הזמנה של Balabos.",inviteWrongFamily:"הקישור הזה שייך למשפחה אחרת: לחשבון Todoist שלך אין גישה לאותה רשימת «קניות». בקש מהמארגן להזמין אותך לפרויקט המשותף, קבל את ההזמנה ופתח את הקישור שוב.",inviteVerifyFail:"לא ניתן לאמת את קישור ההזמנה. בדוק אינטרנט ונסה שוב.",familyLinkNote:"אפשר להעביר את אותו קישור לבני המשפחה: הוא עובד רק עם אותה רשימה משותפת ב-Todoist; משפחה אחרת לא תוכל להיכנס איתו.",familyConnectNote:"הקישור כבר מקושר לרשימת המשפחה שלך. חבר את חשבון Todoist שיש לו גישה לפרויקט המשותף «קניות»."}
+        wizLang:"שפה",wizLangText:"בחר שפת ממשק ושפת פקודות קוליות. ההגדרות נשמרות בטלפון זה בלבד.",uiLang:"שפת ממשק",voiceLang:"שפת פקודות קוליות",next:"הבא",back:"חזרה",wizConnect:"חיבור Todoist",wizConnectText:"חבר את חשבון Todoist שלך. האפליקציה תמצא את הפרויקט המשותף «קניות», ואם אין — תיצור את הפרויקט והמדורים בעצמה.",connectOAuth:"חבר Todoist",legacy:"חיבור עם API token (דרך ישנה)",tokenPh:"הדבק token כאן",connect:"חבר",checking:"בודק…",tokenEmpty:"הדבק token מהגדרות Todoist.",tokenBad:"Todoist דחה את ה-token.",connFail:"לא ניתן להתחבר: ",wizInstall:"התקנה במסך הבית",installAndroid:"לחץ התקן, או תפריט ⋮ ב-Chrome → «התקן אפליקציה».",installIos:"באייפון: לחץ Share → «הוסף למסך הבית» → «הוסף».",installBtn:"התקן אפליקציה",installed:"האפליקציה כבר מותקנת.",wizCheck:"בדיקה",checkSync:"בדוק סנכרון",checkMic:"בדוק מיקרופון",syncOk:"הסנכרון עובד. פרויקט «קניות», פריטים: ",micOk:"המיקרופון עובד, שמעתי: «",micNoSR:"זיהוי דיבור לא זמין בדפדפן זה (נפוץ באייפון). בדוק סימון בלחיצה על תיבה ברשימה.",micSay:"אמור משהו, למשל «חלב».",finish:"סיום — לרשימה",settingsTitle:"הגדרות",todoistStatus:"Todoist: מחובר",todoistOff:"Todoist: לא מחובר",disconnect:"נתק Todoist",close:"סגור",assistantName:"שם העוזר שלך",assistantHint:"כך פונים לעוזר שלך ישירות מ-Balabos: לוחצים על המיקרופון ומתחילים את המשפט בשם הזה, למשל: «מוסיה, מה לבשל ממה שקניתי?» — WhatsApp ייפתח עם טקסט מוכן; בחר את הצ׳אט של העוזר ולחץ שלח.\n\nאפשר לבקש מתכונים מהרשימה, חידוש קבוע, שאלות וכל בקשה אחרת. פקודות לרשימה נותנים בלי השם: «הוסף חלב», «החלב בעגלה».\n\nלכל בן משפחה העוזר יכול להיקרא בשם אחר, לכן השם מוגדר בכל טלפון בנפרד.",assistantEmpty:"אמור משפט אחרי השם, למשל: «מוסיה, מה לבשל ממה שקניתי?»",oauthAlt:"חבר דרך OAuth (במקום token)",addManual:"הוסף פריט ידנית",cleanList:"רענן רשימה והסר פריטים שנקנו",addTitle:"הוסף פריט",item:"פריט",qty:"כמות",unit:"יחידה",addItem:"הוסף פריט",cancel:"ביטול",yes:"כן",no:"לא",confirmClean:"האם אתה בטוח שברצונך לרענן את הרשימה? פריטים שנקנו יוסרו ממנה.",confirmDisconnect:"באמת לנתק את Todoist? הרשימה תישאר ב-Todoist, והאפליקציה תפסיק להציג אותה.",cleaned:"הרשימה רועננה, פריטים שנקנו הוסרו.",nameRequired:"הזן שם פריט.",qtyBad:"הכמות חייבת להיות מספר גדול מאפס, למשל 0.5.",periodLabel:"תדירות חידוש",periodUnit:"יחידת תדירות",periodDays:"ימים",periodWeeks:"שבועות",periodBad:"הזן את תדירות החידוש: מספר שלם של ימים או שבועות גדול מאפס.",regularAdded:"נוסף לקבוע: ",regularUpdated:"עודכן בקבוע: ",regularPeriodNeeded:"אמור את התדירות, למשל «כל 5 ימים» או «פעם בשבוע».",everyDays:"כל ",dayForms:["יום","ימים","ימים"],menu:"תפריט",checkVersion:"בדוק גרסה חדשה",updateNow:"עדכן",checkingVersion:"בודק גרסה…",latestVersion:"יש לך את הגרסה האחרונה.",newVersion:"זמינה גרסה חדשה. לעדכן עכשיו?",versionCheckFail:"לא ניתן לבדוק גרסה. בדוק אינטרנט.",changeLang:"שפה",about:"אודות",aboutDesc:"רשימת קניות שמתעדכנת בקול לכל המשפחה: הוסף וסמן פריטים שנקנו בכפתור מיקרופון אחד; הרשימה משותפת ומסונכרנת דרך Todoist.\n\nהעוזר שלך רואה את הרשימה: לאחר בדיקה מה נשאר בבית הוא יציע מתכונים לפי הטעם, הדיאטה והמגבלות שלך, ויוסיף בעצמו מוצרים ודברים מתכלים מהרשימה האישית שלך בתדירות שתקבע. אפשר להגדיר זאת בעת הוספת פריט: סמן «קבוע» והזן את תדירות החידוש בימים או בשבועות. מדור «קבוע» מוצג בסוף הרשימה.\n\nאפשר לפנות לעוזר ישירות מ-Balabos: לוחצים על המיקרופון ומתחילים בשם שלו, למשל «מוסיה, מה לבשל ממה שקניתי?» — השם מוגדר בהגדרות בכל טלפון.",versionLabel:"גרסה ",installNote:"לאחר ההתקנה פתח את האפליקציה מהסמל במסך הבית — ההתחברות כבר שמורה בטלפון זה, אין צורך להתחבר שוב. אפשר מיקרופון אם הדפדפן שואל.",connectNote:"לחץ על הכפתור, התחבר ל-Todoist ואפשר גישה — האפליקציה תחזור לכאן בעצמה ותמשיך בהגדרה.",checkNote:"בדוק סנכרון ומיקרופון. אחר כך פותחים את האפליקציה מהסמל והרשימה מתעדכנת בעצמה.",wizFamily:"משפחה ורשימת התחלה",starterText:"להוסיף רשימת התחלה של מוצרים בסיסיים ל«מוצרים»? אפשר לערוך אחר כך.",starterYes:"כן, הוסף רשימת התחלה",starterNo:"לא, להתחיל מריק",starterAdded:"רשימת ההתחלה נוספה: ",inviteTitle:"הזמן משפחה",inviteText:"הזן אימייל של בן משפחה — Todoist ישלח הזמנה לפרויקט המשותף «קניות».",inviteEmailPh:"אימייל של בן משפחה",inviteBtn:"הזמן",inviteSent:"ההזמנה נשלחה: ",inviteFail:"לא ניתן לשלוח הזמנה דרך Todoist. הזמן ידנית בפרויקט: ",inviteBadEmail:"בדוק את האימייל.",projectCreated:"הפרויקט «קניות» והמדורים נוצרו אוטומטית.",exitToList:"יציאה לרשימה",familyNote:"אם הפרויקט «קניות» עדיין לא קיים, האפליקציה תיצור אותו ואת המדורים בעצמה. אם הוא קיים — היא תתחבר אליו בלי כפילויות.",introTagline:"רשימת קניות משפחתית שמתעדכנת בקול",introHow:"לוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» או «החלב בעגלה».",introShared:"רשימה אחת משותפת לכל המשפחה; מה שנקנה נשאר מחוק בקו.",introNeed:"צריך רק Todoist חינמי — האשף ייצור את הפרויקט והמדורים בעצמו.",introLangs:"Русский, English, עברית.",startSetup:"התחל התקנה",inviteOnly:"האפליקציה זמינה בהזמנה בלבד.",reconnect:"התחבר מחדש",shareApp:"שתף את Balabos",ownerKey:"מפתח בעלים",ownerHint:"לבעלים בלבד: מפעיל את כפתור השיתוף. נשמר בטלפון זה בלבד. לאחר הבדיקה השדה יציג רק כוכביות קבועות.",ownerOk:"הסיסמה נשמרה והתקבלה — כפתור השיתוף נמצא בתפריט …. כדי להחליף אותה, לחץ על השדה והזן סיסמה חדשה.",ownerBad:"הסיסמה לא התקבלה ולא נשמרה. הזן סיסמה אחרת.",ownerPending:"בודק סיסמה…",ownerUnknown:"לא ניתן לבדוק את הסיסמה. כוכביות יופיעו רק לאחר בדיקה מוצלחת.",showKey:"הצג מפתח",hideKey:"הסתר מפתח",linkCopied:"הקישור הועתק.",shareFail:"לא ניתן ליצור קישור. בדוק אינטרנט ואת מפתח הבעלים.",shareText:"Balabos — רשימת קניות משפחתית שמתעדכנת בקול.\nלוחצים על המיקרופון ואומרים «הוסף חלב 2 ליטר» — וזהו; בחנות: «החלב בעגלה».\nרשימה אחת משותפת לכל המשפחה. העוזר שלך רואה את הרשימה: יציע מתכונים ממה שקנית לפי הדיאטה שלך ויוסיף בעצמו דברים מתכלים בתדירות שתקבע. אפשר להעביר את הקישור לבני המשפחה — הוא עובד רק עם אותה רשימה. התקנה מהקישור:",installNoteIos:"הוסף את האפליקציה למסך הבית, ואז פתח אותה מהסמל — ההגדרה תמשיך בתוך האפליקציה, ושם תחבר את Todoist. ההתחברות מ-Safari לא עוברת לאפליקציה.",safariWarn:"פתח את קישור ההזמנה ב-Safari, לא בדפדפן המובנה של המסנג\u2019ר: שם אין «הוסף למסך הבית». אם אתה כבר בדפדפן מובנה, פתח את הדף הזה ב-Safari.",pasteInvite:"יש לך קישור הזמנה?",pasteInvitePh:"הדבק כאן את קישור ההזמנה",pasteInviteBtn:"פתח הגדרה מהקישור",pasteInviteBad:"זה לא נראה כמו קישור הזמנה של Balabos.",inviteWrongFamily:"הקישור הזה שייך למשפחה אחרת: לחשבון Todoist שלך אין גישה לאותה רשימת «קניות». בקש מהמארגן להזמין אותך לפרויקט המשותף, קבל את ההזמנה ופתח את הקישור שוב.",inviteVerifyFail:"לא ניתן לאמת את קישור ההזמנה. בדוק אינטרנט ונסה שוב.",familyLinkNote:"אפשר להעביר את אותו קישור לבני המשפחה: הוא עובד רק עם אותה רשימה משותפת ב-Todoist; משפחה אחרת לא תוכל להיכנס איתו.",familyConnectNote:"הקישור כבר מקושר לרשימת המשפחה שלך. חבר את חשבון Todoist שיש לו גישה לפרויקט המשותף «קניות»."}
       };
       function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved])return saved; }catch(e){}
         var langs=navigator.languages||[navigator.language||"en"];
@@ -1046,6 +1075,12 @@
       function normalizeName(name) {
         var n = String(name || "").trim().toLowerCase().replace(/ё/g, "е");
         if (!n) return name;
+        // Known product in nominative or a known alias wins over the
+        // ending rules («яйца» must not become «яйц»). Direct lookup
+        // only: productLookup() itself calls normalizeName().
+        if (typeof PRODUCT_LOOKUP !== "undefined" && PRODUCT_LOOKUP[n]) {
+          return PRODUCT_LOOKUP[n][0];
+        }
         var words = n.split(/\s+/);
         if (words.length === 1) return nounNominative(words[0]);
         if (words.length !== 2) return name;
@@ -1086,11 +1121,16 @@
       }
       function standardSectionName(key) { return t(STANDARD_SECTION_KEYS[key]); }
       function displaySectionName(name) {
+        if (isRegularSectionName(name)) return t("sectionRegular");
         var key = standardSectionKey(name);
         return key ? standardSectionName(key) : name;
       }
-      // «Регулярное» holds the assistant's replenishment list with periods.
-      // It is service data, not shopping: hide it completely in Balabos.
+      // «Регулярное» holds the replenishment templates with periods
+      // («Молоко — 2 л — каждые 7 дней» stored canonically in Todoist).
+      // It is VISIBLE in the list (Robert, 2026-12-22), but its items are
+      // templates, not shopping: they never count in left/bought, cannot
+      // be marked bought, and cleaning bought items never touches them.
+      // visibleTasks() below therefore means shopping tasks only.
       var REGULAR_SECTION_NAMES = ["регулярное", "regular", "קבוע"];
       function isRegularSectionName(name) {
         return REGULAR_SECTION_NAMES.indexOf(normalizeSectionName(name)) !== -1;
@@ -1107,6 +1147,44 @@
         return (tasks || []).filter(function (task) {
           return !hidden[String(task.section_id || "")];
         });
+      }
+      function isRegularTask(task, sections) {
+        return !!regularSectionIds(sections || state.sections)[String((task && task.section_id) || "")];
+      }
+      function regularTasks(tasks, sections) {
+        var ids = regularSectionIds(sections || state.sections);
+        return (tasks || []).filter(function (task) {
+          return !!ids[String(task.section_id || "")];
+        });
+      }
+      // Canonical storage: «Название — количество — каждые N дней»
+      // (quantity may be absent). Display is localized separately.
+      function parseRegularContent(content) {
+        var s = String(content || "").trim().replace(/^✓\s*/, "");
+        var m = s.match(/^(.+?)\s+[—–-]\s+(?:(.+?)\s+[—–-]\s+)?кажд(?:ые|ый|ую)\s+(\d+)\s+д(?:ень|ня|ней)$/i);
+        if (!m) return null;
+        var qty = null, root = null, qtyText = "";
+        if (m[2]) {
+          var q = extractQty(m[2].trim());
+          if (q && q.rest === "") { qty = q.qty; root = q.root; }
+          qtyText = m[2].trim();
+        }
+        return { name: m[1].trim(), qty: qty, root: root, qtyText: qtyText, days: parseInt(m[3], 10) };
+      }
+      function buildRegularContent(name, qty, root, days) {
+        var cap = name.charAt(0).toUpperCase() + name.slice(1);
+        var head = qty == null ? cap : cap + " — " + qtyText(qty, root);
+        return head + " — каждые " + days + " " + pluralForm(days, ["день", "дня", "дней"]);
+      }
+      function displayPeriodText(days) {
+        return t("everyDays") + days + " " + pluralForm(days, t("dayForms"));
+      }
+      function displayRegularContent(content) {
+        var r = parseRegularContent(content);
+        if (!r) return displayContent(content);
+        var qtyPart = r.qty != null ? displayQtyText(r.qty, r.root) : r.qtyText;
+        return displayProductName(r.name) +
+          (qtyPart ? " — " + qtyPart : "") + " — " + displayPeriodText(r.days);
       }
       function stem(word) {
         var w = norm(word).replace(/[^а-яa-z0-9\u0590-\u05FF-]/g, "");
@@ -2205,16 +2283,20 @@
       /* ================= Rendering ================= */
       function render() {
         var list = $("list");
-        var tasks = visibleTasks(state.tasks);
-        var remaining = tasks.filter(function (t) { return !isDone(t); }).length;
-        var boughtCount = tasks.length - remaining;
+        var shopping = visibleTasks(state.tasks);
+        var tasks = state.tasks || [];
+        var remaining = shopping.filter(function (t) { return !isDone(t); }).length;
+        var boughtCount = shopping.length - remaining;
         $("headerSub").textContent = "Todoist · «" + t("projectName") + "» · " + t("left") + ": " + remaining + (boughtCount ? " · " + t("bought") + ": " + boughtCount : "");
 
         if (state.loading && !tasks.length) {
           list.innerHTML = '<div class="loading">' + esc(t("loading")) + '</div>';
           return;
         }
-        if (!tasks.length) {
+        var hasRegularSection = (state.sections || []).some(function (sec) {
+          return isRegularSectionName(sec.name);
+        });
+        if (!tasks.length && !hasRegularSection) {
           list.innerHTML = '<div class="empty">' + esc(t("empty")) + '<br>' + esc(t("emptyHint")) + '</div>';
           return;
         }
@@ -2229,6 +2311,25 @@
           });
         }
         function itemHtml(task) {
+          if (isRegularTask(task)) {
+            // Template, not a purchase: no bought checkbox, just a
+            // repeat marker keeping the row aligned with the rest.
+            var reg = parseRegularContent(task.content);
+            var regName = reg ? reg.name : parseItem(task.content).name;
+            var regQty = "";
+            if (reg) {
+              var qp = reg.qty != null ? displayQtyText(reg.qty, reg.root) : reg.qtyText;
+              regQty = (qp ? qp + " · " : "") + displayPeriodText(reg.days);
+            } else {
+              var pi = parseItem(task.content);
+              regQty = pi.qty != null ? displayQtyText(pi.qty, pi.root) : pi.qtyText;
+            }
+            return '<div class="item regular" data-id="' + esc(task.id) + '">' +
+              '<span class="check" aria-hidden="true"><span class="box">↻</span></span>' +
+              '<span class="name">' + esc(displayProductName(regName)) + "</span>" +
+              (regQty ? '<span class="qty">' + esc(regQty) + "</span>" : "") +
+              "</div>";
+          }
           var item = parseItem(task.content);
           return '<div class="item' + (isDone(task) ? " done" : "") + '" data-id="' + esc(task.id) + '">' +
             '<button class="check" type="button" data-check="' + esc(task.id) + '" aria-label="' + esc(t("markBought")) + '' + esc(displayProductName(item.name)) + '"><span class="box">✓</span></button>' +
@@ -2239,11 +2340,15 @@
         var html = "";
         var rendered = {};
         state.sections.slice().sort(function (a, b) {
+          var ar = isRegularSectionName(a.name) ? 1 : 0;
+          var br = isRegularSectionName(b.name) ? 1 : 0;
+          if (ar !== br) return ar - br; // «Регулярное» always last
           return (a.section_order || a.order || 0) - (b.section_order || b.order || 0);
         }).forEach(function (sec) {
-          if (isRegularSectionName(sec.name)) { rendered[sec.id] = true; return; }
-          var arr = bySection[sec.id];
-          if (!arr || !arr.length) return;
+          var arr = bySection[sec.id] || [];
+          // The regular section stays visible even while empty, so it
+          // is clear where regular items go.
+          if (!arr.length && !isRegularSectionName(sec.name)) return;
           rendered[sec.id] = true;
           html += '<section class="group"><h2>' + esc(displaySectionName(sec.name)) + "</h2>" + sortTasks(arr).map(itemHtml).join("") + "</section>";
         });
@@ -2281,7 +2386,7 @@
               });
             }
           });
-          // Hidden regular-replenishment section for the assistant: create it
+          // Regular-replenishment section (visible in the list): create it
           // in the interface language unless one already exists under any
           // language's name («Регулярное» / "Regular" / «קבוע»).
           var hasRegular = (sections || []).some(function (sec) { return isRegularSectionName(sec.name); });
@@ -2360,11 +2465,11 @@
           ]);
         }).then(function (res) {
           state.sections = res[0] || [];
-          state.tasks = visibleTasks((res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; }), state.sections);
+          state.tasks = (res[1] || []).filter(function (t) { return !t.is_completed && !t.checked; });
           state.loading = false;
           $("refreshBtn").classList.remove("spinning");
           render();
-          if (manual) setStatus(t("updated") + state.tasks.filter(function(x){return !isDone(x);}).length + ".");
+          if (manual) setStatus(t("updated") + visibleTasks(state.tasks).filter(function(x){return !isDone(x);}).length + ".");
         }).catch(function (err) {
           state.loading = false;
           $("refreshBtn").classList.remove("spinning");
@@ -2383,6 +2488,7 @@
 
       /* ================= Actions ================= */
       function closeTask(task, opts) {
+        if (isRegularTask(task)) return; // templates are never marked bought
         // Купленное не удаляем и не пишем галочку в название:
         // отметка хранится меткой «куплено» в Todoist, пункт остаётся
         // в списке перечёркнутым, чек-бокс отмечен. Повторное нажатие снимает.
@@ -2391,7 +2497,7 @@
         var labels = (task.labels || []).filter(function (l) { return l !== "куплено"; });
         if (!done) labels.push("куплено");
         var cleanContent = task.content.replace(/^✓\s*/, "");
-        var remaining = state.tasks.filter(function (t) { return !isDone(t) && t.id !== task.id; }).length + (done ? 1 : 0);
+        var remaining = visibleTasks(state.tasks).filter(function (t) { return !isDone(t) && t.id !== task.id; }).length + (done ? 1 : 0);
         var oldLabels = task.labels, oldContent = task.content;
         task.labels = labels; task.content = cleanContent;
         render();
@@ -2421,13 +2527,83 @@
           setStatus(t("updateFail") + err.message, "error");
         });
       }
-      function addTask(name, qty, root) {
+      function addTask(name, qty, root, opts) {
         var content = buildContent(name, qty, root);
         var body = { content: content, project_id: state.project.id };
         var sectionId = guessSectionId(name);
         if (sectionId) body.section_id = sectionId;
-        return api("/tasks", { method: "POST", body: body }).then(function () {
+        return api("/tasks", { method: "POST", body: body }).then(function (created) {
+          if (opts && opts.silent) return created;
           setStatus(t("added") + displayContent(content) + ".");
+          buzz();
+          refresh(false);
+          return created;
+        }).catch(function (err) {
+          if (opts && opts.silent) throw err;
+          setStatus(t("addFail") + err.message, "error");
+        });
+      }
+      function findRegularTask(name) {
+        var qName = typeof canonicalProductName === "function" ? canonicalProductName(name) : name;
+        var qTokens = norm(qName).split(/\s+/).filter(Boolean).map(stem);
+        var best = null, bestScore = 0;
+        regularTasks(state.tasks).forEach(function (task) {
+          var reg = parseRegularContent(task.content);
+          var itemName = reg ? reg.name : parseItem(task.content).name;
+          var tName = typeof canonicalProductName === "function" ? canonicalProductName(itemName) : itemName;
+          var tTokens = norm(tName).split(/\s+/).filter(Boolean).map(stem);
+          var score = 0, matched = 0;
+          qTokens.forEach(function (qt) {
+            var tokenBest = 0;
+            tTokens.forEach(function (tt) {
+              if (qt === tt) tokenBest = Math.max(tokenBest, 2);
+              else if (qt.length >= 3 && tt.length >= 3 && (tt.indexOf(qt) === 0 || qt.indexOf(tt) === 0)) tokenBest = Math.max(tokenBest, 1);
+            });
+            score += tokenBest;
+            if (tokenBest > 0) matched++;
+          });
+          if (qTokens.length && matched === qTokens.length && score > bestScore) {
+            bestScore = score; best = task;
+          }
+        });
+        return best;
+      }
+      function ensureRegularSection() {
+        var sec = (state.sections || []).filter(function (s) {
+          return isRegularSectionName(s.name);
+        })[0];
+        if (sec) return Promise.resolve(sec);
+        return api("/sections", { method: "POST", body: { name: t("sectionRegular"), project_id: state.project.id } })
+          .then(function (created) { state.sections.push(created); return created; });
+      }
+      // Add/update a regular template and, if the item is not on the
+      // shopping list yet, add the ordinary item there too.
+      function handleRegularAdd(name, qty, root, periodDays, alreadyNormalized) {
+        if (!alreadyNormalized) name = normalizeName(name);
+        var content = buildRegularContent(name, qty, root, periodDays);
+        var existing = findRegularTask(name);
+        return ensureRegularSection().then(function (sec) {
+          if (existing) {
+            var old = existing.content;
+            existing.content = content;
+            render();
+            return api("/tasks/" + encodeURIComponent(existing.id), { method: "POST", body: { content: content } })
+              .catch(function (err) { existing.content = old; render(); throw err; })
+              .then(function () { return true; });
+          }
+          return api("/tasks", { method: "POST", body: { content: content, project_id: state.project.id, section_id: sec.id } })
+            .then(function (created) {
+              if (created && created.id) state.tasks.push(created);
+              return false;
+            });
+        }).then(function (wasUpdate) {
+          var shopping = findTask(name, true);
+          var addShopping = shopping ? Promise.resolve() :
+            addTask(name, qty, root, { silent: true });
+          return addShopping.then(function () { return wasUpdate; });
+        }).then(function (wasUpdate) {
+          setStatus((wasUpdate ? t("regularUpdated") : t("regularAdded")) +
+            displayRegularContent(content) + ".");
           buzz();
           refresh(false);
         }).catch(function (err) {
@@ -2590,6 +2766,48 @@
         rest = rest.replace(/(^|\s)из списка(?=\s|$)/g, " ").replace(/\s+/g, " ").trim();
         return rest;
       }
+      // «каждые 5 дней», «каждую неделю», «раз в неделю»,
+      // «раз в 2 недели», «каждый день» -> {days, rest} or null.
+      var PERIOD_NUMBER_WORDS = {
+        "один": 1, "одну": 1, "одна": 1, "одно": 1, "одного": 1, "одной": 1,
+        "два": 2, "две": 2, "двух": 2, "три": 3, "трех": 3, "трёх": 3,
+        "четыре": 4, "четырех": 4, "четырёх": 4, "пять": 5, "пяти": 5,
+        "шесть": 6, "шести": 6, "семь": 7, "семи": 7, "восемь": 8,
+        "восьми": 8, "девять": 9, "девяти": 9, "десять": 10, "десяти": 10,
+        "четырнадцать": 14, "тридцать": 30
+      };
+      function extractPeriod(text) {
+        var numAlt = Object.keys(PERIOD_NUMBER_WORDS).join("|");
+        var unitAlt = "(дней|дня|день|недель|недели|неделю|неделя|месяцев|месяца|месяц)";
+        function daysOf(n, unit) {
+          if (/^недел/.test(unit)) return n * 7;
+          if (/^месяц/.test(unit)) return n * 30;
+          return n;
+        }
+        function cut(m) {
+          return (text.slice(0, m.index) + " " + text.slice(m.index + m[0].length))
+            .replace(/\s+/g, " ").trim();
+        }
+        var m = text.match(new RegExp(
+          "(^|\\s)(каждые|каждый|каждую|каждое)\\s+(\\d+|" + numAlt + ")\\s+" + unitAlt + "(?=\\s|$)", "i"));
+        if (m) {
+          var n1 = /^\d+$/.test(m[3]) ? parseInt(m[3], 10) : PERIOD_NUMBER_WORDS[m[3].toLowerCase()];
+          if (n1 > 0) return { days: daysOf(n1, m[4]), rest: cut(m) };
+        }
+        m = text.match(new RegExp(
+          "(^|\\s)(каждые|каждый|каждую|каждое)\\s+" + unitAlt + "(?=\\s|$)", "i"));
+        if (m) return { days: daysOf(1, m[3]), rest: cut(m) };
+        m = text.match(new RegExp(
+          "(^|\\s)раз\\s+в\\s+(\\d+|" + numAlt + ")\\s+" + unitAlt + "(?=\\s|$)", "i"));
+        if (m) {
+          var n2 = /^\d+$/.test(m[2]) ? parseInt(m[2], 10) : PERIOD_NUMBER_WORDS[m[2].toLowerCase()];
+          if (n2 > 0) return { days: daysOf(n2, m[3]), rest: cut(m) };
+        }
+        m = text.match(new RegExp(
+          "(^|\\s)раз\\s+в\\s+" + unitAlt + "(?=\\s|$)", "i"));
+        if (m) return { days: daysOf(1, m[2]), rest: cut(m) };
+        return null;
+      }
       function processCommand(raw) {
         var trig = assistantTrigger(raw);
         if (trig) {
@@ -2600,6 +2818,60 @@
         var text = norm(raw).replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
         if (!text) return;
         text = text.replace(/^пожалуйста[, ]+/, "").replace(/[, ]+пожалуйста$/, "");
+
+        // Regular restocking by voice: «добавь в регулярное яйца
+        // 1 упаковку каждые 5 дней», «молоко 2 литра раз в неделю
+        // в регулярное». A period phrase alone also means regular.
+        var regularMarker = /(^|\s)в\s+(раздел\s+|список\s+)?регулярное(?=\s|$)/.test(text) ||
+          /(^|\s)to\s+(the\s+)?regular(\s+list)?(?=\s|$)/.test(text);
+        var period = extractPeriod(text);
+        if (!period && /\bevery\s+(\d+\s+)?(days?|weeks?)\b/.test(text) ||
+            !period && /\bonce\s+a\s+(day|week)\b/.test(text)) {
+          var enPer = text.match(/\bevery\s+(\d+)\s+(days?|weeks?)\b/) ||
+            text.match(/\bevery\s+(day|week)\b/) ||
+            text.match(/\bonce\s+a\s+(day|week)\b/);
+          if (enPer) {
+            var enN = /^\d+$/.test(enPer[1]) ? parseInt(enPer[1], 10) : 1;
+            var enUnit = enPer[2] || enPer[1];
+            period = {
+              days: enN * (/week/.test(enUnit) ? 7 : 1),
+              rest: text.replace(enPer[0], " ").replace(/\s+/g, " ").trim()
+            };
+          }
+        }
+        var removeLike = removeCommandRest(text) !== null ||
+          /^(remove|delete)\s+/.test(text) ||
+          /(в корзине|в коляске|куплен|купила|купил)/.test(text);
+        if ((regularMarker || period) && !removeLike) {
+          if (!period) {
+            setStatus(t("regularPeriodNeeded"), "error");
+            return;
+          }
+          var regRest = period.rest
+            .replace(/(^|\s)в\s+(раздел\s+|список\s+)?регулярное(?=\s|$)/g, " ")
+            .replace(/(^|\s)to\s+(the\s+)?regular(\s+list)?(?=\s|$)/g, " ")
+            .replace(/^(добавь|добавить|добавьте|купи|купить|купите|надо купить|нужно купить|надо|нужно|запиши|add|buy)\s+/, "")
+            .replace(/\s+/g, " ").trim();
+          var regQty = extractQty(regRest);
+          var regName = regQty ? regQty.rest : regRest;
+          // English quantity tail: «milk 2 liters»
+          if (!regQty) {
+            var enQ = regRest.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(kg|g|liters?|l|ml|packs?|bottles?|pieces?)?$/);
+            if (enQ) {
+              var enRoots = { kg:"кг", g:"г", liter:"л", liters:"л", l:"л", ml:"мл", pack:"пачк", packs:"пачк", bottle:"бутыл", bottles:"бутыл", piece:"штук", pieces:"штук" };
+              regName = enQ[1].trim();
+              regQty = { qty: parseFloat(enQ[2].replace(",", ".")), root: enQ[3] ? enRoots[enQ[3]] : null };
+            }
+          }
+          regName = regName.replace(/^(ещё|еще)\s+/, "").trim();
+          if (!regName) {
+            setStatus(t("notUnderstood"), "error");
+            return;
+          }
+          handleRegularAdd(regName, regQty ? regQty.qty : null,
+            regQty ? regQty.root : null, period.days);
+          return;
+        }
 
 
         // Hebrew commands: «תוריד שני בקבוקי בירה», «תוסיף חלב»,
@@ -2694,6 +2966,14 @@
         $("addUnitLabel").textContent = t("unit");
         $("addSubmit").textContent = t("addItem");
         $("addCancel").textContent = t("cancel");
+        $("addRegularLabel").textContent = t("sectionRegular");
+        $("addPeriodLabel").textContent = t("periodLabel");
+        $("addPeriodUnitLabel").textContent = t("periodUnit");
+        var psel = $("addPeriodUnit"), pcur = psel.value || "days";
+        psel.innerHTML = [["days", t("periodDays")], ["weeks", t("periodWeeks")]]
+          .map(function (o) {
+            return '<option value="' + o[0] + '"' + (o[0] === pcur ? " selected" : "") + ">" + esc(o[1]) + "</option>";
+          }).join("");
         $("confirmText").textContent = t("confirmClean");
         $("addQty").placeholder = uiLang === "ru" ? "0,5" : "0.5";
         $("confirmYes").textContent = t("yes");
@@ -2727,6 +3007,10 @@
         $("addName").value = "";
         $("addQty").value = "";
         $("addUnit").value = "штук";
+        $("addRegular").checked = false;
+        $("addPeriodNum").value = "";
+        $("addPeriodUnit").value = "days";
+        $("addPeriodRow").hidden = true;
         $("addError").style.display = "none";
         $("addOverlay").classList.add("show"); pushOverlayState("addOverlay");
         setTimeout(function () { $("addName").focus(); }, 50);
@@ -2738,6 +3022,19 @@
         if (!name) { err.textContent = t("nameRequired"); err.style.display = "block"; $("addName").focus(); return; }
         var qty = parseFormQty($("addQty").value);
         if (qty !== null && isNaN(qty)) { err.textContent = t("qtyBad"); err.style.display = "block"; $("addQty").focus(); return; }
+        if ($("addRegular").checked) {
+          var periodNum = parseFormQty($("addPeriodNum").value);
+          if (periodNum == null || isNaN(periodNum) || periodNum % 1 !== 0) {
+            err.textContent = t("periodBad"); err.style.display = "block";
+            $("addPeriodNum").focus(); return;
+          }
+          var periodDays = $("addPeriodUnit").value === "weeks" ? periodNum * 7 : periodNum;
+          err.style.display = "none";
+          closeAddForm();
+          handleRegularAdd(normalizeManualName(name), qty,
+            qty == null ? null : $("addUnit").value, periodDays, true);
+          return;
+        }
         err.style.display = "none";
         closeAddForm();
         // Empty quantity = just the name, no quantity (same as voice «добавь молоко»).
@@ -2758,9 +3055,9 @@
         $("cleanBtn").classList.add("spinning");
         refresh(false).then(function () {
           $("cleanBtn").classList.remove("spinning");
-          var bought = state.tasks.filter(function (task) { return isDone(task); });
+          var bought = visibleTasks(state.tasks).filter(function (task) { return isDone(task); });
           if (!bought.length) {
-            setStatus(t("updated") + state.tasks.filter(function (x) { return !isDone(x); }).length + ".");
+            setStatus(t("updated") + visibleTasks(state.tasks).filter(function (x) { return !isDone(x); }).length + ".");
             return;
           }
           applyFormLang();
@@ -3442,6 +3739,11 @@
       $("addOverlay").addEventListener("click", function (e) { if (e.target === this) closeAddForm(); });
       $("addName").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("addQty").focus(); } });
       $("addQty").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAddForm(); } });
+      $("addRegular").addEventListener("change", function () {
+        $("addPeriodRow").hidden = !$("addRegular").checked;
+        if ($("addRegular").checked) $("addPeriodNum").focus();
+      });
+      $("addPeriodNum").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); submitAddForm(); } });
       $("cleanBtn").addEventListener("click", cleanList);
       $("confirmNo").addEventListener("click", function () { closeOverlay("confirmOverlay"); });
       $("confirmYes").addEventListener("click", confirmClean);
@@ -3454,7 +3756,7 @@
         if (!btn) return;
         var id = btn.getAttribute("data-check");
         var task = state.tasks.filter(function (t) { return String(t.id) === String(id); })[0];
-        if (!task) return;
+        if (!task || isRegularTask(task)) return;
         closeTask(task);
       });
       $("installDismiss").addEventListener("click", function () {
