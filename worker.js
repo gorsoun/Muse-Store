@@ -123,7 +123,7 @@ export default {
     if (url.pathname === "/oauth-client.json") {
       return Response.json({
         client_id: `${url.origin}/oauth-client.json`,
-        client_name: "Balabos — голосовой список покупок",
+        client_name: "Balabos — хозяин, ваш домашний AI-агент",
         redirect_uris: [`${url.origin}/`],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
