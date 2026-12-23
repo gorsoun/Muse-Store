@@ -2,7 +2,7 @@
 // список Todoist. Первый пользователь привязывает ссылку к проекту
 // «Покупки»; следующие члены семьи по той же ссылке проходят, только
 // если у них доступ к тому же проекту. Чужая семья по ссылке не войдёт.
-// GET /i/<token>            — экран с кнопкой (НЕ сжигает: превью мессенджеров
+// GET /i/<token>            — короткая Share-страница приложения (НЕ сжигает: превью мессенджеров
 //                             сами делают GET и сожгли бы ссылку до человека)
 // POST /i/<token>           — нажатие кнопки: НЕ сжигает сразу; ставит cookie
 //                             с одноразовым resume-токеном и открывает мастер.
@@ -16,7 +16,6 @@
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
 // Всё остальное             — статика приложения (env.ASSETS)
 
-const INVITE_KEY = "balabos-f2eb1a841755"; // ключ мастера в index.html
 const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // resume/complete живут 7 дней
 // Семейная ссылка живёт 30 дней: семье нужно время собраться и установить
 // приложение всем, но вечная ссылка — лишний риск; Robert сгенерирует новую.
@@ -223,29 +222,21 @@ export default {
         return new Response(null, {
           status: 302,
           headers: {
-            location: `${url.origin}/?invite=${INVITE_KEY}`,
+            location: `${url.origin}/?setup=1&started=1`,
             "set-cookie": cookieHeader("balabos_resume", resume, TOKEN_TTL_SECONDS),
             "cache-control": "no-store",
           },
         });
       }
-      // GET: только экран с кнопкой. Мессенджеры подгружают превью ссылки
-      // сами — такой GET ссылку не сжигает.
-      const lang = (request.headers.get("accept-language") || "").toLowerCase();
-      const t = lang.startsWith("he")
-        ? { dir: "rtl", title: "Balabos", text: "רשימת קניות קולית לכל המשפחה.", btn: "התחלת התקנה" }
-        : lang.startsWith("ru")
-        ? { dir: "ltr", title: "Balabos", text: "Голосовой список покупок для всей семьи.", btn: "Начать установку" }
-        : { dir: "ltr", title: "Balabos", text: "A voice shopping list for the whole family.", btn: "Start setup" };
-      const html = `<!doctype html><html dir="${t.dir}"><head><meta charset="utf-8">` +
-        `<meta name="viewport" content="width=device-width,initial-scale=1">` +
-        `<meta name="robots" content="noindex"><title>${t.title}</title></head>` +
-        `<body style="font-family:system-ui,sans-serif;background:#111;color:#fff;` +
-        `display:flex;min-height:100vh;margin:0;align-items:center;justify-content:center">` +
-        `<main style="text-align:center;padding:24px"><h1>${t.title}</h1><p>${t.text}</p>` +
-        `<form method="POST"><button type="submit" style="font-size:20px;padding:16px 32px;` +
-        `border:0;border-radius:999px;background:#2f7cf6;color:#fff;cursor:pointer">${t.btn}</button>` +
-        `</form></main></body></html>`;
+      // GET: короткая Share-страница — то же приложение с инжектом токена:
+      // иконка, карточки, «Установить» и «Подробнее» на языке браузера.
+      // Просмотр и превью мессенджеров ссылку НЕ сжигают: resume-cookie
+      // ставится только по POST от кнопки «Установить» в приложении.
+      const asset = await env.ASSETS.fetch(new Request(`${url.origin}/index.html`));
+      const page = await asset.text();
+      const html = page.replace("<head>",
+        `<head><base href="/" /><meta name="robots" content="noindex" />` +
+        `<script>window.__BALABOS_INVITE_TOKEN__="${token}";</script>`);
       return new Response(html, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });
