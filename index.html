@@ -331,7 +331,7 @@
       }
       #menu button.menu-item:active { background: #22304a; }
       #menu .menu-sep { height: 1px; background: #26334a; margin: 6px 4px; }
-      #menu .menu-version { padding: 12px; font-size: 18px; font-weight: 700; color: #fff; background: #1a2740; border: 1px solid #2f5cb8; border-radius: 10px; margin: 4px 0 8px; text-align: center; }
+      #menu .menu-version { padding: 12px 6px; font-size: clamp(13.5px, 4.2vw, 16px); font-weight: 700; color: #fff; background: #1a2740; border: 1px solid #2f5cb8; border-radius: 10px; margin: 4px 0 8px; text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.2px; }
       .about-text { font-size: 17px; line-height: 1.55; color: #d7e2f2; margin: 0 0 14px; white-space: pre-line; }
       .about-version { color: #9a9a9a; font-size: 15px; margin: -8px 0 14px; }
       .about-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
@@ -386,7 +386,7 @@
       .pg-callsign p + p { margin-top:8px; }
       .pg-footer { text-align:center; margin-top:36px; }
       .pg-footer .pg-langs { font-size:16px; color:#cfd6e4; line-height:1.6; margin:0; }
-      .pg-version { display:block; width:fit-content; max-width:100%; margin:18px auto 0; padding:12px 20px; text-align:center; color:#fff; background:#141a26; border:1px solid #2f5cb8; border-radius:999px; font-size:19px; font-weight:700; line-height:1.3; }
+      .pg-version { display:block; width:fit-content; max-width:100%; margin:18px auto 0; padding:12px 14px; text-align:center; color:#fff; background:#141a26; border:1px solid #2f5cb8; border-radius:999px; font-size:clamp(14.5px, 4.6vw, 19px); font-weight:700; line-height:1.3; white-space:nowrap; overflow:hidden; letter-spacing:-.2px; }
       .pg-big-btn { display:block; width:100%; margin-top:22px; background:#2f7bff; color:#fff; border:none; font-size:18px; font-weight:600; padding:16px; border-radius:16px; min-height:58px; }
       .pg-ghost-btn { display:block; width:100%; margin-top:12px; background:#14181f; color:#bcd2ff; border:1px solid #2a3a5c; font-size:18px; font-weight:600; padding:15px; border-radius:16px; min-height:56px; }
       .page-overlay { padding:0; align-items:stretch; background:#000; }
@@ -558,7 +558,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.44";
+      var APP_VERSION = "2026-12-21.45";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
