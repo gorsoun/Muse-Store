@@ -755,6 +755,13 @@ export default {
     if (url.pathname.startsWith("/owner/")) return handleOwner(request, env, url);
     if (url.pathname.startsWith("/category/")) return handleCategory(request, env, url);
     if (url.pathname.startsWith("/usage/")) return handleUsage(request, env, url);
+    // Separate owner dashboard entry: not linked from the Balabos app.
+    if (url.pathname === "/dashboard" || url.pathname === "/dashboard/") {
+      const asset = await env.ASSETS.fetch(new Request(`${url.origin}/dashboard.html`));
+      return new Response(await asset.text(), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
 
     // --- Админка владельца (секрет ADMIN_KEY) ---
     // CORS нужен, чтобы кнопка «Поделиться» работала и с github.io-версии;
@@ -787,7 +794,7 @@ export default {
       return Response.json({
         client_id: `${url.origin}/oauth-client.json`,
         client_name: "Balabos — хозяин, ваш домашний AI-агент",
-        redirect_uris: [`${url.origin}/`],
+        redirect_uris: [`${url.origin}/`, `${url.origin}/dashboard`],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         scope: "data:read_write",

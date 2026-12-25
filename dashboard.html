@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Balabos Dashboard</title>
+<link rel="icon" href="/icon-rounded.svg" />
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1220;color:#eef2f8;font-size:18px;line-height:1.45}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap} header img{width:56px;height:56px;border-radius:22%}
+  h1{font-size:30px;margin:0} .sub{color:#aebbd2}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0;align-items:center}
+  button,select,input{font:inherit;border-radius:12px;border:1px solid #35507e;background:#16213a;color:#eef2f8;padding:12px 16px}
+  button{cursor:pointer;font-weight:700} button.primary{background:#2f7bff;border-color:#2f7bff;color:#fff}
+  .card{background:#111c31;border:1px solid #2a3a5c;border-radius:16px;padding:18px;margin:14px 0}
+  .card h2{margin:0 0 4px;font-size:23px}.status{font-weight:800;color:#8fc1ff;margin-bottom:10px}
+  .row{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-top:1px solid #223353}.row b{white-space:nowrap}
+  .labelrow{display:flex;gap:8px;margin-top:12px}.labelrow input{flex:1;min-width:0}
+  .note{color:#c7d2e6}.err{color:#ffb3b3;font-weight:700}
+  @media (prefers-color-scheme:light){body{background:#f7f8fa;color:#111}.sub,.note{color:#445}.card{background:#fff;border-color:#c9d3e2}.row{border-color:#e3e9f2}button,select,input{background:#fff;color:#111;border-color:#b9c7dd}button.primary{background:#2f7bff;color:#fff}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="/icon-rounded.svg" alt="Balabos" />
+    <div><h1>Balabos Dashboard</h1><div class="sub" id="subtitle"></div></div>
+  </header>
+  <div class="bar">
+    <select id="langSel" aria-label="Language">
+      <option value="ru">Русский</option><option value="en">English</option><option value="he">עברית</option>
+    </select>
+    <button id="loginBtn" class="primary" type="button"></button>
+    <button id="refreshBtn" type="button" hidden></button>
+    <button id="logoutBtn" type="button" hidden></button>
+  </div>
+  <p class="note" id="note"></p>
+  <p class="err" id="error" role="alert"></p>
+  <div id="body"></div>
+</main>
+<script>
+"use strict";
+var T={
+ ru:{sub:"Статистика семейных ссылок и использования. Только для владельца.",login:"Войти через Todoist",logout:"Выйти",refresh:"Обновить",loading:"Загружаю…",empty:"Ссылок пока нет.",fail:"Не удалось загрузить статистику.",denied:"Этот аккаунт Todoist не владелец Balabos. Статистика недоступна.",note:"Открытие ссылки — ещё не установка: ссылку могут открыть превью мессенджеров. Установлено — мастер завершён и Todoist подключён. Оплата здесь не считается. Названий товаров и содержимого списков в статистике нет.",created:"Ссылка создана",opens:"Открытий ссылки",starts:"Начали установку",installed:"Установлено устройств",push:"Устройств с push",last:"Последняя активность",adds:"Добавлено: 7 дней / 30 дней / всего",days:"Активных дней: 7 / 30",devices:"Активных устройств за 30 дней",vm:"Голосом / вручную за 30 дней",labelPh:"Подпись, например: семья Cohen",save:"Сохранить подпись",never:"—",st:{new:"Не открывали",opened:"Открывали, установка не начата",started:"Установка начата, не завершена",bound:"Установлено, семья подключена",expired:"Срок ссылки вышел, установки не было",bound_expired:"Установлено, срок ссылки вышел"}},
+ en:{sub:"Family link and usage statistics. Owner only.",login:"Sign in with Todoist",logout:"Sign out",refresh:"Refresh",loading:"Loading…",empty:"No links yet.",fail:"Could not load statistics.",denied:"This Todoist account is not the Balabos owner. Statistics are unavailable.",note:"Opening a link is not an installation: messenger previews open links too. Installed means the wizard finished and Todoist connected. Payment is not counted here. No product names or list contents are in the statistics.",created:"Link created",opens:"Link opens",starts:"Setup starts",installed:"Installed devices",push:"Devices with push",last:"Last activity",adds:"Added: 7 days / 30 days / total",days:"Active days: 7 / 30",devices:"Active devices in 30 days",vm:"By voice / manually in 30 days",labelPh:"Label, e.g. Cohen family",save:"Save label",never:"—",st:{new:"Not opened",opened:"Opened, setup not started",started:"Setup started, not finished",bound:"Installed, family connected",expired:"Link expired, no installation",bound_expired:"Installed, link expired"}},
+ he:{sub:"סטטיסטיקת קישורים משפחתיים ושימוש. לבעלים בלבד.",login:"כניסה עם Todoist",logout:"יציאה",refresh:"רענון",loading:"טוען…",empty:"אין עדיין קישורים.",fail:"לא הצלחתי לטעון סטטיסטיקה.",denied:"חשבון Todoist זה אינו בעל Balabos. הסטטיסטיקה אינה זמינה.",note:"פתיחת קישור אינה התקנה: גם תצוגות מקדימות של מסנג'רים פותחות קישורים. מותקן פירושו שהאשף הסתיים ו-Todoist חובר. תשלום אינו נספר כאן. אין בסטטיסטיקה שמות מוצרים או תוכן רשימות.",created:"הקישור נוצר",opens:"פתיחות קישור",starts:"התחלות התקנה",installed:"מכשירים מותקנים",push:"מכשירים עם התראות",last:"פעילות אחרונה",adds:"נוספו: 7 ימים / 30 ימים / סך הכול",days:"ימים פעילים: 7 / 30",devices:"מכשירים פעילים ב-30 ימים",vm:"בקול / ידנית ב-30 ימים",labelPh:"תווית, למשל: משפחת Cohen",save:"שמירת תווית",never:"—",st:{new:"לא נפתח",opened:"נפתח, ההתקנה לא התחילה",started:"ההתקנה התחילה ולא הסתיימה",bound:"מותקן, המשפחה מחוברת",expired:"הקישור פג, לא הייתה התקנה",bound_expired:"מותקן, הקישור פג"}}
+};
+var lang=localStorage.getItem("balabos_dashboard_lang")||((navigator.language||"ru").slice(0,2));
+if(!T[lang])lang="en";
+var CLIENT_ID=location.origin+"/oauth-client.json";
+var REDIRECT=location.origin+"/dashboard";
+var oauth=null;
+try{oauth=JSON.parse(localStorage.getItem("balabos_dashboard_oauth")||"null")}catch(e){}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function applyLang(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==="he"?"rtl":"ltr";
+ $("langSel").value=lang;$("subtitle").textContent=T[lang].sub;$("note").textContent=T[lang].note;
+ $("loginBtn").textContent=T[lang].login;$("logoutBtn").textContent=T[lang].logout;$("refreshBtn").textContent=T[lang].refresh;
+ var logged=!!(oauth&&oauth.access_token);
+ $("loginBtn").hidden=logged;$("logoutBtn").hidden=!logged;$("refreshBtn").hidden=!logged;
+}
+function saveOAuth(){if(oauth)localStorage.setItem("balabos_dashboard_oauth",JSON.stringify(oauth));else localStorage.removeItem("balabos_dashboard_oauth");applyLang()}
+function b64url(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function randomStr(){var a=new Uint8Array(32);crypto.getRandomValues(a);return b64url(a.buffer)}
+function tokenRequest(params){
+ return fetch("https://api.todoist.com/oauth/access_token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(params).toString()})
+ .then(function(r){return r.text().then(function(txt){var d=null;try{d=JSON.parse(txt)}catch(e){}
+  if(!r.ok||!d||!d.access_token)throw new Error("OAuth "+r.status);return d})});
+}
+function storeTokens(d){oauth={access_token:d.access_token,refresh_token:d.refresh_token||(oauth&&oauth.refresh_token)||null,expires_at:Date.now()+((d.expires_in||3600)*1000)};saveOAuth()}
+function login(){
+ var verifier=randomStr(),state=randomStr();
+ sessionStorage.setItem("balabos_dashboard_verifier",verifier);
+ sessionStorage.setItem("balabos_dashboard_state",state);
+ crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)).then(function(h){
+  location.href="https://app.todoist.com/oauth/authorize?client_id="+encodeURIComponent(CLIENT_ID)
+   +"&scope="+encodeURIComponent("data:read_write")+"&state="+encodeURIComponent(state)
+   +"&response_type=code&code_challenge="+b64url(h)+"&code_challenge_method=S256"
+   +"&redirect_uri="+encodeURIComponent(REDIRECT);
+ });
+}
+function handleCallback(){
+ var q=new URLSearchParams(location.search);
+ if(!q.get("code"))return Promise.resolve(false);
+ var code=q.get("code"),state=q.get("state");
+ var verifier=sessionStorage.getItem("balabos_dashboard_verifier");
+ var saved=sessionStorage.getItem("balabos_dashboard_state");
+ history.replaceState(null,"","/dashboard");
+ if(!verifier||!saved||state!==saved)return Promise.resolve(false);
+ return tokenRequest({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,code_verifier:verifier,redirect_uri:REDIRECT})
+  .then(function(d){storeTokens(d);sessionStorage.removeItem("balabos_dashboard_verifier");sessionStorage.removeItem("balabos_dashboard_state");return true})
+  .catch(function(){return false});
+}
+function freshToken(){
+ if(oauth&&oauth.refresh_token&&oauth.expires_at&&oauth.expires_at-Date.now()<60000){
+  return tokenRequest({grant_type:"refresh_token",client_id:CLIENT_ID,refresh_token:oauth.refresh_token})
+   .then(function(d){storeTokens(d);return oauth.access_token});
+ }
+ return Promise.resolve(oauth&&oauth.access_token);
+}
+function postOwner(path,extra){
+ return freshToken().then(function(token){
+  if(!token)throw new Error("no token");
+  var body={todoist_token:token};if(extra)for(var k in extra)body[k]=extra[k];
+  return fetch(path,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ }).then(function(r){return r.json().catch(function(){return{}}).then(function(d){return{status:r.status,ok:r.ok,data:d||{}}})});
+}
+function fmtDate(ts){if(!ts)return T[lang].never;try{return new Date(ts).toLocaleString(lang==="he"?"he-IL":lang==="en"?"en-US":"ru-RU",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})}catch(e){return new Date(ts).toISOString().slice(0,10)}}
+function row(label,value){return '<div class="row"><span>'+esc(label)+'</span><b>'+esc(String(value))+'</b></div>'}
+function render(links){
+ if(!links.length){$("body").innerHTML='<p class="note">'+esc(T[lang].empty)+'</p>';return}
+ $("body").innerHTML=links.map(function(l){
+  var title=l.label?l.label:"#"+l.id;
+  return '<section class="card"><h2>'+esc(title)+' <small>#'+esc(l.id)+'</small></h2>'
+   +'<div class="status">'+esc(T[lang].st[l.status]||l.status)+'</div>'
+   +row(T[lang].created,fmtDate(l.created))+row(T[lang].opens,l.opens||0)+row(T[lang].starts,l.starts||0)
+   +row(T[lang].installed,l.installedDevices||0)+row(T[lang].push,l.pushDevices||0)
+   +row(T[lang].last,fmtDate(l.lastActivity))
+   +row(T[lang].adds,(l.adds7||0)+" / "+(l.adds30||0)+" / "+(l.addsTotal||0))
+   +row(T[lang].days,(l.activeDays7||0)+" / "+(l.activeDays30||0))
+   +row(T[lang].devices,l.activeDevices30||0)
+   +row(T[lang].vm,(l.voiceAdds30||0)+" / "+(l.manualAdds30||0))
+   +'<div class="labelrow"><input maxlength="60" data-label="'+esc(l.id)+'" placeholder="'+esc(T[lang].labelPh)+'" value="'+esc(l.label||"")+'" />'
+   +'<button type="button" data-save="'+esc(l.id)+'">'+esc(T[lang].save)+'</button></div></section>';
+ }).join("");
+ Array.prototype.forEach.call(document.querySelectorAll("[data-save]"),function(btn){
+  btn.addEventListener("click",function(){
+   var id=btn.getAttribute("data-save");
+   var input=document.querySelector('[data-label="'+id+'"]');
+   btn.disabled=true;
+   postOwner("/owner/stats/label",{id:id,label:input?input.value:""})
+    .then(function(res){if(!res.ok)throw new Error("label");return load()})
+    .catch(function(){btn.disabled=false;$("error").textContent=T[lang].fail});
+  });
+ });
+}
+function load(){
+ $("error").textContent="";
+ if(!oauth||!oauth.access_token){$("body").innerHTML="";applyLang();return Promise.resolve()}
+ $("body").innerHTML='<p class="note">'+esc(T[lang].loading)+'</p>';
+ return postOwner("/owner/stats").then(function(res){
+  if(res.status===403){$("body").innerHTML="";$("error").textContent=T[lang].denied;return}
+  if(!res.ok)throw new Error("stats");
+  render(res.data.links||[]);
+ }).catch(function(){$("body").innerHTML="";$("error").textContent=T[lang].fail});
+}
+$("langSel").addEventListener("change",function(){lang=this.value;localStorage.setItem("balabos_dashboard_lang",lang);applyLang();load()});
+$("loginBtn").addEventListener("click",login);
+$("logoutBtn").addEventListener("click",function(){oauth=null;saveOAuth();$("body").innerHTML="";$("error").textContent=""});
+$("refreshBtn").addEventListener("click",load);
+applyLang();
+handleCallback().then(function(){applyLang();load()});
+</script>
+</body>
+</html>
