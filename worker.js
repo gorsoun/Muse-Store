@@ -66,7 +66,7 @@ async function readJson(request) {
 // Легаси: "new" строкой и {s:"started",resume} из версии .16; "used" — мёртв.
 function parseInviteState(state) {
   if (!state || state === "used") return null;
-  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 };
+  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000, legacy: true };
   try {
     const o = JSON.parse(state);
     if (o && (o.s === "new" || o.s === "started" || o.s === "bound")) {
@@ -88,7 +88,7 @@ async function saveInvite(env, token, state) {
 }
 function parseInviteRaw(state) {
   if (!state || state === "used") return null;
-  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 };
+  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000, legacy: true };
   try {
     const o = JSON.parse(state);
     if (o && (o.s === "new" || o.s === "started" || o.s === "bound")) {
@@ -115,7 +115,7 @@ async function deviceHash(deviceId) {
 // people or installs. Installed = invite/complete succeeded.
 async function recordInviteEvent(env, token, state, event, deviceId) {
   const now = Date.now();
-  if (!state.created) state.created = state.exp - FAMILY_TTL_SECONDS * 1000;
+  if (!state.created && !state.legacy) state.created = state.exp - FAMILY_TTL_SECONDS * 1000;
   if (event === "open") {
     state.opens = (state.opens || 0) + 1;
     if (!state.firstOpened) state.firstOpened = now;
@@ -269,6 +269,42 @@ async function handleOwner(request, env, url) {
     await saveInvite(env, matches[0], state);
     return Response.json({ ok: true }, { headers: cors });
   }
+  if (url.pathname === "/owner/stats/delete" || url.pathname === "/owner/stats/delete-unused") {
+    if (await pushRateLimited(env, "ownerdelete:" + ip, 30)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    if (!st.owner) return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
+    const isUnused = (state) => state && !state.project_hash && !state.boundAt &&
+      !(Array.isArray(state.completedDevices) && state.completedDevices.length) && !state.completedAnon;
+    if (url.pathname === "/owner/stats/delete-unused") {
+      let deleted = 0;
+      for (const name of await listAllKeys(env)) {
+        if (!/^[0-9a-f]{32}$/.test(name)) continue;
+        const state = parseInviteRaw(await env.INVITES.get(name));
+        // Bulk cleanup only unlabeled unused links: a labeled link may
+        // already have been sent to a family that has not installed yet.
+        if (isUnused(state) && !String(state.label || "").trim()) {
+          await env.INVITES.delete(name); deleted++;
+        }
+      }
+      return Response.json({ ok: true, deleted }, { headers: cors });
+    }
+    const id = String(body.id || "");
+    if (!/^[0-9a-f]{8}$/.test(id)) {
+      return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+    }
+    const matches = [...new Set(await listAllKeys(env))].filter((n) => /^[0-9a-f]{32}$/.test(n) && n.startsWith(id));
+    if (matches.length !== 1) {
+      return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+    }
+    const state = parseInviteRaw(await env.INVITES.get(matches[0]));
+    if (!isUnused(state)) {
+      return Response.json({ ok: false, error: "in_use" }, { status: 409, headers: cors });
+    }
+    await env.INVITES.delete(matches[0]);
+    return Response.json({ ok: true, deleted: 1 }, { headers: cors });
+  }
   if (url.pathname === "/owner/new") {
     if (await pushRateLimited(env, "ownernew:" + ip, 10)) {
       return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
@@ -374,12 +410,12 @@ async function usageForProject(env, projectHashValue) {
   return out;
 }
 async function ownerStats(env) {
-  const names = (await listAllKeys(env)).filter((n) => /^[0-9a-f]{32}$/.test(n));
+  const names = [...new Set(await listAllKeys(env))].filter((n) => /^[0-9a-f]{32}$/.test(n));
   const links = [];
   for (const token of names) {
     const state = parseInviteRaw(await env.INVITES.get(token));
     if (!state) continue;
-    const created = state.created || (state.exp - FAMILY_TTL_SECONDS * 1000);
+    const created = state.created || 0; // legacy links: date unknown, never "just now"
     const expired = state.exp <= Date.now();
     const completed = (Array.isArray(state.completedDevices) ? state.completedDevices.length : 0) +
       (state.completedAnon || 0);
@@ -400,7 +436,7 @@ async function ownerStats(env) {
       opens: state.opens || 0, firstOpened: state.firstOpened || 0, lastOpened: state.lastOpened || 0,
       starts: state.starts || 0, firstStarted: state.firstStarted || 0,
       boundAt: state.boundAt || 0, lastCompleted: state.lastCompleted || 0,
-      installedDevices: completed, pushDevices,
+      installedDevices: completed, pushDevices, unused: !state.project_hash && !state.boundAt && completed === 0,
       lastActivity: usage.lastActivity || state.lastCompleted || 0,
       adds7: usage.adds7, adds30: usage.adds30, addsTotal: usage.addsTotal,
       voiceAdds30: usage.voiceAdds30, manualAdds30: usage.manualAdds30,
@@ -408,7 +444,7 @@ async function ownerStats(env) {
       activeDevices30: usage.activeDevices30,
     });
   }
-  links.sort((a, b) => b.created - a.created);
+  links.sort((a, b) => (b.created || 0) - (a.created || 0) || (b.expires || 0) - (a.expires || 0));
   return links;
 }
 

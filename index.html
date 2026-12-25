@@ -683,7 +683,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.61";
+      var APP_VERSION = "2026-12-21.62";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -5656,9 +5656,11 @@
         }
       }
 
+      var shareInFlight=false;
       function shareBalabos(){
         closeMenu();
-        if(!ownerAccount) return;
+        if(!ownerAccount || shareInFlight) return;
+        shareInFlight=true;
         postOwner("/owner/new").then(function(res){
           if(res.status===403){ ownerAccount=false; ownerCheckedAt=Date.now(); applyMenuLang(); }
           if(!res.ok || !res.data.link) throw new Error("owner "+res.status);
@@ -5672,7 +5674,8 @@
               });
           }
           copyLinkFallback(link);
-        }).catch(function(){ setStatus(t("shareFail"), "error"); });
+        }).catch(function(){ setStatus(t("shareFail"), "error"); })
+          .then(function(){ shareInFlight=false; });
       }
 
       /* ================= Wire up ================= */
