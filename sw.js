@@ -1,6 +1,6 @@
 // App shell cache; network-first for pages so updates arrive automatically.
 // Never cache Todoist API.
-var CACHE = "pokupki-v2";
+var CACHE = "pokupki-v3";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-rounded.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
@@ -21,4 +21,53 @@ self.addEventListener("fetch", function (e) {
       return res;
     }).catch(function () { return caches.match(e.request); })
   );
+});
+
+// Web Push: another family member added an item from Balabos.
+// Payload is encrypted by the worker; here it arrives decrypted.
+self.addEventListener("push", function (e) {
+  var data = {};
+  try { data = e.data ? e.data.json() : {}; } catch (err) {
+    try { data = { body: e.data ? e.data.text() : "" }; } catch (err2) { data = {}; }
+  }
+  var title = data.title || "Balabos";
+  var options = {
+    body: data.body || "",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
+    tag: "balabos-new-item",
+    renotify: true,
+    vibrate: [140, 70, 140],
+    data: { url: "/" }
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (clients) {
+      for (var i = 0; i < clients.length; i++) {
+        var client = clients[i];
+        if ("focus" in client) {
+          if ("navigate" in client) {
+            try { client.navigate("/"); } catch (err) {}
+          }
+          return client.focus();
+        }
+      }
+      return self.clients.openWindow("/");
+    })
+  );
+});
+// Browser rotated the subscription: re-subscribe with the same key.
+// The app re-registers the new endpoint with the worker on next open
+// (it syncs the subscription whenever notifications are enabled).
+self.addEventListener("pushsubscriptionchange", function (e) {
+  var key = e.oldSubscription && e.oldSubscription.options &&
+    e.oldSubscription.options.applicationServerKey;
+  if (!key) return;
+  e.waitUntil(self.registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: key
+  }).catch(function () {}));
 });
