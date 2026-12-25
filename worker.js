@@ -302,6 +302,22 @@ async function handlePush(request, env, url) {
     await env.INVITES.delete(subKey);
     return Response.json({ ok: true }, { headers: cors });
   }
+  if (url.pathname === "/push/status") {
+    // Diagnostic for Settings: how many devices of this list
+    // receive push, and how many of them are OTHER devices.
+    // Counts only, no endpoints or device ids leave the worker.
+    if (await pushRateLimited(env, "status:" + deviceId, 30)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const listed = await env.INVITES.list({ prefix: PUSH_SUB_PREFIX + projectHashValue + ":" });
+    const keys = (listed.keys || []).map((entry) => entry.name);
+    return Response.json({
+      ok: true,
+      total: keys.length,
+      others: keys.filter((name) => name !== subKey).length,
+      self: keys.includes(subKey),
+    }, { headers: cors });
+  }
   if (url.pathname === "/push/notify") {
     const kind = body.kind === "changed" ? "changed" : "added";
     const itemName = String(body.itemName || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 120);
