@@ -17,6 +17,8 @@
 // POST /owner/register      — один раз: старый ключ владельца + токен
 //                             Todoist -> хэш user id владельца в KV
 // POST /owner/new           — семейная ссылка для владельца по аккаунту
+// POST /owner/stats         — статистика ссылок/использования (только владелец)
+// POST /usage/event         — анонимные счётчики использования (без названий)
 // GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY,
 //                             запасной путь восстановления)
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
@@ -78,8 +80,65 @@ function parseInviteState(state) {
 function inviteTtl(state) {
   return Math.max(60, Math.floor((state.exp - Date.now()) / 1000));
 }
+// Keep the record 90 days past link expiry so owner stats can still
+// show an expired link; parseInviteState still rejects it for entry.
 async function saveInvite(env, token, state) {
-  await env.INVITES.put(token, JSON.stringify(state), { expirationTtl: inviteTtl(state) });
+  const retain = Math.max(60, Math.floor((state.exp + 90*24*60*60*1000 - Date.now()) / 1000));
+  await env.INVITES.put(token, JSON.stringify(state), { expirationTtl: retain });
+}
+function parseInviteRaw(state) {
+  if (!state || state === "used") return null;
+  if (state === "new") return { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 };
+  try {
+    const o = JSON.parse(state);
+    if (o && (o.s === "new" || o.s === "started" || o.s === "bound")) {
+      if (!o.exp) o.exp = Date.now() + FAMILY_TTL_SECONDS * 1000;
+      return o;
+    }
+  } catch {}
+  return null;
+}
+async function createInvite(env) {
+  const token = randomToken();
+  const now = Date.now();
+  await saveInvite(env, token, { s: "new", exp: now + FAMILY_TTL_SECONDS * 1000,
+    created: now, opens: 0, starts: 0, completedDevices: [], completedAnon: 0 });
+  return token;
+}
+async function deviceHash(deviceId) {
+  const data = new TextEncoder().encode("balabos-device:" + String(deviceId));
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+}
+// Funnel bookkeeping on the invite record itself. Opens include
+// messenger previews, so they are reported as link opens, never as
+// people or installs. Installed = invite/complete succeeded.
+async function recordInviteEvent(env, token, state, event, deviceId) {
+  const now = Date.now();
+  if (!state.created) state.created = state.exp - FAMILY_TTL_SECONDS * 1000;
+  if (event === "open") {
+    state.opens = (state.opens || 0) + 1;
+    if (!state.firstOpened) state.firstOpened = now;
+    state.lastOpened = now;
+  } else if (event === "start") {
+    state.starts = (state.starts || 0) + 1;
+    if (!state.firstStarted) state.firstStarted = now;
+    state.lastStarted = now;
+    if (state.s === "new") state.s = "started";
+  } else if (event === "complete") {
+    if (!state.boundAt) state.boundAt = now;
+    state.lastCompleted = now;
+    if (deviceId && validDeviceId(deviceId)) {
+      const h = await deviceHash(deviceId);
+      const list = Array.isArray(state.completedDevices) ? state.completedDevices : [];
+      if (!list.includes(h) && list.length < 100) list.push(h);
+      state.completedDevices = list;
+    } else {
+      state.completedAnon = (state.completedAnon || 0) + 1;
+    }
+  }
+  await saveInvite(env, token, state);
+  return state;
 }
 // Только хэш project_id, никогда сырой ID и никогда токены Todoist.
 async function projectHash(projectId) {
@@ -181,6 +240,35 @@ async function handleOwner(request, env, url) {
     if (!existing) await env.INVITES.put(OWNER_USER_HASH_KV_KEY, st.hash);
     return Response.json({ ok: true, owner: true, registered: true }, { headers: cors });
   }
+  if (url.pathname === "/owner/stats") {
+    if (await pushRateLimited(env, "ownerstats:" + ip, 30)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    if (!st.owner) return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
+    return Response.json({ ok: true, links: await ownerStats(env) }, { headers: cors });
+  }
+  if (url.pathname === "/owner/stats/label") {
+    if (await pushRateLimited(env, "ownerlabel:" + ip, 30)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    if (!st.owner) return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
+    const id = String(body.id || "");
+    const label = String(body.label || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 60);
+    if (!/^[0-9a-f]{8}$/.test(id)) {
+      return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+    }
+    const matches = (await listAllKeys(env)).filter((n) => /^[0-9a-f]{32}$/.test(n) && n.startsWith(id));
+    if (matches.length !== 1) {
+      return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+    }
+    const state = parseInviteRaw(await env.INVITES.get(matches[0]));
+    if (!state) return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+    state.label = label;
+    await saveInvite(env, matches[0], state);
+    return Response.json({ ok: true }, { headers: cors });
+  }
   if (url.pathname === "/owner/new") {
     if (await pushRateLimited(env, "ownernew:" + ip, 10)) {
       return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
@@ -189,13 +277,140 @@ async function handleOwner(request, env, url) {
     if (!st.owner) {
       return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
     }
-    const inviteToken = randomToken();
-    await saveInvite(env, inviteToken, { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 });
+    const inviteToken = await createInvite(env);
     return Response.json({ ok: true, link: `${url.origin}/i/${inviteToken}` }, { headers: cors });
   }
   return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
 }
 
+
+
+/* ================= Owner statistics / anonymous usage =================
+   Robert wants to know whether a sent family link led to an install
+   and whether the family actually uses Balabos. Opening a link is
+   NOT an installation (messenger previews open links too) and an
+   installation is NOT a payment. Installed here means the wizard
+   finished and Todoist connected (/invite/complete succeeded).
+   Usage events carry only project hash + anonymous device id +
+   event type; never product names, list content, email, name or a
+   Todoist token. Daily aggregates are kept 90 days. */
+const USAGE_EVENTS = ["app_open", "voice_add", "manual_add", "item_added"];
+function usageDayKey(ts) { return new Date(ts).toISOString().slice(0, 10); }
+async function handleUsage(request, env, url) {
+  const cors = pushCors(request);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST" || url.pathname !== "/usage/event") {
+    return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+  }
+  const body = await readJson(request);
+  const projectHashValue = String(body.projectHash || "");
+  const deviceId = String(body.deviceId || "");
+  const event = String(body.event || "");
+  if (!validProjectHash(projectHashValue) || !validDeviceId(deviceId) ||
+      !USAGE_EVENTS.includes(event)) {
+    return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+  }
+  if (await pushRateLimited(env, "usage:" + deviceId, 300)) {
+    return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+  }
+  const now = Date.now();
+  const key = "usage:" + projectHashValue + ":" + usageDayKey(now);
+  let rec = null;
+  try { rec = JSON.parse((await env.INVITES.get(key)) || "null"); } catch {}
+  if (!rec || typeof rec !== "object") rec = { opens: 0, adds: 0, voiceAdds: 0, manualAdds: 0, devices: [], lastActivity: 0 };
+  const dh = await deviceHash(deviceId);
+  if (Array.isArray(rec.devices) && !rec.devices.includes(dh) && rec.devices.length < 100) rec.devices.push(dh);
+  if (event === "app_open") rec.opens = (rec.opens || 0) + 1;
+  else {
+    rec.adds = (rec.adds || 0) + 1;
+    if (event === "voice_add") rec.voiceAdds = (rec.voiceAdds || 0) + 1;
+    if (event === "manual_add") rec.manualAdds = (rec.manualAdds || 0) + 1;
+  }
+  rec.lastActivity = now;
+  await env.INVITES.put(key, JSON.stringify(rec), { expirationTtl: 90 * 24 * 60 * 60 });
+  return Response.json({ ok: true }, { headers: cors });
+}
+async function listAllKeys(env, prefix) {
+  const names = [];
+  let cursor;
+  do {
+    const page = await env.INVITES.list(prefix ? { prefix, cursor } : { cursor });
+    (page.keys || []).forEach((e) => names.push(e.name));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor && names.length < 5000);
+  return names;
+}
+async function usageForProject(env, projectHashValue) {
+  const out = { adds7: 0, adds30: 0, addsTotal: 0, voiceAdds30: 0, manualAdds30: 0,
+    activeDays7: 0, activeDays30: 0, activeDevices30: 0, lastActivity: 0 };
+  if (!projectHashValue) return out;
+  const now = Date.now();
+  const devices30 = new Set();
+  const keys = await listAllKeys(env, "usage:" + projectHashValue + ":");
+  for (const key of keys) {
+    const day = key.slice(("usage:" + projectHashValue + ":").length);
+    const ts = Date.parse(day + "T00:00:00Z");
+    if (!ts) continue;
+    let rec = null;
+    try { rec = JSON.parse((await env.INVITES.get(key)) || "null"); } catch {}
+    if (!rec) continue;
+    const adds = rec.adds || 0;
+    out.addsTotal += adds;
+    if (rec.lastActivity > out.lastActivity) out.lastActivity = rec.lastActivity;
+    const ageDays = (now - ts) / 86400000;
+    if (ageDays < 30) {
+      out.adds30 += adds;
+      out.voiceAdds30 += rec.voiceAdds || 0;
+      out.manualAdds30 += rec.manualAdds || 0;
+      if ((rec.opens || 0) > 0 || adds > 0) out.activeDays30++;
+      (rec.devices || []).forEach((d) => devices30.add(d));
+    }
+    if (ageDays < 7) {
+      out.adds7 += adds;
+      if ((rec.opens || 0) > 0 || adds > 0) out.activeDays7++;
+    }
+  }
+  out.activeDevices30 = devices30.size;
+  return out;
+}
+async function ownerStats(env) {
+  const names = (await listAllKeys(env)).filter((n) => /^[0-9a-f]{32}$/.test(n));
+  const links = [];
+  for (const token of names) {
+    const state = parseInviteRaw(await env.INVITES.get(token));
+    if (!state) continue;
+    const created = state.created || (state.exp - FAMILY_TTL_SECONDS * 1000);
+    const expired = state.exp <= Date.now();
+    const completed = (Array.isArray(state.completedDevices) ? state.completedDevices.length : 0) +
+      (state.completedAnon || 0);
+    let status = "new";
+    if (state.project_hash) status = expired ? "bound_expired" : "bound";
+    else if (expired) status = "expired";
+    else if ((state.starts || 0) > 0) status = "started";
+    else if ((state.opens || 0) > 0) status = "opened";
+    let pushDevices = 0;
+    if (state.project_hash) {
+      pushDevices = (await listAllKeys(env, PUSH_SUB_PREFIX + state.project_hash + ":")).length;
+    }
+    const usage = await usageForProject(env, state.project_hash || "");
+    links.push({
+      id: token.slice(0, 8),
+      label: String(state.label || "").slice(0, 60),
+      status, created, expires: state.exp,
+      opens: state.opens || 0, firstOpened: state.firstOpened || 0, lastOpened: state.lastOpened || 0,
+      starts: state.starts || 0, firstStarted: state.firstStarted || 0,
+      boundAt: state.boundAt || 0, lastCompleted: state.lastCompleted || 0,
+      installedDevices: completed, pushDevices,
+      lastActivity: usage.lastActivity || state.lastCompleted || 0,
+      adds7: usage.adds7, adds30: usage.adds30, addsTotal: usage.addsTotal,
+      voiceAdds30: usage.voiceAdds30, manualAdds30: usage.manualAdds30,
+      activeDays7: usage.activeDays7, activeDays30: usage.activeDays30,
+      activeDevices30: usage.activeDevices30,
+    });
+  }
+  links.sort((a, b) => b.created - a.created);
+  return links;
+}
 
 /* ================= Web Push (Balabos -> Balabos) =================
    Another family member adds an item from Balabos -> this worker pushes
@@ -539,6 +754,7 @@ export default {
     if (url.pathname.startsWith("/push/")) return handlePush(request, env, url);
     if (url.pathname.startsWith("/owner/")) return handleOwner(request, env, url);
     if (url.pathname.startsWith("/category/")) return handleCategory(request, env, url);
+    if (url.pathname.startsWith("/usage/")) return handleUsage(request, env, url);
 
     // --- Админка владельца (секрет ADMIN_KEY) ---
     // CORS нужен, чтобы кнопка «Поделиться» работала и с github.io-версии;
@@ -556,8 +772,7 @@ export default {
           headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
         });
       }
-      const token = randomToken();
-      await saveInvite(env, token, { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 });
+      const token = await createInvite(env);
       const link = `${url.origin}/i/${token}`;
       return new Response(link + "\n", {
         headers: { ...cors, "content-type": "text/plain; charset=utf-8" },
@@ -620,7 +835,8 @@ export default {
       if (state.s !== "bound") {
         // Первый пользователь семьи: привязываем ссылку к его списку.
         // Ссылка НЕ сгорает — по ней войдут остальные члены семьи.
-        await saveInvite(env, invite, { s: "bound", exp: state.exp, project_hash: hash });
+        state.s = "bound"; state.project_hash = hash;
+        await recordInviteEvent(env, invite, state, "complete", body.deviceId);
         await env.INVITES.delete("complete:" + complete);
         return Response.json({ ok: true, bound: true, first: true }, {
           headers: {
@@ -640,6 +856,7 @@ export default {
           },
         });
       }
+      await recordInviteEvent(env, invite, state, "complete", body.deviceId);
       await env.INVITES.delete("complete:" + complete);
       return Response.json({ ok: true, bound: true, first: false }, {
         headers: {
@@ -670,9 +887,7 @@ export default {
         const resume = randomToken();
         await env.INVITES.put("resume:" + resume, token,
           { expirationTtl: Math.min(TOKEN_TTL_SECONDS, inviteTtl(state)) });
-        if (state.s === "new") {
-          await saveInvite(env, token, { s: "started", exp: state.exp });
-        }
+        await recordInviteEvent(env, token, state, "start");
         return new Response(null, {
           status: 302,
           headers: {
@@ -686,6 +901,7 @@ export default {
       // иконка, карточки, «Установить» и «Подробнее» на языке браузера.
       // Просмотр и превью мессенджеров ссылку НЕ сжигают: resume-cookie
       // ставится только по POST от кнопки «Установить» в приложении.
+      await recordInviteEvent(env, token, state, "open");
       const asset = await env.ASSETS.fetch(new Request(`${url.origin}/index.html`));
       const page = await asset.text();
       const html = page.replace("<head>",
