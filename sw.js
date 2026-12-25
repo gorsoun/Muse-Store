@@ -31,14 +31,23 @@ self.addEventListener("push", function (e) {
     try { data = { body: e.data ? e.data.text() : "" }; } catch (err2) { data = {}; }
   }
   var title = data.title || "Balabos";
+  // Unique tag per addition: a fixed tag makes Android replace the
+  // previous notification, and the replacement can arrive silently
+  // even with renotify. A fresh tag is a fresh notification, so the
+  // phone sounds and vibrates for every added item.
+  var eventId = data.eventId ||
+    (Date.now() + "-" + Math.random().toString(36).slice(2));
   var options = {
     body: data.body || "",
     icon: "icon-192.png",
     badge: "icon-192.png",
-    tag: "balabos-new-item",
+    tag: "balabos-new-item-" + eventId,
     renotify: true,
-    vibrate: [140, 70, 140],
-    data: { url: "/" }
+    silent: false,
+    requireInteraction: true,
+    timestamp: data.timestamp || Date.now(),
+    vibrate: [200, 80, 200, 80, 200],
+    data: { url: "/", eventId: eventId }
   };
   // Relay to an open, focused page: Android does not sound the
   // notification while the app is in front, so the page itself plays
@@ -53,7 +62,7 @@ self.addEventListener("push", function (e) {
             type: "balabos-push",
             kind: data.kind === "changed" ? "changed" : "added",
             itemName: data.itemName || "",
-            eventId: data.eventId || ""
+            eventId: eventId
           });
         }
       });

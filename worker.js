@@ -215,7 +215,7 @@ async function sendWebPush(env, subscription, payloadText) {
       "authorization": await vapidAuthorization(env, subscription.endpoint),
       "content-encoding": "aes128gcm",
       "content-type": "application/octet-stream",
-      "ttl": "3600",
+      "ttl": "900", // shopping alert: stale after 15 min, do not sound late
       "urgency": "high",
     },
     body,
@@ -312,6 +312,11 @@ async function handlePush(request, env, url) {
       return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
     }
     const listed = await env.INVITES.list({ prefix: PUSH_SUB_PREFIX + projectHashValue + ":" });
+    // One event id/timestamp per addition, shared by recipients: the
+    // service worker uses it as a unique notification tag, so every
+    // addition is a new, sounding notification on Android.
+    const eventId = crypto.randomUUID();
+    const timestamp = Date.now();
     let sent = 0, failed = 0, removed = 0;
     await Promise.all((listed.keys || []).map(async (entry) => {
       if (entry.name === subKey) return; // never push to the sender device
@@ -325,7 +330,8 @@ async function handlePush(request, env, url) {
         url: "/",
         kind,
         itemName,
-        eventId: crypto.randomUUID(),
+        eventId,
+        timestamp,
       });
       try {
         const res = await sendWebPush(env, record, payload);
