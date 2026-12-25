@@ -1,6 +1,6 @@
 // App shell cache; network-first for pages so updates arrive automatically.
 // Never cache Todoist API.
-var CACHE = "pokupki-v3";
+var CACHE = "pokupki-v4";
 var SHELL = ["./", "./index.html", "./manifest.json", "./icon-rounded.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
@@ -40,7 +40,25 @@ self.addEventListener("push", function (e) {
     vibrate: [140, 70, 140],
     data: { url: "/" }
   };
-  e.waitUntil(self.registration.showNotification(title, options));
+  // Relay to an open, focused page: Android does not sound the
+  // notification while the app is in front, so the page itself plays
+  // the in-app tone, vibrates and refreshes (deduplicated with its
+  // polling detection). The notification is still shown, as Web Push
+  // requires a user-visible notification for every push.
+  var relay = self.clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then(function (clients) {
+      clients.forEach(function (client) {
+        if (client.focused && client.visibilityState === "visible") {
+          client.postMessage({
+            type: "balabos-push",
+            kind: data.kind === "changed" ? "changed" : "added",
+            itemName: data.itemName || "",
+            eventId: data.eventId || ""
+          });
+        }
+      });
+    }).catch(function () {});
+  e.waitUntil(Promise.all([relay, self.registration.showNotification(title, options)]));
 });
 self.addEventListener("notificationclick", function (e) {
   e.notification.close();

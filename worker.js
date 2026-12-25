@@ -294,6 +294,11 @@ async function handlePush(request, env, url) {
     return Response.json({ ok: true }, { headers: cors });
   }
   if (url.pathname === "/push/unsubscribe") {
+    // Key is projectHash:deviceId, so a device can only delete its
+    // own subscription record. Rate-limited like subscribe.
+    if (await pushRateLimited(env, "unsub:" + deviceId, 20)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
     await env.INVITES.delete(subKey);
     return Response.json({ ok: true }, { headers: cors });
   }
@@ -318,6 +323,9 @@ async function handlePush(request, env, url) {
         title: "Balabos",
         body: text[kind] + itemName,
         url: "/",
+        kind,
+        itemName,
+        eventId: crypto.randomUUID(),
       });
       try {
         const res = await sendWebPush(env, record, payload);
