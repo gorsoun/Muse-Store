@@ -12,7 +12,13 @@
 //                             на completion-токен и продолжает мастер (один раз)
 // POST /invite/complete     — Todoist подключён: первый привязывает инвайт
 //                             к хэшу project_id, следующие проверяются по нему
-// GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY)
+// POST /owner/check         — владелец ли этот аккаунт Todoist (токен
+//                             проверяется у Todoist, не хранится/не пишется)
+// POST /owner/register      — один раз: старый ключ владельца + токен
+//                             Todoist -> хэш user id владельца в KV
+// POST /owner/new           — семейная ссылка для владельца по аккаунту
+// GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY,
+//                             запасной путь восстановления)
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
 // Всё остальное             — статика приложения (env.ASSETS)
 
@@ -82,13 +88,121 @@ async function projectHash(projectId) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/* ================= Owner by Todoist account =================
+   Robert does not want to store/remember an owner key. Ownership is
+   bound to his Todoist user id (only its SHA-256 hash is kept in KV).
+   Proof is not the hash (a collaborator could learn the user id):
+   the app sends its Todoist access token to this worker over HTTPS
+   for the owner check / link creation, the worker asks Todoist who
+   the token belongs to, hashes that id and compares. The token is
+   used for that one Todoist call only — never stored, never logged,
+   never returned. Registration of the owner hash happens once, from
+   a device that still holds the old ADMIN_KEY; after that the key
+   field disappears from the app and any device signed in to the
+   owner's Todoist account can share. Wife/testers sign in with
+   their own accounts and get no share button and no link. */
+const OWNER_USER_HASH_KV_KEY = "owner:user_hash";
+async function userHash(userId) {
+  const data = new TextEncoder().encode("balabos-user:" + String(userId));
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function validTodoistToken(v) {
+  return typeof v === "string" && v.length >= 10 && v.length <= 512 && !/\s/.test(v);
+}
+// Ask Todoist who this token belongs to. Returns user id string or
+// null. The /user response may echo account fields (even a token);
+// only `id` is read, nothing is stored or logged.
+async function todoistUserId(token) {
+  let res;
+  try {
+    res = await fetch("https://api.todoist.com/api/v1/user", {
+      headers: { "authorization": "Bearer " + token },
+    });
+  } catch { return null; }
+  if (!res.ok) return null;
+  let data = null;
+  try { data = await res.json(); } catch { return null; }
+  const id = data && (data.id !== undefined && data.id !== null ? String(data.id) : "");
+  return id ? id : null;
+}
+async function ownerStatus(env, token) {
+  const registeredHash = await env.INVITES.get(OWNER_USER_HASH_KV_KEY);
+  const userId = await todoistUserId(token);
+  if (!userId) return { valid: false, owner: false, registered: !!registeredHash, hash: "" };
+  const hash = await userHash(userId);
+  return {
+    valid: true,
+    owner: !!registeredHash && timingSafeEqual(hash, registeredHash),
+    registered: !!registeredHash,
+    hash,
+  };
+}
+async function handleOwner(request, env, url) {
+  const cors = pushCors(request);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST") {
+    return Response.json({ ok: false, error: "method" }, { status: 405, headers: cors });
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const body = await readJson(request);
+  const token = body && body.todoist_token;
+  if (!validTodoistToken(token)) {
+    return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+  }
+  if (url.pathname === "/owner/check") {
+    if (await pushRateLimited(env, "ownercheck:" + ip, 30)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    return Response.json(
+      { ok: true, owner: st.owner, registered: st.registered },
+      { headers: cors });
+  }
+  if (url.pathname === "/owner/register") {
+    if (await pushRateLimited(env, "ownerreg:" + ip, 10)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    // One-time migration proof: the old owner key. Without it nobody
+    // can claim ownership, even with a valid Todoist account.
+    if (!env.ADMIN_KEY || !timingSafeEqual(String(body.key || ""), env.ADMIN_KEY)) {
+      return new Response("Forbidden", { status: 403, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    if (!st.valid) {
+      return Response.json({ ok: false, error: "todoist_rejected" }, { status: 401, headers: cors });
+    }
+    const existing = await env.INVITES.get(OWNER_USER_HASH_KV_KEY);
+    if (existing && !timingSafeEqual(existing, st.hash)) {
+      // Owner already registered to another account: refuse, so a
+      // leaked key alone cannot silently rebind ownership.
+      return Response.json({ ok: false, error: "owner_exists" }, { status: 409, headers: cors });
+    }
+    if (!existing) await env.INVITES.put(OWNER_USER_HASH_KV_KEY, st.hash);
+    return Response.json({ ok: true, owner: true, registered: true }, { headers: cors });
+  }
+  if (url.pathname === "/owner/new") {
+    if (await pushRateLimited(env, "ownernew:" + ip, 10)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    const st = await ownerStatus(env, token);
+    if (!st.owner) {
+      return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
+    }
+    const inviteToken = randomToken();
+    await saveInvite(env, inviteToken, { s: "new", exp: Date.now() + FAMILY_TTL_SECONDS * 1000 });
+    return Response.json({ ok: true, link: `${url.origin}/i/${inviteToken}` }, { headers: cors });
+  }
+  return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+}
+
 
 /* ================= Web Push (Balabos -> Balabos) =================
    Another family member adds an item from Balabos -> this worker pushes
    to the other subscribed devices of the same Todoist project, so the
    phone sounds even when Balabos is closed / locked. Subscriptions are
-   bound only to SHA-256(project_id) + a random device id; no Todoist
-   token ever reaches the worker. Additions made directly in Todoist
+   bound only to SHA-256(project_id) + a random device id; push never
+   carries a Todoist token. Additions made directly in Todoist
    while Balabos is closed do not push (no server-side Todoist access);
    the open app still catches them by polling.
    VAPID keypair is generated by the worker on first use and stored in
@@ -256,7 +370,7 @@ function pushCors(request) {
   return {
     "access-control-allow-origin": allowed ? origin : "https://balabos.drg.co.il",
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "content-type",
+    "access-control-allow-headers": "content-type, authorization",
     "cache-control": "no-store",
   };
 }
@@ -423,6 +537,7 @@ export default {
 
     // --- Web Push: подписки и оповещения о новых товарах ---
     if (url.pathname.startsWith("/push/")) return handlePush(request, env, url);
+    if (url.pathname.startsWith("/owner/")) return handleOwner(request, env, url);
     if (url.pathname.startsWith("/category/")) return handleCategory(request, env, url);
 
     // --- Админка владельца (секрет ADMIN_KEY) ---
