@@ -23,7 +23,7 @@
   .row{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-top:1px solid #223353}.row b{white-space:nowrap}
   .labelrow{display:flex;gap:8px;margin-top:12px}.labelrow input{flex:1;min-width:0}
   .note{color:#c7d2e6}.err{color:#ffb3b3;font-weight:700}
-  .updatebar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#173a2a;border:1px solid #2e7d52;border-radius:14px;padding:14px 16px;margin:16px 0;font-weight:700}
+  .updatebar[hidden]{display:none}.updatebar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#173a2a;border:1px solid #2e7d52;border-radius:14px;padding:14px 16px;margin:16px 0;font-weight:700}
   @media (prefers-color-scheme:light){body{background:#f7f8fa;color:#111}.sub,.note{color:#445}.card{background:#fff;border-color:#c9d3e2}.row{border-color:#e3e9f2}button,select,input{background:#fff;color:#111;border-color:#b9c7dd}button.primary{background:#2f7bff;color:#fff}.version{background:#eef3ff;border-color:#b9c7dd;color:#111}}
 </style>
 </head>
@@ -49,7 +49,7 @@
 </main>
 <script>
 "use strict";
-var APP_VERSION="2026-12-21.65"; /* keep in sync with index.html APP_VERSION */
+var APP_VERSION="2026-12-21.66"; /* keep in sync with index.html APP_VERSION */
 var T={
  ru:{version:"Версия",updateAvail:"Доступна новая версия Dashboard",updateNow:"Обновить",sub:"Статистика семейных ссылок и использования. Только для владельца.",login:"Войти через Todoist",logout:"Выйти",refresh:"Обновить",loading:"Загружаю…",empty:"Ссылок пока нет.",fail:"Не удалось загрузить статистику.",denied:"Этот аккаунт Todoist не владелец Balabos. Статистика недоступна.",note:"Открытие ссылки — ещё не установка: ссылку могут открыть превью мессенджеров. Установлено — мастер завершён и Todoist подключён. Оплата здесь не считается. Названий товаров и содержимого списков в статистике нет.",created:"Ссылка создана",opens:"Открытий ссылки",starts:"Начали установку",installed:"Установлено устройств",push:"Устройств с push",last:"Последняя активность",adds:"Добавлено: 7 дней / 30 дней / всего",days:"Активных дней: 7 / 30",devices:"Активных устройств за 30 дней",vm:"Голосом / вручную за 30 дней",labelPh:"Подпись, например: семья Cohen",save:"Сохранить подпись",never:"—",unknownDate:"до статистики (.61)",del:"Удалить ссылку",delUnused:"Удалить все неиспользованные без подписи",confirmDel:"Удалить эту ссылку? Она перестанет работать.",confirmUnused:"Удалить все неиспользованные ссылки без подписи? Они перестанут работать. Ссылки с подписью и установленные семьи не тронутся.",deleted:"Удалено ссылок: ",st:{new:"Не открывали",opened:"Открывали, установка не начата",started:"Установка начата, не завершена",bound:"Установлено, семья подключена",expired:"Срок ссылки вышел, установки не было",bound_expired:"Установлено, срок ссылки вышел"}},
  en:{version:"Version",updateAvail:"A new Dashboard version is available",updateNow:"Update",sub:"Family link and usage statistics. Owner only.",login:"Sign in with Todoist",logout:"Sign out",refresh:"Refresh",loading:"Loading…",empty:"No links yet.",fail:"Could not load statistics.",denied:"This Todoist account is not the Balabos owner. Statistics are unavailable.",note:"Opening a link is not an installation: messenger previews open links too. Installed means the wizard finished and Todoist connected. Payment is not counted here. No product names or list contents are in the statistics.",created:"Link created",opens:"Link opens",starts:"Setup starts",installed:"Installed devices",push:"Devices with push",last:"Last activity",adds:"Added: 7 days / 30 days / total",days:"Active days: 7 / 30",devices:"Active devices in 30 days",vm:"By voice / manually in 30 days",labelPh:"Label, e.g. Cohen family",save:"Save label",never:"—",unknownDate:"before statistics (.61)",del:"Delete link",delUnused:"Delete all unused unlabeled links",confirmDel:"Delete this link? It will stop working.",confirmUnused:"Delete all unused unlabeled links? They will stop working. Labeled links and installed families are untouched.",deleted:"Links deleted: ",st:{new:"Not opened",opened:"Opened, setup not started",started:"Setup started, not finished",bound:"Installed, family connected",expired:"Link expired, no installation",bound_expired:"Installed, link expired"}},
@@ -180,9 +180,40 @@ $("deleteUnusedBtn").addEventListener("click",function(){
 });
 
 var updateChecking=false;
+var pendingUpdateVersion=null;
 function isEditingLabel(){
  var a=document.activeElement;
  return !!(a&&a.tagName==="INPUT"&&a.hasAttribute("data-label"));
+}
+function parseVersion(v){
+ var m=String(v||"").trim().match(/^(\d{4})-(\d{2})-(\d{2})\.(\d+)$/);
+ return m?[+m[1],+m[2],+m[3],+m[4]]:null;
+}
+function compareVersion(a,b){
+ var pa=parseVersion(a),pb=parseVersion(b);
+ if(!pa||!pb)return 0;
+ for(var i=0;i<4;i++){if(pa[i]!==pb[i])return pa[i]>pb[i]?1:-1}
+ return 0;
+}
+function forceDashboardUpdate(target){
+ var version=target||pendingUpdateVersion||APP_VERSION;
+ var done=false;
+ function go(){
+  if(done)return;done=true;
+  location.replace("/dashboard?updated="+encodeURIComponent(version)+"&t="+Date.now());
+ }
+ var jobs=[];
+ try{
+  if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){
+   return Promise.all(keys.map(function(k){return caches.delete(k)}));
+  }));
+ }catch(e){}
+ try{
+  if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)jobs.push(
+   navigator.serviceWorker.getRegistration().then(function(reg){return reg?reg.update():null}));
+ }catch(e){}
+ Promise.all(jobs).then(go,go);
+ setTimeout(go,900);
 }
 function checkForUpdate(){
  if(updateChecking||document.visibilityState==="hidden")return Promise.resolve(false);
@@ -191,19 +222,25 @@ function checkForUpdate(){
   .then(function(r){return r.ok?r.text():""})
   .then(function(html){
    var m=html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
-   if(!m||m[1]===APP_VERSION)return false;
+   if(!m||compareVersion(m[1],APP_VERSION)<=0){
+     pendingUpdateVersion=null;$("updateBar").hidden=true;return false;
+   }
    var target=m[1];
+   pendingUpdateVersion=target;
    var guard="balabos_dashboard_reloaded_for";
    if(isEditingLabel()||sessionStorage.getItem(guard)===target){
      $("updateBar").hidden=false;return true;
    }
    sessionStorage.setItem(guard,target);
-   location.reload();
+   forceDashboardUpdate(target);
    return true;
   }).catch(function(){return false})
   .then(function(v){updateChecking=false;return v});
 }
-$("updateBtn").addEventListener("click",function(){location.reload()});
+$("updateBtn").addEventListener("click",function(){forceDashboardUpdate(pendingUpdateVersion)});
+if(location.search.indexOf("updated=")>=0){
+ try{history.replaceState(null,"","/dashboard")}catch(e){}
+}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkForUpdate()});
 window.addEventListener("focus",checkForUpdate);
 setInterval(checkForUpdate,5*60*1000);
