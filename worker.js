@@ -130,8 +130,13 @@ async function recordInviteEvent(env, token, state, event, deviceId) {
     state.lastCompleted = now;
     if (deviceId && validDeviceId(deviceId)) {
       const h = await deviceHash(deviceId);
-      const list = Array.isArray(state.completedDevices) ? state.completedDevices : [];
-      if (!list.includes(h) && list.length < 100) list.push(h);
+      const raw = Array.isArray(state.completedDevices) ? state.completedDevices : [];
+      // Per-device install date. Legacy entries are bare hashes with
+      // no date; keep them dateless rather than fabricating one.
+      const list = raw.map((e) => (typeof e === "string" ? { h: e, at: 0 } : e))
+        .filter((e) => e && typeof e.h === "string");
+      const existing = list.find((e) => e.h === h);
+      if (!existing && list.length < 100) list.push({ h, at: now });
       state.completedDevices = list;
     } else {
       state.completedAnon = (state.completedAnon || 0) + 1;
@@ -378,7 +383,7 @@ async function listAllKeys(env, prefix) {
 }
 async function usageForProject(env, projectHashValue) {
   const out = { adds7: 0, adds30: 0, addsTotal: 0, voiceAdds30: 0, manualAdds30: 0,
-    activeDays7: 0, activeDays30: 0, activeDevices30: 0, lastActivity: 0 };
+    activeDays7: 0, activeDays30: 0, activeDevices30: 0, lastActivity: 0, firstActivity: 0 };
   if (!projectHashValue) return out;
   const now = Date.now();
   const devices30 = new Set();
@@ -393,6 +398,7 @@ async function usageForProject(env, projectHashValue) {
     const adds = rec.adds || 0;
     out.addsTotal += adds;
     if (rec.lastActivity > out.lastActivity) out.lastActivity = rec.lastActivity;
+    if (rec.lastActivity && (!out.firstActivity || rec.lastActivity < out.firstActivity)) out.firstActivity = rec.lastActivity;
     const ageDays = (now - ts) / 86400000;
     if (ageDays < 30) {
       out.adds30 += adds;
@@ -429,13 +435,17 @@ async function ownerStats(env) {
       pushDevices = (await listAllKeys(env, PUSH_SUB_PREFIX + state.project_hash + ":")).length;
     }
     const usage = await usageForProject(env, state.project_hash || "");
+    const deviceDates = (Array.isArray(state.completedDevices) ? state.completedDevices : [])
+      .map((e) => (e && typeof e === "object" ? Number(e.at) || 0 : 0)).filter(Boolean);
+    const installedAt = state.boundAt || (deviceDates.length ? Math.min(...deviceDates) : 0);
     links.push({
       id: token.slice(0, 8),
       label: String(state.label || "").slice(0, 60),
       status, created, expires: state.exp,
       opens: state.opens || 0, firstOpened: state.firstOpened || 0, lastOpened: state.lastOpened || 0,
       starts: state.starts || 0, firstStarted: state.firstStarted || 0,
-      boundAt: state.boundAt || 0, lastCompleted: state.lastCompleted || 0,
+      boundAt: state.boundAt || 0, installedAt, lastCompleted: state.lastCompleted || 0,
+      firstActivity: usage.firstActivity || 0,
       installedDevices: completed, pushDevices, unused: !state.project_hash && !state.boundAt && completed === 0,
       lastActivity: usage.lastActivity || state.lastCompleted || 0,
       adds7: usage.adds7, adds30: usage.adds30, addsTotal: usage.addsTotal,
