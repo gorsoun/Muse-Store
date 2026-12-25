@@ -23,6 +23,7 @@
   .row{display:flex;justify-content:space-between;gap:16px;padding:4px 0;border-top:1px solid #223353}.row b{white-space:nowrap}
   .labelrow{display:flex;gap:8px;margin-top:12px}.labelrow input{flex:1;min-width:0}
   .note{color:#c7d2e6}.err{color:#ffb3b3;font-weight:700}
+  .updatebar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#173a2a;border:1px solid #2e7d52;border-radius:14px;padding:14px 16px;margin:16px 0;font-weight:700}
   @media (prefers-color-scheme:light){body{background:#f7f8fa;color:#111}.sub,.note{color:#445}.card{background:#fff;border-color:#c9d3e2}.row{border-color:#e3e9f2}button,select,input{background:#fff;color:#111;border-color:#b9c7dd}button.primary{background:#2f7bff;color:#fff}.version{background:#eef3ff;border-color:#b9c7dd;color:#111}}
 </style>
 </head>
@@ -41,17 +42,18 @@
     <button id="deleteUnusedBtn" type="button" hidden></button>
     <button id="logoutBtn" type="button" hidden></button>
   </div>
+  <div class="updatebar" id="updateBar" hidden><span id="updateText"></span><button id="updateBtn" class="primary" type="button"></button></div>
   <p class="note" id="note"></p>
   <p class="err" id="error" role="alert"></p>
   <div id="body"></div>
 </main>
 <script>
 "use strict";
-var APP_VERSION="2026-12-21.64"; /* keep in sync with index.html APP_VERSION */
+var APP_VERSION="2026-12-21.65"; /* keep in sync with index.html APP_VERSION */
 var T={
- ru:{version:"Версия",sub:"Статистика семейных ссылок и использования. Только для владельца.",login:"Войти через Todoist",logout:"Выйти",refresh:"Обновить",loading:"Загружаю…",empty:"Ссылок пока нет.",fail:"Не удалось загрузить статистику.",denied:"Этот аккаунт Todoist не владелец Balabos. Статистика недоступна.",note:"Открытие ссылки — ещё не установка: ссылку могут открыть превью мессенджеров. Установлено — мастер завершён и Todoist подключён. Оплата здесь не считается. Названий товаров и содержимого списков в статистике нет.",created:"Ссылка создана",opens:"Открытий ссылки",starts:"Начали установку",installed:"Установлено устройств",push:"Устройств с push",last:"Последняя активность",adds:"Добавлено: 7 дней / 30 дней / всего",days:"Активных дней: 7 / 30",devices:"Активных устройств за 30 дней",vm:"Голосом / вручную за 30 дней",labelPh:"Подпись, например: семья Cohen",save:"Сохранить подпись",never:"—",unknownDate:"до статистики (.61)",del:"Удалить ссылку",delUnused:"Удалить все неиспользованные без подписи",confirmDel:"Удалить эту ссылку? Она перестанет работать.",confirmUnused:"Удалить все неиспользованные ссылки без подписи? Они перестанут работать. Ссылки с подписью и установленные семьи не тронутся.",deleted:"Удалено ссылок: ",st:{new:"Не открывали",opened:"Открывали, установка не начата",started:"Установка начата, не завершена",bound:"Установлено, семья подключена",expired:"Срок ссылки вышел, установки не было",bound_expired:"Установлено, срок ссылки вышел"}},
- en:{version:"Version",sub:"Family link and usage statistics. Owner only.",login:"Sign in with Todoist",logout:"Sign out",refresh:"Refresh",loading:"Loading…",empty:"No links yet.",fail:"Could not load statistics.",denied:"This Todoist account is not the Balabos owner. Statistics are unavailable.",note:"Opening a link is not an installation: messenger previews open links too. Installed means the wizard finished and Todoist connected. Payment is not counted here. No product names or list contents are in the statistics.",created:"Link created",opens:"Link opens",starts:"Setup starts",installed:"Installed devices",push:"Devices with push",last:"Last activity",adds:"Added: 7 days / 30 days / total",days:"Active days: 7 / 30",devices:"Active devices in 30 days",vm:"By voice / manually in 30 days",labelPh:"Label, e.g. Cohen family",save:"Save label",never:"—",unknownDate:"before statistics (.61)",del:"Delete link",delUnused:"Delete all unused unlabeled links",confirmDel:"Delete this link? It will stop working.",confirmUnused:"Delete all unused unlabeled links? They will stop working. Labeled links and installed families are untouched.",deleted:"Links deleted: ",st:{new:"Not opened",opened:"Opened, setup not started",started:"Setup started, not finished",bound:"Installed, family connected",expired:"Link expired, no installation",bound_expired:"Installed, link expired"}},
- he:{version:"גרסה",sub:"סטטיסטיקת קישורים משפחתיים ושימוש. לבעלים בלבד.",login:"כניסה עם Todoist",logout:"יציאה",refresh:"רענון",loading:"טוען…",empty:"אין עדיין קישורים.",fail:"לא הצלחתי לטעון סטטיסטיקה.",denied:"חשבון Todoist זה אינו בעל Balabos. הסטטיסטיקה אינה זמינה.",note:"פתיחת קישור אינה התקנה: גם תצוגות מקדימות של מסנג'רים פותחות קישורים. מותקן פירושו שהאשף הסתיים ו-Todoist חובר. תשלום אינו נספר כאן. אין בסטטיסטיקה שמות מוצרים או תוכן רשימות.",created:"הקישור נוצר",opens:"פתיחות קישור",starts:"התחלות התקנה",installed:"מכשירים מותקנים",push:"מכשירים עם התראות",last:"פעילות אחרונה",adds:"נוספו: 7 ימים / 30 ימים / סך הכול",days:"ימים פעילים: 7 / 30",devices:"מכשירים פעילים ב-30 ימים",vm:"בקול / ידנית ב-30 ימים",labelPh:"תווית, למשל: משפחת Cohen",save:"שמירת תווית",never:"—",unknownDate:"לפני הסטטיסטיקה (.61)",del:"מחיקת קישור",delUnused:"מחיקת כל הקישורים הלא־משומשים בלי תווית",confirmDel:"למחוק את הקישור הזה? הוא יפסיק לעבוד.",confirmUnused:"למחוק את כל הקישורים הלא־משומשים בלי תווית? הם יפסיקו לעבוד. קישורים עם תווית ומשפחות מותקנות לא ייפגעו.",deleted:"קישורים שנמחקו: ",st:{new:"לא נפתח",opened:"נפתח, ההתקנה לא התחילה",started:"ההתקנה התחילה ולא הסתיימה",bound:"מותקן, המשפחה מחוברת",expired:"הקישור פג, לא הייתה התקנה",bound_expired:"מותקן, הקישור פג"}}
+ ru:{version:"Версия",updateAvail:"Доступна новая версия Dashboard",updateNow:"Обновить",sub:"Статистика семейных ссылок и использования. Только для владельца.",login:"Войти через Todoist",logout:"Выйти",refresh:"Обновить",loading:"Загружаю…",empty:"Ссылок пока нет.",fail:"Не удалось загрузить статистику.",denied:"Этот аккаунт Todoist не владелец Balabos. Статистика недоступна.",note:"Открытие ссылки — ещё не установка: ссылку могут открыть превью мессенджеров. Установлено — мастер завершён и Todoist подключён. Оплата здесь не считается. Названий товаров и содержимого списков в статистике нет.",created:"Ссылка создана",opens:"Открытий ссылки",starts:"Начали установку",installed:"Установлено устройств",push:"Устройств с push",last:"Последняя активность",adds:"Добавлено: 7 дней / 30 дней / всего",days:"Активных дней: 7 / 30",devices:"Активных устройств за 30 дней",vm:"Голосом / вручную за 30 дней",labelPh:"Подпись, например: семья Cohen",save:"Сохранить подпись",never:"—",unknownDate:"до статистики (.61)",del:"Удалить ссылку",delUnused:"Удалить все неиспользованные без подписи",confirmDel:"Удалить эту ссылку? Она перестанет работать.",confirmUnused:"Удалить все неиспользованные ссылки без подписи? Они перестанут работать. Ссылки с подписью и установленные семьи не тронутся.",deleted:"Удалено ссылок: ",st:{new:"Не открывали",opened:"Открывали, установка не начата",started:"Установка начата, не завершена",bound:"Установлено, семья подключена",expired:"Срок ссылки вышел, установки не было",bound_expired:"Установлено, срок ссылки вышел"}},
+ en:{version:"Version",updateAvail:"A new Dashboard version is available",updateNow:"Update",sub:"Family link and usage statistics. Owner only.",login:"Sign in with Todoist",logout:"Sign out",refresh:"Refresh",loading:"Loading…",empty:"No links yet.",fail:"Could not load statistics.",denied:"This Todoist account is not the Balabos owner. Statistics are unavailable.",note:"Opening a link is not an installation: messenger previews open links too. Installed means the wizard finished and Todoist connected. Payment is not counted here. No product names or list contents are in the statistics.",created:"Link created",opens:"Link opens",starts:"Setup starts",installed:"Installed devices",push:"Devices with push",last:"Last activity",adds:"Added: 7 days / 30 days / total",days:"Active days: 7 / 30",devices:"Active devices in 30 days",vm:"By voice / manually in 30 days",labelPh:"Label, e.g. Cohen family",save:"Save label",never:"—",unknownDate:"before statistics (.61)",del:"Delete link",delUnused:"Delete all unused unlabeled links",confirmDel:"Delete this link? It will stop working.",confirmUnused:"Delete all unused unlabeled links? They will stop working. Labeled links and installed families are untouched.",deleted:"Links deleted: ",st:{new:"Not opened",opened:"Opened, setup not started",started:"Setup started, not finished",bound:"Installed, family connected",expired:"Link expired, no installation",bound_expired:"Installed, link expired"}},
+ he:{version:"גרסה",updateAvail:"גרסה חדשה של Dashboard זמינה",updateNow:"עדכון",sub:"סטטיסטיקת קישורים משפחתיים ושימוש. לבעלים בלבד.",login:"כניסה עם Todoist",logout:"יציאה",refresh:"רענון",loading:"טוען…",empty:"אין עדיין קישורים.",fail:"לא הצלחתי לטעון סטטיסטיקה.",denied:"חשבון Todoist זה אינו בעל Balabos. הסטטיסטיקה אינה זמינה.",note:"פתיחת קישור אינה התקנה: גם תצוגות מקדימות של מסנג'רים פותחות קישורים. מותקן פירושו שהאשף הסתיים ו-Todoist חובר. תשלום אינו נספר כאן. אין בסטטיסטיקה שמות מוצרים או תוכן רשימות.",created:"הקישור נוצר",opens:"פתיחות קישור",starts:"התחלות התקנה",installed:"מכשירים מותקנים",push:"מכשירים עם התראות",last:"פעילות אחרונה",adds:"נוספו: 7 ימים / 30 ימים / סך הכול",days:"ימים פעילים: 7 / 30",devices:"מכשירים פעילים ב-30 ימים",vm:"בקול / ידנית ב-30 ימים",labelPh:"תווית, למשל: משפחת Cohen",save:"שמירת תווית",never:"—",unknownDate:"לפני הסטטיסטיקה (.61)",del:"מחיקת קישור",delUnused:"מחיקת כל הקישורים הלא־משומשים בלי תווית",confirmDel:"למחוק את הקישור הזה? הוא יפסיק לעבוד.",confirmUnused:"למחוק את כל הקישורים הלא־משומשים בלי תווית? הם יפסיקו לעבוד. קישורים עם תווית ומשפחות מותקנות לא ייפגעו.",deleted:"קישורים שנמחקו: ",st:{new:"לא נפתח",opened:"נפתח, ההתקנה לא התחילה",started:"ההתקנה התחילה ולא הסתיימה",bound:"מותקן, המשפחה מחוברת",expired:"הקישור פג, לא הייתה התקנה",bound_expired:"מותקן, הקישור פג"}}
 };
 var lang=localStorage.getItem("balabos_dashboard_lang")||((navigator.language||"ru").slice(0,2));
 if(!T[lang])lang="en";
@@ -63,7 +65,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function applyLang(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==="he"?"rtl":"ltr";
- $("langSel").value=lang;$("subtitle").textContent=T[lang].sub;$("version").textContent="Balabos Dashboard · "+T[lang].version+" "+APP_VERSION;$("note").textContent=T[lang].note;
+ $("langSel").value=lang;$("subtitle").textContent=T[lang].sub;$("version").textContent="Balabos Dashboard · "+T[lang].version+" "+APP_VERSION;$("note").textContent=T[lang].note;$("updateText").textContent=T[lang].updateAvail;$("updateBtn").textContent=T[lang].updateNow;
  $("loginBtn").textContent=T[lang].login;$("logoutBtn").textContent=T[lang].logout;$("refreshBtn").textContent=T[lang].refresh;$("deleteUnusedBtn").textContent=T[lang].delUnused;
  var logged=!!(oauth&&oauth.access_token);
  $("loginBtn").hidden=logged;$("logoutBtn").hidden=!logged;$("refreshBtn").hidden=!logged;$("deleteUnusedBtn").hidden=!logged;
@@ -176,6 +178,36 @@ $("deleteUnusedBtn").addEventListener("click",function(){
   .catch(function(){$("error").textContent=T[lang].fail})
   .then(function(){btn.disabled=false});
 });
+
+var updateChecking=false;
+function isEditingLabel(){
+ var a=document.activeElement;
+ return !!(a&&a.tagName==="INPUT"&&a.hasAttribute("data-label"));
+}
+function checkForUpdate(){
+ if(updateChecking||document.visibilityState==="hidden")return Promise.resolve(false);
+ updateChecking=true;
+ return fetch("/dashboard?version-check="+Date.now(),{cache:"no-store"})
+  .then(function(r){return r.ok?r.text():""})
+  .then(function(html){
+   var m=html.match(/APP_VERSION\s*=\s*"([^"]+)"/);
+   if(!m||m[1]===APP_VERSION)return false;
+   var target=m[1];
+   var guard="balabos_dashboard_reloaded_for";
+   if(isEditingLabel()||sessionStorage.getItem(guard)===target){
+     $("updateBar").hidden=false;return true;
+   }
+   sessionStorage.setItem(guard,target);
+   location.reload();
+   return true;
+  }).catch(function(){return false})
+  .then(function(v){updateChecking=false;return v});
+}
+$("updateBtn").addEventListener("click",function(){location.reload()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")checkForUpdate()});
+window.addEventListener("focus",checkForUpdate);
+setInterval(checkForUpdate,5*60*1000);
+setTimeout(checkForUpdate,2000);
 applyLang();
 handleCallback().then(function(){applyLang();load()});
 </script>
