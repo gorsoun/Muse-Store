@@ -803,24 +803,31 @@ function xmlField(block, tag) {
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").trim();
 }
 async function carrefourCatalog(env) {
-  const cacheKey = "store:carrefour:catalog-url";
+  const cacheKey = "store:carrefour:catalog-url-v2";
   let fileUrl = await env.INVITES.get(cacheKey);
   if (!fileUrl) {
     const indexRes = await fetch("https://prices.carrefour.co.il/", {
-      headers: { "user-agent": "Balabos/1.0 (+https://balabos.drg.co.il)" },
-      signal: AbortSignal.timeout(6000),
+      headers: { "user-agent": "Mozilla/5.0 (compatible; Balabos/1.0; +https://balabos.drg.co.il)" },
+      signal: AbortSignal.timeout(12000),
     });
     if (!indexRes.ok) return null;
     const html = await indexRes.text();
-    const hrefs = [...html.matchAll(/href="([^"]*Price(?:Full)?[^"]*471[^"]*\.gz)"/g)].map((m) => m[1]);
-    if (!hrefs.length) return null;
-    hrefs.sort();
-    fileUrl = new URL(hrefs[hrefs.length - 1], "https://prices.carrefour.co.il/").href;
+    // Portal inlines a JS files array plus a yyyyMMdd path; filenames are
+    // PriceFull<chain>-<subchain>-<store>-<date>-<time>.gz (5-segment) or
+    // PriceFull<chain>-<store>-<datetime>.gz. Download: /<path>/<filename>.
+    const pathM = html.match(/path\s*[:=]\s*["'](\d{8})["']/);
+    const names = [...html.matchAll(/PriceFull[\w.-]*\.gz/g)].map((m) => m[0]);
+    const hrefs = [...html.matchAll(/href="([^"]*Price(?:Full)?[^"]*\.gz)"/g)].map((m) => m[1]);
+    let candidates = names.map((n) => (pathM ? pathM[1] + "/" + n : n)).concat(hrefs);
+    if (!candidates.length) return null;
+    const score = (u) => (/471/.test(u) ? 3 : 0) + (/-010-/.test(u) ? 2 : 0) + (/PriceFull/.test(u) ? 1 : 0);
+    candidates.sort((a, b) => score(a) - score(b) || (a < b ? -1 : 1));
+    fileUrl = new URL(candidates[candidates.length - 1], "https://prices.carrefour.co.il/").href;
     await env.INVITES.put(cacheKey, fileUrl, { expirationTtl: 6 * 60 * 60 });
   }
   const res = await fetch(fileUrl, {
-    headers: { "user-agent": "Balabos/1.0 (+https://balabos.drg.co.il)" },
-    signal: AbortSignal.timeout(8000),
+    headers: { "user-agent": "Mozilla/5.0 (compatible; Balabos/1.0; +https://balabos.drg.co.il)" },
+    signal: AbortSignal.timeout(15000),
   });
   if (!res.ok || !res.body) return null;
   let stream = res.body;
@@ -832,7 +839,7 @@ async function carrefourCatalog(env) {
   for (const m of xml.matchAll(/<Item>([\s\S]*?)<\/Item>/g)) {
     const name = xmlField(m[1], "ItemName");
     if (!name) continue;
-    items.push({ name, price: xmlField(m[1], "ItemPrice") });
+    items.push({ name, price: xmlField(m[1], "ItemPrice"), code: xmlField(m[1], "ItemCode") });
     if (items.length >= 60000) break;
   }
   return items.length ? items : null;
