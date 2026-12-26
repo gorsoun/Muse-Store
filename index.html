@@ -686,7 +686,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.86";
+      var APP_VERSION = "2026-12-21.87";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -2848,7 +2848,12 @@
         }).then(function (res) {
           if (res && res.categories && typeof res.categories === "object") {
             Object.keys(res.categories).forEach(function (k) {
-              if (CATEGORY_KEYS.indexOf(res.categories[k]) !== -1) learnedCategories[k] = res.categories[k];
+              if (CATEGORY_KEYS.indexOf(res.categories[k]) !== -1) {
+                learnedCategories[k] = isMeatFood(k) ? "products" : res.categories[k];
+              }
+            });
+            Object.keys(learnedCategories).forEach(function (k) {
+              if (isMeatFood(k)) learnedCategories[k] = "products";
             });
             saveLearnedCategories();
           }
@@ -2856,6 +2861,7 @@
       }
       function learnCategory(name, category) {
         if (CATEGORY_KEYS.indexOf(category) === -1) return;
+        if (isMeatFood(name)) category = "products";
         var key = learnedCategoryKey(name);
         if (!key || key.length > 80) return;
         learnedCategories[key] = category;
@@ -2869,9 +2875,20 @@
         }).catch(function () { /* local fallback already saved */ });
       }
       var PRODUCE_WORDS = ["помидор","томат","огурец","огурц","картош","картофел","лук","морков","капуст","перец","чеснок","свекл","редис","редьк","кабачок","кабачк","цукини","баклажан","брокколи","цветная капуста","сельдерей","шпинат","листья салата","хаса","руккол","укроп","петрушк","кинз","базилик","мята","зелень","лук зеленый","зеленый лук","порей","тыкв","кукуруз","горошек","фасоль стручков","спарж","артишок","фенхель","имбир","джинджер","хрен","репа","пастернак","топинамбур","батат","авокадо","лимон","лайм","апельсин","мандарин","грейпфрут","помел","яблок","груш","банан","виноград","клубник","малин","черник","голубик","ежевик","смородин","крыжовник","вишн","черешн","слив","персик","нектарин","абрикос","дыня","арбуз","манго","ананас","киви","гранат","хурм","инжир","финик","папай","маракуй","личи","кокос","оливк","маслин","гриб","шампиньон","вешенк","лисичк","опят","tomato","cucumber","potato","onion","carrot","cabbage","pepper","garlic","beet","radish","zucchini","eggplant","broccoli","cauliflower","celery","spinach","lettuce","arugula","dill","parsley","cilantro","basil","mint","herb","leek","pumpkin","corn","peas","asparagus","artichoke","fennel","ginger","sweet potato","avocado","lemon","lime","orange","mandarin","grapefruit","apple","pear","banana","grape","strawberr","raspberr","blueberr","blackberr","currant","cherry","plum","peach","nectarine","apricot","melon","watermelon","mango","pineapple","kiwi","pomegranate","persimmon","fig","date","papaya","passion fruit","lychee","coconut","olive","mushroom","עגבני","מלפפון","תפוחי אדמה","תפוח אדמה","בצל","גזר","כרוב","פלפל","שום","סלק","צנון","קישוא","חציל","ברוקולי","כרובית","סלרי","תרד","חסה","רוקט","שמיר","פטרוזיליה","כוסברה","בזיליקום","נענע","כרישה","דלעת","תירס","אפונה","אספרגוס","ארטישוק","שומר","גינגר","בטטה","אבוקדו","לימון","ליים","תפוז","מנדרינה","אשכולית","תפוח","אגס","בננה","ענב","תות","פטל","אוכמני","דובדבן","שזיף","אפרסק","נקטרינה","משמש","מלון","אבטיח","מנגו","אננס","קיווי","רימון","אפרסמון","תאנה","תמר","פפאיה","פסיפלורה","ליצי","קוקוס","זית","פטרי"];
-      var PRODUCT_WORDS = ["молок","творог","сыр","хлеб","батон","булк","лаваш","пит","тортиль","сахар","соль","мука","рис","гречк","макарон","спагетти","лапш","паста","яйц","масло","сливк","сметан","кефир","йогурт","куриц","курин","ножк","крыл","филе","мяс","говядин","свинин","баранин","индейк","утк","фарш","рыб","лосос","соломон","форел","тунец","сардин","скумбри","сельд","креветк","кальмар","мидии","краб","колбас","ветчин","сосиск","сардельк","бекон","пастрам","салями","хумус","тхина","фалафель","пицц","бургер","пельмен","вареник","блин","сырник","котлет","шницел","стейк","шашлык","кебаб","суп","борщ","плов","лазань","равиоли","суши","ролл","консерв","соус","кетчуп","майонез","уксус","специ","дрожж","печень","конфет","шоколад","торт","хлопья","мюсли","каша","овсян","крупа","чечевиц","нут","фасол","горох","орех","миндал","фисташк","арахис","семечк","мед","варень","джем","морожен","пиво","вино","водка","виски","коньяк","шампанск","сок","нектар","вода","газировк","лимонад","кофе","чай","какао","milk","cheese","bread","sugar","salt","flour","rice","pasta","egg","butter","cream","yogurt","chicken","meat","beef","pork","turkey","fish","salmon","tuna","sausage","ham","bacon","salami","hummus","tahini","pizza","burger","soup","sauce","ketchup","mayonnaise","vinegar","spice","cookie","chocolate","cake","cereal","oat","lentil","chickpea","bean","nut","almond","peanut","honey","jam","ice cream","beer","wine","vodka","juice","water","coffee","tea","cocoa","חלב","גבינה","לחם","סוכר","מלח","קמח","אורז","פסטה","ביצ","חמאה","שמנת","יוגורט","עוף","בשר","בקר","הודו","דג","סלמון","טונה","נקניק","פסטרמה","חומוס","טחינה","פיצה","המבורגר","מרק","רוטב","קטשופ","מיונז","חומץ","תבלין","עוגי","שוקולד","עוגה","דגני","עדש","חומוס","שעועית","אגוז","שקד","בוטנ","דבש","ריבה","גלידה","בירה","יין","מיץ","מים","קפה","תה"];
+      var PRODUCT_WORDS = ["молок","творог","сыр","хлеб","батон","булк","лаваш","пит","тортиль","сахар","соль","мука","рис","гречк","макарон","спагетти","лапш","паста","яйц","масло","сливк","сметан","кефир","йогурт","куриц","курин","ножк","крыл","филе","мяс","говядин","свинин","баранин","индейк","утк","фарш","рыб","лосос","соломон","форел","тунец","сардин","скумбри","сельд","креветк","кальмар","мидии","краб","колбас","ветчин","сосиск","сардельк","бекон","пастрам","салями","хумус","тхина","фалафель","пицц","бургер","пельмен","вареник","блин","сырник","котлет","шницел","стейк","шашлык","кебаб","суп","борщ","плов","лазань","равиоли","суши","ролл","консерв","соус","кетчуп","майонез","уксус","специ","дрожж","печень","конфет","шоколад","торт","хлопья","мюсли","каша","овсян","крупа","чечевиц","нут","фасол","горох","орех","миндал","фисташк","арахис","семечк","мед","варень","джем","морожен","пиво","вино","водка","виски","коньяк","шампанск","сок","нектар","вода","газировк","лимонад","кофе","чай","какао","milk","cheese","bread","sugar","salt","flour","rice","pasta","egg","butter","cream","yogurt","chicken","meat","beef","pork","turkey","fish","salmon","tuna","sausage","ham","bacon","salami","hummus","tahini","pizza","burger","soup","sauce","ketchup","mayonnaise","vinegar","spice","cookie","chocolate","cake","cereal","oat","lentil","chickpea","bean","nut","almond","peanut","honey","jam","ice cream","beer","wine","vodka","juice","water","coffee","tea","cocoa","חלב","גבינה","לחם","סוכר","מלח","קמח","אורז","פסטה","ביצ","חמאה","שמנת","יוגורט","עוף","בשר","בקר","הודו","דג","סלמון","טונה","נקניק","פסטרמה","חומוס","טחינה","פיצה","המבורגר","מרק","רוטב","קטשופ","מיונז","חומץ","תבלין","עוגי","שוקולד","עוגה","דגני","עדש","חומוס","שעועית","אגוז","שקד","בוטנ","דבש","ריבה","גלידה","בירה","יין","מיץ","מים","קפה","תה","כבש","פרגית","כנפיים","חזה עוף","שניצל","סטייק","קבב","נקניקיות","דגים","סרדינ","שרימפס","קלמרי","הרינג","פורל","בקלה","פילה","בשר טחון","lamb","duck","steak","schnitzel","pepperoni","pastrami","shrimp","sardine","herring","trout","cod","fillet","ground","mince","wings","drumstick","thigh","liver","cutlet","kebab","грудинк","окорочк","бедр","голен","печенк","сердечк","желудк","тушк","ребрышк","рёбрышк","антрекот","вырезк","корейк","шейк","рульк","бекон","хамон","прошутто","мортаделл","буженин","карбонад","язык говяж","хвост говяж"];
       var HOUSEHOLD_WORDS = ["порошок","мыло","туалетн","салфет","губк","мусор","батарей","лампоч","средство","посуд","стирк","отбеливател","полотенц","фольг","пленк","перчат","тряпк","швабр","веник","клей","скотч","ножниц","свеч","спичк","зажигал","уголь","розжиг","противн","форма для выпечки","шапочка для душа","кондиционер для белья","мешки для мусора","бумага","detergent","soap","toilet paper","napkin","sponge","trash","battery","batteries","light bulb","dish","laundry","bleach","towel","foil","glove","mop","broom","glue","tape","scissors","candle","match","charcoal","אבקת כביסה","סבון","נייר טואלט","מפיות","ספוג","אשפה","סוללות","נורה","כלים","כביסה","אקונומיקה","מגבת","נייר כסף","כפפות","מגב","מטאטא","דבק","מספריים","נר","גפרורים","פחם"];
       var PHARMA_WORDS = ["таблет","витамин","пластыр","бинт","вата","крем для рук","крем для лица","зубн","шампун","дезодорант","бритв","лосьон","мазь","капл","сироп от кашля","парацетамол","ибупрофен","омепрадекс","омепразол","аспирин","антисептик","гель для душа","пена для бритья","щетк","лекарств","аптек","бинт","перекис","йод","зеленк","термометр","маска медицин","tablet","vitamin","bandage","cotton","toothpaste","toothbrush","shampoo","deodorant","razor","lotion","ointment","paracetamol","ibuprofen","aspirin","antiseptic","shower gel","medicine","pharmacy","תרופה","ויטמין","פלסטר","תחבושת","צמר גפן","משחת שיניים","מברשת שיניים","שמפו","דאודורנט","סכין גילוח","קרם ידיים","משחה","אקמול","איבופרופן","אספירין","חיטוי","גיל רחצה"];
+      // Meat/fish/poultry/deli are groceries, always. A learned
+      // clarification answer (or a manual section edit) must never
+      // file בקר / говядина / beef under pharmacy or household —
+      // that is exactly how בקר ended up in «בית מרקחת וטיפוח»:
+      // learnedCategories was checked before the dictionary, and
+      // migration refused to move known products out of pharmacy.
+      var MEAT_FOOD_WORDS = ["мяс","говядин","говяж","свинин","свин","баранин","баран","ягн","куриц","курин","индейк","утк","фарш","колбас","сосиск","сардельк","ветчин","бекон","салями","пастрам","стейк","шашлык","кебаб","котлет","шницел","пельмен","рыб","лосос","соломон","форел","тунец","сардин","скумбри","сельд","креветк","кальмар","мидии","краб","филе","крыл","ножк","окорочк","грудинк","антрекот","вырезк","буженин","карбонад","хамон","beef","meat","chicken","pork","lamb","turkey","duck","sausage","ham","bacon","salami","pepperoni","pastrami","steak","schnitzel","kebab","cutlet","fish","salmon","tuna","sardine","herring","trout","shrimp","fillet","ground","mince","בקר","בשר","עוף","הודו","כבש","פרגית","כנפיים","נקניק","פסטרמה","שניצל","סטייק","קבב","דג","סלמון","טונה","סרדינ","שרימפס","קלמרי","פילה"];
+      function isMeatFood(name) {
+        var canonical = canonicalProductName(String(name || ""));
+        return categoryWordHit(canonical + " " + String(name || ""), MEAT_FOOD_WORDS);
+      }
       function categoryWordHit(text, words) {
         var n = " " + norm(text).replace(/[-]/g, " ") + " ";
         var tokens = n.split(/\s+/).filter(Boolean);
@@ -2885,6 +2902,8 @@
         });
       }
       function classifyCategory(name) {
+        // Known meat/fish/deli beats any learned answer.
+        if (isMeatFood(name)) return "products";
         var key = learnedCategoryKey(name);
         if (key && learnedCategories[key]) return learnedCategories[key];
         var canonical = canonicalProductName(String(name || ""));
@@ -3963,14 +3982,16 @@
             return String(sec.id) === String(task.section_id || "");
           })[0] || null;
           var currentCat = currentSec ? categoryForSection(currentSec) : null;
-          // Only rework the general sections: items deliberately
-          // placed in home/pharmacy/produce stay unless the known
-          // category is produce/home/pharmacy and current is
-          // products/misc/no section. A products-classified item
-          // sitting in produce (pickled cucumbers) goes back.
+          // Rework general sections, and known food misfiled in
+          // pharmacy/household goes back to products/produce
+          // (בקר in pharmacy, .87). Move preserves bought labels:
+          // only section_id changes via /move.
           var fromGeneral = !currentSec || currentCat === "products" || currentCat === "misc";
-          var backToProducts = cat === "products" && currentCat === "produce";
-          if (!fromGeneral && !backToProducts) return;
+          var backToProducts = cat === "products" &&
+            (currentCat === "produce" || currentCat === "pharmacy" || currentCat === "home");
+          var foodOutOfPharmacy = (cat === "products" || cat === "produce") &&
+            (currentCat === "pharmacy" || currentCat === "home");
+          if (!fromGeneral && !backToProducts && !foodOutOfPharmacy) return;
           moving.push({ task: task, target: target });
         });
         if (!moving.length) return;
