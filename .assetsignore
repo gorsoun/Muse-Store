@@ -6,3 +6,7 @@ wrangler.toml
 # oauth-client.json отдаёт worker под текущий домен; статический файл
 # с чужим client_id перекрывал его и ломал refresh (OAuth 400)
 oauth-client.json
+
+# Muse local online-queue signing key/script: never serve or publish
+online-queue-key.json
+online-queue.mjs

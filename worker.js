@@ -23,6 +23,9 @@
 // POST /online/status       — статус запроса по id + хэшу проекта
 // POST /online/claim        — Muse (владелец) забирает старейший запрос
 // POST /online/complete     — Muse (владелец) закрывает запрос с результатом
+// POST /online/list         — Muse: список pending/claimed запросов
+// Claim/list/complete также принимают подпись Ed25519 Muse
+// (X-Balabos-Timestamp + X-Balabos-Signature), без ADMIN_KEY и токена Todoist.
 // GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY,
 //                             запасной путь восстановления)
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
@@ -397,7 +400,36 @@ async function knownProjectHash(env, hash) {
   }
   return false;
 }
-async function onlineOwnerOk(request, env, body) {
+// Public half of Muse's local Ed25519 queue key. The private key
+// lives only in ~/workspace/pokupki-app/online-queue-key.json on
+// Muse's machine (chmod 600) and is never published. Signed claim
+// lets background Muse pick up requests without ADMIN_KEY (which
+// Muse does not know) and without a Todoist token.
+const ONLINE_QUEUE_PUBLIC_KEY_SPKI_B64 = "MCowBQYDK2VwAyEAQBbI/U+6CxlQicjb1lFo6dx0gzJ7XfqI2CWUXuAMW9w=";
+function b64ToBytes(b64) {
+  const bin = atob(String(b64 || ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function onlineSignedOk(request, rawBody) {
+  const ts = String(request.headers.get("x-balabos-timestamp") || "");
+  const sig = String(request.headers.get("x-balabos-signature") || "");
+  if (!/^\d{10,16}$/.test(ts) || !sig) return false;
+  const tsNum = Number(ts);
+  const tsMs = ts.length <= 10 ? tsNum * 1000 : tsNum;
+  if (!Number.isFinite(tsMs) || Math.abs(Date.now() - tsMs) > 5 * 60 * 1000) return false;
+  try {
+    const key = await crypto.subtle.importKey(
+      "spki", b64ToBytes(ONLINE_QUEUE_PUBLIC_KEY_SPKI_B64),
+      { name: "Ed25519" }, false, ["verify"]);
+    const data = new TextEncoder().encode(ts + "." + rawBody);
+    return await crypto.subtle.verify(
+      { name: "Ed25519" }, key, b64ToBytes(sig), data);
+  } catch { return false; }
+}
+async function onlineOwnerOk(request, env, body, rawBody) {
+  if (await onlineSignedOk(request, rawBody || "")) return true;
   const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (env.ADMIN_KEY && key && timingSafeEqual(key, env.ADMIN_KEY)) return true;
   if (body && validTodoistToken(body.todoist_token)) {
@@ -411,7 +443,9 @@ async function handleOnline(request, env, url) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
   if (request.method !== "POST") return Response.json({ ok: false, error: "method" }, { status: 405, headers: cors });
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const body = await readJson(request);
+  const rawBody = await request.text();
+  let body = {};
+  try { body = JSON.parse(rawBody || "{}"); } catch { body = {}; }
   if (url.pathname === "/online/request") {
     const projectHashValue = String(body.projectHash || "");
     const deviceId = String(body.deviceId || "");
@@ -455,7 +489,7 @@ async function handleOnline(request, env, url) {
     if (await pushRateLimited(env, "onlineowner:" + ip, 60)) {
       return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
     }
-    if (!(await onlineOwnerOk(request, env, body))) {
+    if (!(await onlineOwnerOk(request, env, body, rawBody))) {
       return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
     }
     if (url.pathname === "/online/complete") {
@@ -757,7 +791,7 @@ function pushCors(request) {
   return {
     "access-control-allow-origin": allowed ? origin : "https://balabos.drg.co.il",
     "access-control-allow-methods": "GET, POST, OPTIONS",
-    "access-control-allow-headers": "content-type, authorization",
+    "access-control-allow-headers": "content-type, authorization, x-balabos-timestamp, x-balabos-signature",
     "cache-control": "no-store",
   };
 }
