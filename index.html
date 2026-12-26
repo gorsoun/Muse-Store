@@ -683,7 +683,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.68";
+      var APP_VERSION = "2026-12-21.69";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -1178,12 +1178,13 @@
       // timer fired under the system prompt, then declared failure)
       // and a chat list that looked like nothing had happened.
       // So: copy the text first (clipboard backup), show the exact
-      // steps, then on Android use a proper ACTION_SEND intent to
-      // com.whatsapp with EXTRA_TEXT as the primary route (the .38
-      // failure was intent://send with scheme=whatsapp, a VIEW
-      // intent, not this). The whatsapp:// scheme is the fallback,
-      // and on iOS the primary route. Never api.whatsapp.com: that
-      // is the web share page with Open app / Download.
+      // steps, then use the direct whatsapp:// scheme, which opened
+      // WhatsApp's chat list on Robert's phone. Never use an Android
+      // intent URI naming the WhatsApp package: in .68 Chrome could
+      // not resolve that intent and itself opened the package page
+      // in Google Play, even though WhatsApp was installed. No
+      // store fallback of any kind, and never the web share page
+      // with Open app / Download either.
       // Failure is declared only after both routes, with the page
       // visible AND focused for the whole wait: a system prompt or
       // WhatsApp itself takes focus/visibility, which cancels or
@@ -1191,16 +1192,12 @@
       function whatsappUrlFor(userAgent,text){
         return "whatsapp://send?text="+encodeURIComponent(text);
       }
-      function whatsappIntentUrlFor(userAgent,text){
-        if(/android/i.test(userAgent||"")){
-          return "intent:#Intent;action=android.intent.action.SEND;type=text/plain;package=com.whatsapp;S.android.intent.extra.TEXT="+encodeURIComponent(text)+";end";
-        }
-        return null;
-      }
       function whatsappRoutesFor(userAgent,text){
-        var intent=whatsappIntentUrlFor(userAgent,text);
-        var scheme=whatsappUrlFor(userAgent,text);
-        return intent ? [intent,scheme] : [scheme];
+        // Primary route first; the slash variant is only a second
+        // whatsapp:// scheme attempt if the page stayed visible and
+        // focused, meaning the first attempt did not leave Balabos.
+        return [whatsappUrlFor(userAgent,text),
+                "whatsapp://send/?text="+encodeURIComponent(text)];
       }
       function assistantMsg(key,text){
         return t(key).replace("{name}",assistantName||"")
@@ -5544,7 +5541,7 @@
       // Back guard: one sentinel entry under everything, so Back from
       // the list re-arms instead of leaving the installed app for a
       // blank browser page with the URL in the middle (the page left
-      // behind by an external whatsapp:// / intent:// hand-off or a
+      // behind by an external whatsapp:// hand-off or a
       // stale overlay entry). Back from a layer still closes it.
       var guardArmed = false;
       function armBackGuard() {
