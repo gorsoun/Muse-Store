@@ -19,6 +19,10 @@
 // POST /owner/new           — семейная ссылка для владельца по аккаунту
 // POST /owner/stats         — статистика ссылок/использования (только владелец)
 // POST /usage/event         — анонимные счётчики использования (без названий)
+// POST /online/request      — фоновый запрос Muse заполнить корзину магазина
+// POST /online/status       — статус запроса по id + хэшу проекта
+// POST /online/claim        — Muse (владелец) забирает старейший запрос
+// POST /online/complete     — Muse (владелец) закрывает запрос с результатом
 // GET /admin/new?key=...    — создать семейную ссылку (секрет ADMIN_KEY,
 //                             запасной путь восстановления)
 // GET /admin/check?key=...  — проверить ключ владельца, ничего не создаёт
@@ -371,6 +375,128 @@ async function handleUsage(request, env, url) {
   await env.INVITES.put(key, JSON.stringify(rec), { expirationTtl: 90 * 24 * 60 * 60 });
   return Response.json({ ok: true }, { headers: cors });
 }
+
+/* ================= Online order background queue =================
+   Balabos sends the fill-cart request in the background instead of
+   making the user send a WhatsApp message. No credentials and no
+   Todoist token in the request: only project hash, store and items.
+   Creation is accepted only for a project hash bound to a family
+   invite, so random hashes cannot spam Muse's queue. Claim and
+   complete require owner proof (Todoist token verified like the
+   dashboard, never stored) or the ADMIN_KEY recovery secret. */
+const ONLINE_REQ_PREFIX = "online:req:";
+const ONLINE_TTL = 7 * 24 * 60 * 60;
+function cleanText(v, max) {
+  return String(v || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+}
+async function knownProjectHash(env, hash) {
+  for (const name of await listAllKeys(env)) {
+    if (!/^[0-9a-f]{32}$/.test(name)) continue;
+    const state = parseInviteRaw(await env.INVITES.get(name));
+    if (state && state.project_hash && timingSafeEqual(state.project_hash, hash)) return true;
+  }
+  return false;
+}
+async function onlineOwnerOk(request, env, body) {
+  const key = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
+  if (env.ADMIN_KEY && key && timingSafeEqual(key, env.ADMIN_KEY)) return true;
+  if (body && validTodoistToken(body.todoist_token)) {
+    const st = await ownerStatus(env, body.todoist_token);
+    return st.owner;
+  }
+  return false;
+}
+async function handleOnline(request, env, url) {
+  const cors = pushCors(request);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST") return Response.json({ ok: false, error: "method" }, { status: 405, headers: cors });
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  const body = await readJson(request);
+  if (url.pathname === "/online/request") {
+    const projectHashValue = String(body.projectHash || "");
+    const deviceId = String(body.deviceId || "");
+    const storeName = cleanText(body.store && body.store.name, 80);
+    let storeUrl = "";
+    try { const u = new URL(String(body.store && body.store.url || "")); if (u.protocol === "https:") storeUrl = u.origin; } catch {}
+    const items = Array.isArray(body.items) ? body.items.slice(0, 100).map((x) => ({
+      id: cleanText(x && x.id, 40), name: cleanText(x && x.name, 120), qtyText: cleanText(x && x.qtyText, 60),
+    })).filter((x) => x.name) : [];
+    if (!validProjectHash(projectHashValue) || !validDeviceId(deviceId) || !storeName || !storeUrl || !items.length) {
+      return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+    }
+    if (await pushRateLimited(env, "online:" + deviceId + ":" + ip, 10)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    if (!(await knownProjectHash(env, projectHashValue))) {
+      return Response.json({ ok: false, error: "unknown_project" }, { status: 403, headers: cors });
+    }
+    const id = randomToken();
+    const rec = { id, status: "pending", created: Date.now(), projectHash: projectHashValue,
+      deviceHash: await deviceHash(deviceId), store: { name: storeName, url: storeUrl },
+      items, lang: cleanText(body.lang, 5) };
+    await env.INVITES.put(ONLINE_REQ_PREFIX + id, JSON.stringify(rec), { expirationTtl: ONLINE_TTL });
+    return Response.json({ ok: true, requestId: id, status: "pending" }, { headers: cors });
+  }
+  if (url.pathname === "/online/status") {
+    const id = String(body.requestId || ""), hash = String(body.projectHash || "");
+    if (!/^[0-9a-f]{32}$/.test(id) || !validProjectHash(hash)) {
+      return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+    }
+    let rec = null;
+    try { rec = JSON.parse((await env.INVITES.get(ONLINE_REQ_PREFIX + id)) || "null"); } catch {}
+    if (!rec || !timingSafeEqual(rec.projectHash || "", hash)) {
+      return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+    }
+    return Response.json({ ok: true, requestId: id, status: rec.status, created: rec.created,
+      claimedAt: rec.claimedAt || null, completedAt: rec.completedAt || null, result: rec.result || null },
+      { headers: cors });
+  }
+  if (url.pathname === "/online/claim" || url.pathname === "/online/list" || url.pathname === "/online/complete") {
+    if (await pushRateLimited(env, "onlineowner:" + ip, 60)) {
+      return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+    }
+    if (!(await onlineOwnerOk(request, env, body))) {
+      return Response.json({ ok: false, error: "not_owner" }, { status: 403, headers: cors });
+    }
+    if (url.pathname === "/online/complete") {
+      const id = String(body.requestId || "");
+      if (!/^[0-9a-f]{32}$/.test(id)) return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+      let rec = null;
+      try { rec = JSON.parse((await env.INVITES.get(ONLINE_REQ_PREFIX + id)) || "null"); } catch {}
+      if (!rec) return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+      rec.status = body.status === "failed" ? "failed" : "done";
+      rec.completedAt = Date.now();
+      const r = body.result && typeof body.result === "object" ? body.result : {};
+      rec.result = {
+        added: Array.isArray(r.added) ? r.added.slice(0, 100).map((x) => cleanText(x, 120)) : [],
+        missing: Array.isArray(r.missing) ? r.missing.slice(0, 100).map((x) => ({
+          name: cleanText(x && x.name, 120), reason: cleanText(x && x.reason, 200) })) : [],
+        note: cleanText(r.note, 500),
+      };
+      await env.INVITES.put(ONLINE_REQ_PREFIX + id, JSON.stringify(rec), { expirationTtl: ONLINE_TTL });
+      return Response.json({ ok: true, requestId: id, status: rec.status }, { headers: cors });
+    }
+    const recs = [];
+    for (const name of await listAllKeys(env, ONLINE_REQ_PREFIX)) {
+      let rec = null;
+      try { rec = JSON.parse((await env.INVITES.get(name)) || "null"); } catch {}
+      if (rec && (rec.status === "pending" || rec.status === "claimed")) recs.push(rec);
+    }
+    recs.sort((a, b) => a.created - b.created);
+    if (url.pathname === "/online/list") {
+      return Response.json({ ok: true, requests: recs }, { headers: cors });
+    }
+    const next = recs.find((r) => r.status === "pending") || recs[0] || null;
+    if (!next) return Response.json({ ok: true, request: null }, { headers: cors });
+    if (next.status === "pending") {
+      next.status = "claimed"; next.claimedAt = Date.now();
+      await env.INVITES.put(ONLINE_REQ_PREFIX + next.id, JSON.stringify(next), { expirationTtl: ONLINE_TTL });
+    }
+    return Response.json({ ok: true, request: next }, { headers: cors });
+  }
+  return Response.json({ ok: false, error: "not_found" }, { status: 404, headers: cors });
+}
+
 async function listAllKeys(env, prefix) {
   const names = [];
   let cursor;
@@ -911,6 +1037,7 @@ export default {
     if (url.pathname.startsWith("/category/")) return handleCategory(request, env, url);
     if (url.pathname.startsWith("/store/")) return handleStoreSearch(request, env, url);
     if (url.pathname.startsWith("/usage/")) return handleUsage(request, env, url);
+    if (url.pathname.startsWith("/online/")) return handleOnline(request, env, url);
     // Separate owner dashboard entry: not linked from the Balabos app.
     if (url.pathname === "/dashboard" || url.pathname === "/dashboard/") {
       const asset = await env.ASSETS.fetch(new Request(`${url.origin}/dashboard.html`));
