@@ -808,10 +808,11 @@ async function carrefourCatalog(env) {
   if (!fileUrl) {
     const indexRes = await fetch("https://prices.carrefour.co.il/", {
       headers: { "user-agent": "Balabos/1.0 (+https://balabos.drg.co.il)" },
+      signal: AbortSignal.timeout(6000),
     });
     if (!indexRes.ok) return null;
     const html = await indexRes.text();
-    const hrefs = [...html.matchAll(/href="([^"]*PriceFull[^"]*471[^"]*\.gz)"/g)].map((m) => m[1]);
+    const hrefs = [...html.matchAll(/href="([^"]*Price(?:Full)?[^"]*471[^"]*\.gz)"/g)].map((m) => m[1]);
     if (!hrefs.length) return null;
     hrefs.sort();
     fileUrl = new URL(hrefs[hrefs.length - 1], "https://prices.carrefour.co.il/").href;
@@ -819,6 +820,7 @@ async function carrefourCatalog(env) {
   }
   const res = await fetch(fileUrl, {
     headers: { "user-agent": "Balabos/1.0 (+https://balabos.drg.co.il)" },
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok || !res.body) return null;
   let stream = res.body;
@@ -859,7 +861,9 @@ async function handleStoreSearch(request, env, url) {
   let catalog = null;
   try { catalog = await carrefourCatalog(env); } catch { catalog = null; }
   if (!catalog) {
-    return Response.json({ ok: true, available: false, results: [] }, { headers: cors });
+    const unavailable = { ok: true, available: false, results: [] };
+    await env.INVITES.put(cacheKey, JSON.stringify(unavailable), { expirationTtl: 600 });
+    return Response.json(unavailable, { headers: cors });
   }
   const results = queries.map((query) => {
     const tokens = query.toLowerCase().split(/\s+/).filter(Boolean);
