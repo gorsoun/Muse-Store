@@ -903,6 +903,10 @@ async function handlePush(request, env, url) {
 // for an unknown product, shared by project hash. No Todoist token,
 // only normalized product name -> category enum.
 const CATEGORY_VALUES = ["produce", "products", "home", "pharmacy"];
+function validCategoryValue(v) {
+  return CATEGORY_VALUES.includes(v) ||
+    (/^section:[^\u0000-\u001f\u007f]{1,60}$/.test(v));
+}
 async function handleCategory(request, env, url) {
   const cors = pushCors(request);
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
@@ -928,7 +932,7 @@ async function handleCategory(request, env, url) {
     const product = String(body.product || "").replace(/[\u0000-\u001f\u007f]/g, " ")
       .trim().toLowerCase().slice(0, 80);
     const category = String(body.category || "");
-    if (!product || !CATEGORY_VALUES.includes(category)) {
+    if (!product || !validCategoryValue(category)) {
       return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
     }
     if (await pushRateLimited(env, "catset:" + deviceId, 60)) {

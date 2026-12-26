@@ -230,7 +230,7 @@
       .modal-actions button { flex: 1; border-radius: 12px; font-size: 18px; font-weight: 700; padding: 15px; min-height: 56px; border: 0; }
       .modal-actions .primary { background: #2f7bff; color: #fff; }
       .modal-actions .ghost { background: transparent; color: #cfcfcf; border: 1px solid #3b4c6e; }
-      .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 14px; }
+      .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 14px; max-height: 52vh; overflow-y: auto; padding: 2px; }
       .category-grid button { min-height: 72px; border-radius: 14px; border: 1px solid #3b4c6e; background: #16233c; color: #fff; font-size: 20px; font-weight: 700; padding: 14px 10px; }
       .category-grid button:active { background: #2f7bff; }
       html[data-theme="light"] .category-grid button { background:#eaf1ff; color:#0b3d91; border-color:#9fb0c6; }
@@ -686,7 +686,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.87";
+      var APP_VERSION = "2026-12-21.88";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -2822,6 +2822,10 @@
         if (key === "home") return t("categoryHousehold");
         if (key === "pharmacy") return t("categoryPharma");
         if (key === "misc") return t("sectionMisc");
+        if (key && key.indexOf("section:") === 0) {
+          var sec = sectionByLearnedValue(key);
+          return sec ? displaySectionName(sec.name) : key.slice(8);
+        }
         return key || "";
       }
       function sectionForCategory(key) {
@@ -2848,20 +2852,27 @@
         }).then(function (res) {
           if (res && res.categories && typeof res.categories === "object") {
             Object.keys(res.categories).forEach(function (k) {
-              if (CATEGORY_KEYS.indexOf(res.categories[k]) !== -1) {
-                learnedCategories[k] = isMeatFood(k) ? "products" : res.categories[k];
+              if (CATEGORY_KEYS.indexOf(res.categories[k]) !== -1 ||
+                  String(res.categories[k]).indexOf("section:") === 0) {
+                learnedCategories[k] = (isMeatFood(k) &&
+                  (res.categories[k] === "pharmacy" || res.categories[k] === "home"))
+                  ? "products" : res.categories[k];
               }
             });
             Object.keys(learnedCategories).forEach(function (k) {
-              if (isMeatFood(k)) learnedCategories[k] = "products";
+              if (isMeatFood(k) && (learnedCategories[k] === "pharmacy" ||
+                  learnedCategories[k] === "home")) learnedCategories[k] = "products";
             });
             saveLearnedCategories();
           }
         }).catch(function () { /* local learning still works */ });
       }
       function learnCategory(name, category) {
-        if (CATEGORY_KEYS.indexOf(category) === -1) return;
-        if (isMeatFood(name)) category = "products";
+        if (CATEGORY_KEYS.indexOf(category) === -1 &&
+            String(category || "").indexOf("section:") !== 0) return;
+        if (isMeatFood(name) && (category === "pharmacy" || category === "home")) {
+          category = "products";
+        }
         var key = learnedCategoryKey(name);
         if (!key || key.length > 80) return;
         learnedCategories[key] = category;
@@ -2905,7 +2916,10 @@
         // Known meat/fish/deli beats any learned answer.
         if (isMeatFood(name)) return "products";
         var key = learnedCategoryKey(name);
-        if (key && learnedCategories[key]) return learnedCategories[key];
+        if (key && learnedCategories[key]) {
+          return String(learnedCategories[key]).indexOf("section:") === 0
+            ? "products" : learnedCategories[key];
+        }
         var canonical = canonicalProductName(String(name || ""));
         var text = canonical + " " + String(name || "");
         var n = norm(text);
@@ -2919,9 +2933,148 @@
         if (productLookup(canonical) || productLookup(name)) return "products";
         return null; // unknown: ask, one spoken word or a big button
       }
+      /* ===== User's own sublists (custom Todoist sections) =====
+         Robert, 2026-12-26: if the user creates their own sublists,
+         Balabos must recognise what goes where. Custom sections are
+         read from Todoist as-is (never created/deleted here), shown
+         in Todoist order, and matched by the MEANING of their name
+         in ru/en/he: a «Мясо» / «בשר» / "Meat" section receives
+         beef/chicken/sausage; «Напитки» receives juice; without
+         such a section the item goes to «Продукты» as before. */
+      var SECTION_SEMANTICS = [
+        ["meat", ["мясо","мясн","בשר","meat","deli","гастроном","מעדנ"],
+          null], // product side: isMeatFood()
+        ["dairy", ["молочн","חלבי","מוצרי חלב","dairy","сыр","גבינות","cheese"],
+          ["молок","сыр","творог","сметан","кефир","йогурт","сливк","масло сливочн","חלב","גבינ","שמנת","יוגורט","קוטג","milk","cheese","yogurt","cream","butter","cottage"]],
+        ["bread", ["хлеб","выпечк","מאפים","לחם","bread","bakery"],
+          ["хлеб","батон","булк","лаваш","пит","тортиль","багет","круассан","לחם","פית","באגט","קרואסון","bread","bun","pita","baguette","croissant","tortilla"]],
+        ["drinks", ["напитк","пить","משקאות","שתייה","drinks","beverages"],
+          ["сок","нектар","вода","газировк","лимонад","кола","пиво","вино","водка","виски","коньяк","шампанск","кофе","чай","какао","מיץ","מים","קולה","בירה","יין","קפה","תה","juice","water","soda","cola","beer","wine","vodka","coffee","tea","cocoa"]],
+        ["produce2", ["овощ","фрукт","ירקות","פירות","vegetables","fruit","produce"], null],
+        ["frozen", ["заморож","морозил","קפואים","frozen"],
+          ["заморож","пельмен","вареник","морожен","קפוא","גלידה","frozen","dumpling","ice cream"]],
+        ["sweets", ["сладк","сладост","מתוקים","ממתקים","sweets","candy","dessert"],
+          ["конфет","шоколад","торт","печень","вафл","зефир","мармелад","שוקולד","עוגה","עוגי","ממתק","chocolate","cake","cookie","candy"]],
+        ["breakfast", ["завтрак","крупы","ארוחת בוקר","דגנים","breakfast","cereals"],
+          ["хлопья","мюсли","овсян","каша","крупа","гречк","рис","макарон","спагетти","лапш","паста","דגני","שיבולת","אורז","פסטה","cereal","oat","rice","pasta"]],
+        ["cleaning", ["уборк","чистот","ניקיון","cleaning","household","бытов","לבית"],
+          ["порошок","мыло","салфет","губк","мусор","средство","посуд","стирк","отбеливател","סבון","מפיות","ספוג","אשפה","כביסה","אקונומיקה","detergent","soap","napkin","sponge","trash","laundry","bleach"]],
+        ["pharmacy2", ["аптек","фарма","лекарств","בית מרקחת","תרופות","pharmacy","pharma","уход","טיפוח","care"],
+          ["таблет","витамин","пластыр","зубн","шампун","дезодорант","бритв","мазь","лекарств","תרופה","ויטמין","פלסטר","שמפו","דאודורנט","tablet","vitamin","shampoo","deodorant","medicine"]],
+        ["kids", ["дет","ребен","ילדים","תינוק","kids","baby","children"],
+          ["подгузник","детское питание","детск","חיתול","תינוק","diaper","baby food","formula"]],
+        ["pets", ["животн","питом","חיות","pets","pet","кошк","собак","כלב","חתול","cat","dog"],
+          ["корм для","кошач","собач","наполнитель","מזון לחתול","מזון לכלב","חול לחתול","cat food","dog food","pet food","litter"]],
+        ["spices", ["специ","приправ","תבלינים","spices"],
+          ["специ","приправ","перец черный","соль","сахар","уксус","соус","кетчуп","майонез","תבלין","מלח","סוכר","חומץ","רוטב","spice","salt","sugar","vinegar","sauce","ketchup"]],
+        ["canned", ["консерв","שימורים","canned"],
+          ["консерв","тунец","сардин","оливк","маслин","שימור","טונה","סרדינ","זית","canned","tuna","sardine","olive"]]
+      ];
+      function semanticKeyForSectionName(name) {
+        var n = normalizeSectionName(name);
+        for (var i = 0; i < SECTION_SEMANTICS.length; i++) {
+          var names = SECTION_SEMANTICS[i][1];
+          for (var j = 0; j < names.length; j++) {
+            if (n === names[j] || n.indexOf(names[j]) !== -1) return SECTION_SEMANTICS[i][0];
+          }
+        }
+        return null;
+      }
+      function productSemanticKey(name) {
+        if (isMeatFood(name)) return "meat";
+        var canonical = canonicalProductName(String(name || ""));
+        var text = canonical + " " + String(name || "");
+        for (var i = 0; i < SECTION_SEMANTICS.length; i++) {
+          var words = SECTION_SEMANTICS[i][2];
+          if (words && categoryWordHit(text, words)) return SECTION_SEMANTICS[i][0];
+        }
+        if (categoryWordHit(text, PRODUCE_WORDS)) return "produce2";
+        return null;
+      }
+      function customSections() {
+        return (state.sections || []).filter(function (sec) {
+          return !isRegularSectionName(sec.name) && !standardSectionKey(sec.name);
+        });
+      }
+      function customSectionForProduct(name) {
+        var sem = productSemanticKey(name);
+        if (!sem) return null;
+        var found = customSections().filter(function (sec) {
+          return semanticKeyForSectionName(sec.name) === sem;
+        });
+        return found[0] || null;
+      }
+      function sectionByLearnedValue(value) {
+        if (!value || String(value).indexOf("section:") !== 0) return null;
+        var want = normalizeSectionName(String(value).slice(8));
+        return (state.sections || []).filter(function (sec) {
+          return !isRegularSectionName(sec.name) &&
+            normalizeSectionName(sec.name) === want;
+        })[0] || null;
+      }
+      function learnedSectionFor(name) {
+        var key = learnedCategoryKey(name);
+        return key ? sectionByLearnedValue(learnedCategories[key]) : null;
+      }
+      function sectionChoiceValue(sec) {
+        var key = standardSectionKey(sec.name);
+        return key || ("section:" + normalizeSectionName(sec.name));
+      }
+      function resolveTargetSection(name, explicitCategory) {
+        if (explicitCategory && String(explicitCategory).indexOf("section:") === 0) {
+          var byValue = sectionByLearnedValue(explicitCategory);
+          if (byValue) return byValue;
+        }
+        if (explicitCategory && CATEGORY_KEYS.indexOf(explicitCategory) !== -1) {
+          return sectionForCategory(explicitCategory);
+        }
+        if (explicitCategory === "misc") return sectionForCategory("misc");
+        var learned = learnedSectionFor(name);
+        if (learned) return learned;
+        var custom = customSectionForProduct(name);
+        if (custom) return custom;
+        var cat = classifyCategory(name) || "products";
+        return sectionForCategory(cat) || sectionForCategory("products");
+      }
+      function orderedSections() {
+        return (state.sections || []).map(function (sec, idx) {
+          return { sec: sec, idx: idx };
+        }).sort(function (a, b) {
+          var ar = isRegularSectionName(a.sec.name) ? 1 : 0;
+          var br = isRegularSectionName(b.sec.name) ? 1 : 0;
+          if (ar !== br) return ar - br; // regular last
+          var ap = standardSectionKey(a.sec.name) === "produce" ? 0 : 1;
+          var bp = standardSectionKey(b.sec.name) === "produce" ? 0 : 1;
+          if (ap !== bp) return ap - bp; // produce first
+          var ao = a.sec.section_order != null ? a.sec.section_order : a.sec.order;
+          var bo = b.sec.section_order != null ? b.sec.section_order : b.sec.order;
+          if (ao != null && bo != null && ao !== bo) return ao - bo; // Todoist order
+          return a.idx - b.idx;
+        }).map(function (x) { return x.sec; });
+      }
       function parseCategoryAnswer(text) {
         var n = norm(text).replace(/[.,!?«»"']/g, " ").replace(/\s+/g, " ").trim();
         if (!n) return null;
+        // The user's actual sections first: saying «мясо» / «בשר» /
+        // the section's own name chooses that section.
+        var secs = orderedSections().filter(function (sec) {
+          return !isRegularSectionName(sec.name);
+        });
+        for (var si = 0; si < secs.length; si++) {
+          var secName = normalizeSectionName(secs[si].name);
+          var display = normalizeSectionName(displaySectionName(secs[si].name));
+          if (n === secName || n === display ||
+              n.split(" ").indexOf(secName) !== -1) {
+            return sectionChoiceValue(secs[si]);
+          }
+          var sem = semanticKeyForSectionName(secs[si].name);
+          if (sem) {
+            var row = SECTION_SEMANTICS.filter(function (r) { return r[0] === sem; })[0];
+            if (row && row[1].some(function (w) {
+              return n === w || n.split(" ").indexOf(w) !== -1;
+            })) return sectionChoiceValue(secs[si]);
+          }
+        }
         var map = [
           ["produce", ["овощи","овощ","фрукты","фрукт","овощи фрукты","зелень","vegetables","vegetable","veg","fruit","fruits","produce","ירקות","פירות","ירק","פרי","ירקות ופירות"]],
           ["products", ["продукты","продукт","еда","гастрономия","products","product","groceries","grocery","food","deli","מוצרים","מוצר","אוכל","מעדנייה","מעדנים"]],
@@ -2980,9 +3133,15 @@
         $("categoryTitle").textContent =
           t("categoryWherePrefix") + displayProductName(pending.name) + t("categoryWhereSuffix");
         $("categoryHint").textContent = t("categorySayHint");
-        $("categoryGrid").innerHTML = CATEGORY_KEYS.map(function (key) {
+        var choiceSections = orderedSections().filter(function (sec) {
+          return !isRegularSectionName(sec.name);
+        });
+        $("categoryGrid").innerHTML = (choiceSections.length ? choiceSections.map(function (sec) {
+          return '<button type="button" data-category="' + esc(sectionChoiceValue(sec)) + '">' +
+            esc(displaySectionName(sec.name)) + "</button>";
+        }) : CATEGORY_KEYS.map(function (key) {
           return '<button type="button" data-category="' + key + '">' + esc(categoryLabel(key)) + "</button>";
-        }).join("");
+        })).join("");
         $("categoryMicBtn").textContent = t("categoryMic");
         $("categoryCancel").textContent = t("cancel");
         $("categoryOverlay").classList.add("show");
@@ -3130,11 +3289,8 @@
 
       /* ================= Section guessing ================= */
       function guessSectionId(name, category) {
-        var cat = category || classifyCategory(name) || "products";
-        var sec = sectionForCategory(cat);
-        if (sec) return sec.id;
-        var fallback = sectionForCategory("products");
-        return fallback ? fallback.id : null;
+        var sec = resolveTargetSection(name, category || null);
+        return sec ? sec.id : null;
       }
 
       /* ================= Todoist API ================= */
@@ -3813,16 +3969,7 @@
         }
         var html = "";
         var rendered = {};
-        state.sections.slice().sort(function (a, b) {
-          var ar = isRegularSectionName(a.name) ? 1 : 0;
-          var br = isRegularSectionName(b.name) ? 1 : 0;
-          if (ar !== br) return ar - br; // «Регулярное» always last
-          var ak = standardSectionKey(a.name), bk = standardSectionKey(b.name);
-          var ai = ak ? STANDARD_SECTION_ORDER.indexOf(ak) : 99;
-          var bi = bk ? STANDARD_SECTION_ORDER.indexOf(bk) : 99;
-          if (ai !== bi) return ai - bi; // «Овощи-фрукты» first
-          return (a.section_order || a.order || 0) - (b.section_order || b.order || 0);
-        }).forEach(function (sec) {
+        orderedSections().forEach(function (sec) {
           var arr = bySection[sec.id] || [];
           // «Регулярное» and «Овощи-фрукты» stay visible even while
           // empty, so it is clear where such items go.
@@ -3974,9 +4121,9 @@
         visibleTasks(state.tasks).forEach(function (task) {
           var name = parseItem(task.content).name;
           var cat = classifyCategory(name);
-          if (!cat) return;
-          var target = sectionForCategory(cat);
+          var target = resolveTargetSection(name, null);
           if (!target) return;
+          if (!cat && !customSectionForProduct(name) && !learnedSectionFor(name)) return;
           if (String(task.section_id || "") === String(target.id)) return;
           var currentSec = (state.sections || []).filter(function (sec) {
             return String(sec.id) === String(task.section_id || "");
@@ -3991,7 +4138,12 @@
             (currentCat === "produce" || currentCat === "pharmacy" || currentCat === "home");
           var foodOutOfPharmacy = (cat === "products" || cat === "produce") &&
             (currentCat === "pharmacy" || currentCat === "home");
-          if (!fromGeneral && !backToProducts && !foodOutOfPharmacy) return;
+          var toCustom = !standardSectionKey(target.name) &&
+            (fromGeneral || currentCat === "pharmacy" || currentCat === "home" ||
+             currentCat === "produce");
+          var learnedMove = !!learnedSectionFor(name);
+          if (!fromGeneral && !backToProducts && !foodOutOfPharmacy &&
+              !toCustom && !learnedMove) return;
           moving.push({ task: task, target: target });
         });
         if (!moving.length) return;
@@ -4124,7 +4276,8 @@
           buildContent(name, null, null) + " — " + opts.qtyText :
           buildContent(name, qty, root);
         opts = opts || {};
-        var category = opts.category || classifyCategory(name);
+        var category = opts.category || classifyCategory(name) ||
+          ((customSectionForProduct(name) || learnedSectionFor(name)) ? "products" : null);
         if (!category && opts.promptIfUnknown !== false) {
           showCategoryPrompt({ name: name, qty: qty, root: root,
             qtyText: opts.qtyText, silent: opts.silent,
@@ -4138,8 +4291,12 @@
           notifyPushOthers("added", name);
           if (!opts.silent) sendUsage(opts.origin === "manual" ? "manual_add" : "voice_add");
           if (opts && opts.silent) return created;
+          var addedSection = (state.sections || []).filter(function (sec) {
+            return String(sec.id) === String(sectionId || "");
+          })[0];
           setStatus(t("added") + displayContent(content) +
-            t("categoryInSection") + categoryLabel(category || "products") +
+            t("categoryInSection") + (addedSection ? displaySectionName(addedSection.name)
+              : categoryLabel(category || "products")) +
             t("categoryInSectionSuffix") + ".");
           buzz();
           refresh(false);
@@ -4812,10 +4969,16 @@
         $("addRegularLabel").textContent = t("sectionRegular");
         $("addCategoryLabel").textContent = t("categoryLabel");
         var csel = $("addCategory"), ccur = csel.value || "auto";
-        csel.innerHTML = [["auto", t("categoryAuto")],
-          ["produce", categoryLabel("produce")], ["products", categoryLabel("products")],
-          ["home", categoryLabel("home")], ["pharmacy", categoryLabel("pharmacy")],
-          ["misc", categoryLabel("misc")]]
+        var sectionOptions = orderedSections().filter(function (sec) {
+          return !isRegularSectionName(sec.name);
+        }).map(function (sec) {
+          return [sectionChoiceValue(sec), displaySectionName(sec.name)];
+        });
+        csel.innerHTML = [["auto", t("categoryAuto")]].concat(
+          sectionOptions.length ? sectionOptions :
+          [["produce", categoryLabel("produce")], ["products", categoryLabel("products")],
+           ["home", categoryLabel("home")], ["pharmacy", categoryLabel("pharmacy")],
+           ["misc", categoryLabel("misc")]])
           .map(function (o) {
             return '<option value="' + o[0] + '"' + (o[0] === ccur ? " selected" : "") + ">" + esc(o[1]) + "</option>";
           }).join("");
@@ -4912,10 +5075,12 @@
         }
         $("addPeriodRow").hidden = !$("addRegular").checked;
         var ordinaryForCategory = regular ? findTask(item.name, true) : task;
-        var currentCategory = ordinaryForCategory ?
-          categoryForSection((state.sections || []).filter(function (sec) {
+        var currentSection = ordinaryForCategory ?
+          (state.sections || []).filter(function (sec) {
             return String(sec.id) === String(ordinaryForCategory.section_id || "");
-          })[0]) : classifyCategory(item.name);
+          })[0] : null;
+        var currentCategory = currentSection && !isRegularSectionName(currentSection.name)
+          ? sectionChoiceValue(currentSection) : classifyCategory(item.name);
         $("addCategory").value = currentCategory || "auto";
         $("addCategoryRow").hidden = false;
         $("addError").style.display = "none";
@@ -4972,12 +5137,13 @@
           parseItem(task.content);
         var ordinaryTask = wasRegular ? findTask(oldItem.name, true) : task;
         var chosenCategory = (categoryChoice && categoryChoice !== "auto") ? categoryChoice : null;
-        if (chosenCategory && CATEGORY_KEYS.indexOf(chosenCategory) !== -1) {
-          learnCategory(name, chosenCategory);
+        if (chosenCategory && (CATEGORY_KEYS.indexOf(chosenCategory) !== -1 ||
+            chosenCategory.indexOf("section:") === 0 || chosenCategory === "misc")) {
+          learnCategory(name, chosenCategory === "misc" ? "products" : chosenCategory);
         }
         function moveOrdinaryToCategory() {
           if (!chosenCategory || !ordinaryTask) return Promise.resolve();
-          var target = sectionForCategory(chosenCategory);
+          var target = resolveTargetSection(name, chosenCategory);
           if (!target || String(ordinaryTask.section_id || "") === String(target.id)) {
             return Promise.resolve();
           }
