@@ -744,7 +744,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.84";
+      var APP_VERSION = "2026-12-21.85";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -959,6 +959,10 @@
       Object.assign(STR.ru,{ooLoginNowTitle:"Войти в магазин сейчас?",ooLoginNowText:"Логин и пароль вводятся только на сайте магазина. У Muse и Balabos нет твоих учётных данных, и они их не хранят. После входа браузер может запомнить сессию, и следующие заказы откроются уже с выполненным входом.",ooLoginNowBtn:"Войти сейчас",ooLater:"Позже"});
       Object.assign(STR.en,{ooLoginNowTitle:"Sign in to the store now?",ooLoginNowText:"Your login and password are entered only on the store website. Muse and Balabos do not have your credentials and do not store them. After signing in, the browser may remember the session, so future orders open already signed in.",ooLoginNowBtn:"Sign in now",ooLater:"Later"});
       Object.assign(STR.he,{ooLoginNowTitle:"להיכנס לחנות עכשיו?",ooLoginNowText:"שם המשתמש והסיסמה מוזנים רק באתר החנות. ל-Muse ול-Balabos אין את פרטי ההתחברות שלך, והם אינם שומרים אותם. אחרי הכניסה הדפדפן עשוי לזכור את ההפעלה, והזמנות הבאות ייפתחו כבר מחוברות.",ooLoginNowBtn:"היכנס עכשיו",ooLater:"מאוחר יותר"});
+
+      Object.assign(STR.ru,{ooGuideTitle:"Добавь в корзину в магазине",ooGuideText:"Balabos открывает найденный товар в магазине, где ты уже вошёл. Нажми «+» у товара, вернись назад и нажми «Готово, следующий». Приложение Muse не нужно.",ooGuideOpen:"Открыть товар в магазине",ooGuideDone:"Готово, следующий",ooGuideSkip:"Нет в магазине, пропустить",ooGuideFinish:"В корзину магазина попали только те продукты, которые были найдены в магазине",ooNoClaude:"Приложение Muse не нужно."});
+      Object.assign(STR.en,{ooGuideTitle:"Add to the cart in the store",ooGuideText:"Balabos opens the found product in the store where you are already signed in. Tap “+” on the product, go back and tap “Done, next”. No Muse app is needed.",ooGuideOpen:"Open product in store",ooGuideDone:"Done, next",ooGuideSkip:"Not in store, skip",ooGuideFinish:"Only products found in the store entered the store cart",ooNoClaude:"No Muse app is needed."});
+      Object.assign(STR.he,{ooGuideTitle:"הוסף לעגלה בחנות",ooGuideText:"Balabos פותח את המוצר שנמצא בחנות שבה כבר נכנסת. לחץ על «+» ליד המוצר, חזור ולחץ «סיימתי, הבא». אין צורך באפליקציית Muse.",ooGuideOpen:"פתח מוצר בחנות",ooGuideDone:"סיימתי, הבא",ooGuideSkip:"אין בחנות, דלג",ooGuideFinish:"לעגלת החנות נכנסו רק המוצרים שנמצאו בחנות",ooNoClaude:"אין צורך באפליקציית Muse."});
       function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved]&&!INVITE_LINK_TOKEN)return saved; }catch(e){}
         var langs=navigator.languages||[navigator.language||"en"];
         for(var i=0;i<langs.length;i++){ var c=String(langs[i]).slice(0,2).toLowerCase(); if(STR[c])return c; }
@@ -5872,26 +5876,51 @@
           }
         }).catch(function () {});
       }
-      function ooSendBackground(list) {
-        var el = $("ooReqStatus");
-        if (el) el.textContent = t("ooStatusPending");
-        projectHashHex().then(function (hash) {
-          if (!hash) throw new Error("no project");
-          return pushFetch("/online/request", {
-            projectHash: hash, deviceId: deviceId(), lang: uiLang,
-            store: { name: ooStore.name, url: ooStore.url },
-            items: list.map(function (x) { return { id: x.id, name: x.name, qtyText: x.qtyText || "" }; })
-          });
-        }).then(function (res) {
-          if (!res || !res.ok || !res.requestId) throw new Error("online request");
-          ooRequestId = res.requestId;
-          try { localStorage.setItem("pokupki_online_request", ooRequestId); } catch (e) {}
-          if (el) el.textContent = ooStatusText(res.status);
-          if (ooPollTimer) clearInterval(ooPollTimer);
-          ooPollTimer = setInterval(ooPollStatus, 15000);
-        }).catch(function () {
-          if (el) el.textContent = t("ooSendFailed");
-        });
+      function markOnline(task, state, reason) {
+        if (!task) return;
+        var labels=(task.labels||[]).filter(function(l){return l!==ONLINE_IN_LABEL&&l!==ONLINE_MISS_LABEL;});
+        var label=state==="in"?ONLINE_IN_LABEL:ONLINE_MISS_LABEL;
+        labels.push(label);
+        var desc=String(task.description||"").replace(/\[balabos-online\][^\n]*/g,"").trim();
+        if (state==="miss"&&reason) desc=(desc?desc+"\n":"")+"[balabos-online] reason="+reason;
+        task.labels=labels; task.description=desc;
+        api("/labels",{method:"POST",body:{name:label}}).catch(function(){})
+          .then(function(){return api("/tasks/"+encodeURIComponent(task.id),{method:"POST",body:{labels:labels,description:desc}});})
+          .catch(function(){});
+      }
+      var ooGuideList=[], ooGuideIdx=0, ooGuideResults=null;
+      function ooSendBackground(list, resultsByIndex, allItems) {
+        // No Muse app, no background queue: user is already signed in
+        // to the store in this phone browser. Balabos guides through
+        // found items in the store; missing items stay marked.
+        var found=list;
+        if (resultsByIndex && allItems) {
+          found=list.filter(function(x){ var r=resultsByIndex[allItems.indexOf(x)]; return r && r.found; });
+          var missing=list.filter(function(x){ return found.indexOf(x)===-1; });
+          missing.forEach(function(x){ markOnline(x.task,"miss","не найден в магазине"); });
+        }
+        ooGuideList=found; ooGuideIdx=0;
+        if (!found.length) { ooGuideFinish(); return; }
+        ooGuideStep();
+      }
+      function ooGuideStep() {
+        var item=ooGuideList[ooGuideIdx];
+        if (!item) { ooGuideFinish(); return; }
+        var html='<p class="oo-lead">'+esc(ooStore.name)+'</p><div class="oo-note">'+esc(t("ooGuideText"))+'</div>'+
+          '<div class="oo-row"><div class="oo-item">'+esc(item.name)+'</div>'+
+          (item.qtyText?'<div class="oo-meta">'+esc(t("ooQty")+item.qtyText)+'</div>':'')+
+          '<div class="oo-meta">'+(ooGuideIdx+1)+' / '+ooGuideList.length+'</div></div>'+
+          '<a class="big-btn" href="'+esc(ooSearchUrl(ooStore,item.query))+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">'+esc(t("ooGuideOpen"))+'</a>'+
+          '<button class="big-btn" id="ooGuideDone" type="button">'+esc(t("ooGuideDone"))+'</button>'+
+          '<button class="big-btn secondary" id="ooGuideSkip" type="button">'+esc(t("ooGuideSkip"))+'</button>';
+        ooShell(html);
+        $("ooGuideDone").addEventListener("click",function(){ markOnline(item.task,"in",""); ooGuideIdx++; ooGuideStep(); });
+        $("ooGuideSkip").addEventListener("click",function(){ markOnline(item.task,"miss","не найден в магазине"); ooGuideIdx++; ooGuideStep(); });
+      }
+      function ooGuideFinish() {
+        ooShell('<p class="oo-lead">'+esc(ooStore.name)+'</p><div class="oo-note">'+esc(t("ooGuideFinish"))+'</div>'+
+          '<a class="big-btn" href="'+esc(ooStore.url)+'" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">'+esc(t("ooOpenStore"))+'</a>');
+        refresh(false);
       }
       function ooRenderItems(items, bannerHtml, resultsByIndex) {
         var inCart = items.filter(function (x) { return x.online === "in"; });
@@ -5929,9 +5958,7 @@
         ooShell(html);
         $("ooRetry").addEventListener("click", renderOnlineMatched);
         var fillBtn = $("ooFill");
-        if (fillBtn) fillBtn.addEventListener("click", function () { ooSendBackground(toFill); });
-        try { ooRequestId = ooRequestId || localStorage.getItem("pokupki_online_request"); } catch (e) {}
-        if (ooRequestId && $("ooReqStatus")) ooPollStatus();
+        if (fillBtn) fillBtn.addEventListener("click", function () { ooSendBackground(toFill, resultsByIndex, items); });
         document.querySelectorAll("[data-oo-edit]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var task = state.tasks.filter(function (x) { return x.id === btn.getAttribute("data-oo-edit"); })[0];
