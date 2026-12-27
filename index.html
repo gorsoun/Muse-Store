@@ -14,6 +14,9 @@
     
     <link rel="manifest" href="manifest.json" />
     <title>Balabos — хозяин, ваш домашний AI-агент</title>
+    <meta property="og:title" content="Balabos — хозяин, ваш домашний AI-агент" />
+    <meta property="og:description" content="Список покупок с управлением в том числе голосом, помощь с рецептами и хозяйством." />
+    <meta property="og:type" content="website" />
     <style>
       * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { margin: 0; padding: 0; }
@@ -686,7 +689,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.88";
+      var APP_VERSION = "2026-12-21.89";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
@@ -771,7 +774,7 @@
       function postInviteInstall(){
         var form = document.createElement("form");
         form.method = "POST";
-        form.action = "/i/" + INVITE_LINK_TOKEN;
+        form.action = "/i/" + INVITE_LINK_TOKEN + "?lang=" + uiLang;
         document.body.appendChild(form);
         form.submit();
       }
@@ -890,7 +893,8 @@
       };
 
 
-      function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved]&&!INVITE_LINK_TOKEN)return saved; }catch(e){}
+      function detectLang(){ try{ var saved=localStorage.getItem(UI_LANG_KEY); if(saved&&STR[saved])return saved; }catch(e){}
+        try{ var q=new URLSearchParams(location.search).get("lang"); if(q&&STR[q])return q; }catch(e){}
         var langs=navigator.languages||[navigator.language||"en"];
         for(var i=0;i<langs.length;i++){ var c=String(langs[i]).slice(0,2).toLowerCase(); if(STR[c])return c; }
         return "en"; }
@@ -1022,7 +1026,8 @@
           return ownerAccount;
         }
       }
-      function shareTextFor(link){ return t("shareText")+"\n"+link; }
+      function shareLinkWithLang(link){ return link+(link.indexOf("?")>=0?"&":"?")+"lang="+uiLang; }
+      function shareTextFor(link){ return t("shareText")+"\n"+shareLinkWithLang(link); }
       /* owner-share:end */
       // Phrase starting with the assistant's name goes to WhatsApp, not
       // the list. Only the name entered on this phone triggers (no
@@ -1296,7 +1301,7 @@
       function applyLang(){
         document.documentElement.lang=uiLang;
         document.documentElement.dir=(uiLang==="he"?"rtl":"ltr");
-        document.title=t("title");
+        document.title=t("introTagline");
         var at=$("appTitle"); if(at)at.textContent=t("title");
         var mb2=$("menuBtn"); if(mb2)mb2.setAttribute("aria-label",t("menu"));
         if(typeof applyMenuLang==="function")applyMenuLang();
@@ -5900,13 +5905,13 @@
           var link=String(res.data.link).trim();
           if(!/^https:\/\//.test(link)) throw new Error("bad link");
           if(navigator.share){
-            return navigator.share({title:"Balabos", text:shareTextFor(link)})
+            return navigator.share({title:t("introTagline"), text:shareTextFor(link)})
               .catch(function(e){
                 if(e && e.name==="AbortError") return; // owner cancelled
-                copyLinkFallback(link);
+                copyLinkFallback(shareLinkWithLang(link));
               });
           }
-          copyLinkFallback(link);
+          copyLinkFallback(shareLinkWithLang(link));
         }).catch(function(){ setStatus(t("shareFail"), "error"); })
           .then(function(){ shareInFlight=false; });
       }

@@ -36,6 +36,40 @@ const TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // resume/complete живут 7 дн
 // приложение всем, но вечная ссылка — лишний риск; Robert сгенерирует новую.
 const FAMILY_TTL_SECONDS = 30 * 24 * 60 * 60;
 
+
+// Share-preview language (.89): the link carries the sender's UI
+// language (?lang=ru|en|he) so the messenger preview card, the share
+// message and the Share page never mix languages. Without ?lang=,
+// fall back to Accept-Language, then English.
+const SHARE_META = {
+  ru: { title: "Balabos — хозяин, ваш домашний AI-агент",
+        desc: "Список покупок с управлением в том числе голосом, помощь с рецептами и хозяйством." },
+  en: { title: "Balabos — the boss of the house, your home AI agent",
+        desc: "A shopping list with control including by voice, help with recipes and household." },
+  he: { title: "Balabos — בעל הבית, סוכן ה-AI הביתי שלכם",
+        desc: "רשימת קניות עם ניהול גם בקול, עזרה במתכונים ובמשק הבית." },
+};
+function pickShareLang(url, request) {
+  const q = url.searchParams.get("lang");
+  if (q && SHARE_META[q]) return q;
+  const accept = (request.headers.get("accept-language") || "").toLowerCase();
+  for (const part of accept.split(",")) {
+    const code = part.trim().slice(0, 2);
+    if (SHARE_META[code]) return code;
+  }
+  return "en";
+}
+function localizeShareHtml(page, lang) {
+  const meta = SHARE_META[lang] || SHARE_META.en;
+  return page
+    .replace(/<html lang="[^"]*">/, `<html lang="${lang}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${meta.title}</title>`)
+    .replace(/<meta property="og:title" content="[^"]*" \/>/,
+             `<meta property="og:title" content="${meta.title}" />`)
+    .replace(/<meta property="og:description" content="[^"]*" \/>/,
+             `<meta property="og:description" content="${meta.desc}" />`);
+}
+
 function randomToken() {
   const bytes = new Uint8Array(16); // 128 бит -> 32 hex-символа
   crypto.getRandomValues(bytes);
@@ -1201,7 +1235,9 @@ export default {
       const state = parseInviteState(await env.INVITES.get(token));
       if (!state) {
         // Нет такого токена или срок вышел — нейтральный экран.
-        return Response.redirect(`${url.origin}/`, 302);
+        const badLang = url.searchParams.get("lang");
+        return Response.redirect(
+          `${url.origin}/` + (badLang && SHARE_META[badLang] ? `?lang=${badLang}` : ""), 302);
       }
       if (request.method === "POST") {
         // НЕ сжигаем сразу: на iPhone мастер продолжится в приложении по
@@ -1219,7 +1255,7 @@ export default {
         return new Response(null, {
           status: 302,
           headers: {
-            location: `${url.origin}/?setup=1&started=1`,
+            location: `${url.origin}/?setup=1&started=1&lang=${pickShareLang(url, request)}`,
             "set-cookie": cookieHeader("balabos_resume", resume, TOKEN_TTL_SECONDS),
             "cache-control": "no-store",
           },
@@ -1231,7 +1267,7 @@ export default {
       // ставится только по POST от кнопки «Установить» в приложении.
       await recordInviteEvent(env, token, state, "open");
       const asset = await env.ASSETS.fetch(new Request(`${url.origin}/index.html`));
-      const page = await asset.text();
+      const page = localizeShareHtml(await asset.text(), pickShareLang(url, request));
       const html = page.replace("<head>",
         `<head><base href="/" /><meta name="robots" content="noindex" />` +
         `<script>window.__BALABOS_INVITE_TOKEN__="${token}";</script>`);
@@ -1241,6 +1277,14 @@ export default {
     }
 
     // --- Статика приложения ---
+    if (request.method === "GET" &&
+        (url.pathname === "/" || url.pathname === "/index.html")) {
+      const asset = await env.ASSETS.fetch(new Request(`${url.origin}/index.html`));
+      const html = localizeShareHtml(await asset.text(), pickShareLang(url, request));
+      return new Response(html, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
     return env.ASSETS.fetch(request);
   },
 };
