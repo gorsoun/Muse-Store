@@ -99,6 +99,11 @@
       .item.done .check .box { background: #22c55e; border-color: #22c55e; color: #fff; }
       .item.done .name { color: #777; text-decoration: line-through; }
       #addOverlay{z-index:35}
+      /* Confirm (delete item / clear list) opens from inside the edit
+         dialog, so it must sit above #addOverlay; the update prompt
+         can appear over anything. */
+      #confirmOverlay{z-index:45}
+      #updateOverlay{z-index:50}
       .item .name {
         flex: 1 1 auto; min-width: 0;
         word-break: normal; overflow-wrap: break-word;
@@ -717,7 +722,7 @@
 
     <script>
       "use strict";
-      var APP_VERSION = "2026-12-21.92";
+      var APP_VERSION = "2026-12-21.93";
       // Same build serves github.io and balabos.drg.co.il: derive the app
       // address from where it was opened, so OAuth returns to this origin
       // (PKCE verifier lives in this origin's sessionStorage).
