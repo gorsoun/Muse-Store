@@ -13,3 +13,6 @@ oauth-client-he.json
 # Muse local online-queue signing key/script: never serve or publish
 online-queue-key.json
 online-queue.mjs
+
+# Регрессионные тесты: не раздавать как статику
+tests/
