@@ -17,6 +17,9 @@
 // POST /owner/register      — один раз: старый ключ владельца + токен
 //                             Todoist -> хэш user id владельца в KV
 // POST /owner/new           — семейная ссылка для владельца по аккаунту
+// POST /family/link         — член семьи по своему Todoist получает ту же
+//                             привязанную семейную ссылку и её срок
+// POST /invite/state        — привязана ли уже ссылка (complete-токен)
 // POST /owner/stats         — статистика ссылок/использования (только владелец)
 // POST /usage/event         — анонимные счётчики использования (без названий)
 // POST /online/request      — фоновый запрос Muse заполнить корзину магазина
@@ -366,6 +369,89 @@ async function handleOwner(request, env, url) {
 }
 
 
+
+
+/* ================= Family link for any member (.91) =================
+   Every connected family member may invite into the SAME family.
+   The app cannot resend the family link if it only lives in an old
+   messenger message, so the worker returns the existing bound link
+   to a caller who proves, with their own Todoist token, access to
+   the project that link is bound to. The token is used for the
+   Todoist calls only: never stored, never logged, never returned.
+   Creating a link for a NEW family stays owner-only (/owner/new). */
+async function todoistProjects(token) {
+  const projects = [];
+  let cursor = "";
+  for (let page = 0; page < 10; page++) {
+    const url = "https://api.todoist.com/api/v1/projects" +
+      (cursor ? "?cursor=" + encodeURIComponent(cursor) : "");
+    let res;
+    try {
+      res = await fetch(url, { headers: { "authorization": "Bearer " + token } });
+    } catch { return null; }
+    if (!res.ok) return null;
+    let data = null;
+    try { data = await res.json(); } catch { return null; }
+    const list = Array.isArray(data) ? data : (data && data.results);
+    if (!Array.isArray(list)) return null;
+    for (const pr of list) {
+      if (pr && pr.id !== undefined && pr.id !== null) projects.push(String(pr.id));
+    }
+    cursor = (!Array.isArray(data) && data && data.next_cursor) ? String(data.next_cursor) : "";
+    if (!cursor) break;
+  }
+  return projects;
+}
+async function handleFamilyLink(request, env, url) {
+  const cors = pushCors(request);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "POST") {
+    return Response.json({ ok: false, error: "method" }, { status: 405, headers: cors });
+  }
+  const ip = request.headers.get("cf-connecting-ip") || "unknown";
+  if (await pushRateLimited(env, "familylink:" + ip, 20)) {
+    return Response.json({ ok: false, error: "rate_limited" }, { status: 429, headers: cors });
+  }
+  const body = await readJson(request);
+  const token = body && body.todoist_token;
+  if (!validTodoistToken(token)) {
+    return Response.json({ ok: false, error: "bad_request" }, { status: 400, headers: cors });
+  }
+  const userId = await todoistUserId(token);
+  if (!userId) {
+    return Response.json({ ok: false, error: "todoist_rejected" }, { status: 401, headers: cors });
+  }
+  const projectIds = await todoistProjects(token);
+  if (!projectIds) {
+    return Response.json({ ok: false, error: "todoist_rejected" }, { status: 401, headers: cors });
+  }
+  const hashToProject = new Map();
+  for (const id of projectIds) hashToProject.set(await projectHash(id), id);
+  const names = [...new Set(await listAllKeys(env))].filter((n) => /^[0-9a-f]{32}$/.test(n));
+  let best = null;
+  for (const name of names) {
+    const state = parseInviteRaw(await env.INVITES.get(name));
+    if (!state || state.s !== "bound" || !state.project_hash) continue;
+    const projectId = hashToProject.get(state.project_hash);
+    if (!projectId) continue;
+    // Prefer a live link; among live (or among expired) the latest expiry.
+    const live = state.exp > Date.now();
+    if (!best || (live && !best.live) || (live === best.live && state.exp > best.exp)) {
+      best = { token: name, exp: state.exp, live, projectId };
+    }
+  }
+  if (!best) {
+    return Response.json({ ok: true, link: null, expires: 0, expired: false, project_id: null },
+      { headers: cors });
+  }
+  return Response.json({
+    ok: true,
+    link: best.live ? `${url.origin}/i/${best.token}` : null,
+    expires: best.exp,
+    expired: !best.live,
+    project_id: best.projectId,
+  }, { headers: cors });
+}
 
 /* ================= Owner statistics / anonymous usage =================
    Robert wants to know whether a sent family link led to an install
@@ -1106,6 +1192,7 @@ export default {
     // --- Web Push: подписки и оповещения о новых товарах ---
     if (url.pathname.startsWith("/push/")) return handlePush(request, env, url);
     if (url.pathname.startsWith("/owner/")) return handleOwner(request, env, url);
+    if (url.pathname === "/family/link") return handleFamilyLink(request, env, url);
     if (url.pathname.startsWith("/category/")) return handleCategory(request, env, url);
     if (url.pathname.startsWith("/store/")) return handleStoreSearch(request, env, url);
     if (url.pathname.startsWith("/usage/")) return handleUsage(request, env, url);
@@ -1187,6 +1274,17 @@ export default {
         },
       });
     }
+    if (url.pathname === "/invite/state" && request.method === "POST") {
+      const body = await readJson(request);
+      const complete = body.token || parseCookies(request).balabos_complete || "";
+      const invite = complete ? await env.INVITES.get("complete:" + complete) : null;
+      const state = invite ? parseInviteState(await env.INVITES.get(invite)) : null;
+      if (!invite || !state) {
+        return Response.json({ ok: false }, { status: 410, headers: { "cache-control": "no-store" } });
+      }
+      return Response.json({ ok: true, bound: state.s === "bound", expires: state.exp },
+        { headers: { "cache-control": "no-store" } });
+    }
     if (url.pathname === "/invite/complete" && request.method === "POST") {
       const body = await readJson(request);
       const complete = body.token || parseCookies(request).balabos_complete || "";
@@ -1198,6 +1296,11 @@ export default {
       if (!body.project_id) {
         return Response.json({ ok: false, error: "project_required" },
           { status: 400, headers: { "cache-control": "no-store" } });
+      }
+      const ip = request.headers.get("cf-connecting-ip") || "unknown";
+      if (await pushRateLimited(env, "invitecomplete:" + ip, 30)) {
+        return Response.json({ ok: false, error: "rate_limited" },
+          { status: 429, headers: { "cache-control": "no-store" } });
       }
       const hash = await projectHash(body.project_id);
       if (state.s !== "bound") {
@@ -1214,14 +1317,13 @@ export default {
         });
       }
       // Следующий член семьи: тот же список — проходим, другой — отказ.
+      // Отказ НЕ сжигает complete-токен (.91): человек примет приглашение
+      // Todoist и нажмёт «Повторить» по той же ссылке, а приложение
+      // перебирает все проекты-кандидаты, а не первый по имени.
       if (!timingSafeEqual(hash, state.project_hash || "")) {
-        await env.INVITES.delete("complete:" + complete);
         return Response.json({ ok: false, error: "project_mismatch" }, {
           status: 403,
-          headers: {
-            "cache-control": "no-store",
-            "set-cookie": cookieHeader("balabos_complete", "", 0),
-          },
+          headers: { "cache-control": "no-store" },
         });
       }
       await recordInviteEvent(env, invite, state, "complete", body.deviceId);
@@ -1244,6 +1346,23 @@ export default {
         const badLang = url.searchParams.get("lang");
         return Response.redirect(
           `${url.origin}/` + (badLang && SHARE_META[badLang] ? `?lang=${badLang}` : ""), 302);
+      }
+      if (request.method === "POST" && url.searchParams.get("ajax") === "1") {
+        // .91 install-first: the Share page starts the invite with fetch
+        // (resume cookie set, start recorded) and stays on the page, so
+        // the Android install prompt can fire from the same tap. The
+        // form POST below remains for iOS, where navigation + the
+        // cookie bridge into the home-screen app is the mechanism.
+        const resume = randomToken();
+        await env.INVITES.put("resume:" + resume, token,
+          { expirationTtl: Math.min(TOKEN_TTL_SECONDS, inviteTtl(state)) });
+        await recordInviteEvent(env, token, state, "start");
+        return Response.json(
+          { ok: true, bound: state.s === "bound", expires: state.exp },
+          { headers: {
+              "cache-control": "no-store",
+              "set-cookie": cookieHeader("balabos_resume", resume, TOKEN_TTL_SECONDS),
+            } });
       }
       if (request.method === "POST") {
         // НЕ сжигаем сразу: на iPhone мастер продолжится в приложении по
@@ -1276,7 +1395,8 @@ export default {
       const page = localizeShareHtml(await asset.text(), pickShareLang(url, request));
       const html = page.replace("<head>",
         `<head><base href="/" /><meta name="robots" content="noindex" />` +
-        `<script>window.__BALABOS_INVITE_TOKEN__="${token}";</script>`);
+        `<script>window.__BALABOS_INVITE_TOKEN__="${token}";` +
+        `window.__BALABOS_INVITE_BOUND__=${state.s === "bound" ? "true" : "false"};</script>`);
       return new Response(html, {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
       });

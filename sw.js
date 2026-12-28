@@ -1,7 +1,7 @@
 // App shell cache; network-first for pages so updates arrive automatically.
 // Never cache Todoist API.
-var CACHE = "pokupki-v5";
-var SHELL = ["./", "./index.html", "./manifest.json", "./icon-rounded.svg", "./icon-192.png", "./icon-512.png"];
+var CACHE = "pokupki-v6";
+var SHELL = ["/", "/index.html", "/manifest.json", "/icon-rounded.svg", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function(){ return self.skipWaiting(); }));
 });
@@ -15,6 +15,7 @@ self.addEventListener("fetch", function (e) {
   if (url.hostname === "api.todoist.com" || url.hostname === "app.todoist.com") return; // network only
   if (e.request.method !== "GET") return;
   if (url.pathname === "/dashboard" || url.pathname === "/dashboard.html") return; // network only, never stale dashboard
+  if (url.pathname.indexOf("/i/") === 0) return; // invite pages carry a token: never cache
   e.respondWith(
     fetch(e.request).then(function (res) {
       var copy = res.clone();
