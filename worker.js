@@ -1145,10 +1145,16 @@ export default {
     // Тот же билд живёт на github.io и balabos.drg.co.il; client_id и
     // redirect_uri должны указывать на домен, с которого человек зашёл,
     // иначе Todoist вернёт его на чужой origin и PKCE не сойдётся.
-    if (url.pathname === "/oauth-client.json") {
+    const oauthNames = {
+      "/oauth-client.json": "Balabos — the boss of the house, your home AI agent",
+      "/oauth-client-en.json": "Balabos — the boss of the house, your home AI agent",
+      "/oauth-client-ru.json": "Balabos — хозяин, ваш домашний AI-агент",
+      "/oauth-client-he.json": "Balabos — בעל הבית, סוכן ה-AI הביתי שלכם",
+    };
+    if (oauthNames[url.pathname]) {
       return Response.json({
-        client_id: `${url.origin}/oauth-client.json`,
-        client_name: "Balabos",
+        client_id: `${url.origin}${url.pathname}`,
+        client_name: oauthNames[url.pathname],
         redirect_uris: [`${url.origin}/`, `${url.origin}/dashboard`],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],

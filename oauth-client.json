@@ -1,6 +1,6 @@
 {
   "client_id": "https://gorsoun.github.io/Muse-Store/oauth-client.json",
-  "client_name": "Balabos",
+  "client_name": "Balabos — the boss of the house, your home AI agent",
   "redirect_uris": [
     "https://gorsoun.github.io/Muse-Store/"
   ],

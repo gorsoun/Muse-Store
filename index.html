@@ -1315,7 +1315,9 @@
         try{ localStorage.setItem(UI_LANG_KEY,uiLang); localStorage.setItem(VOICE_LANG_KEY,voiceLang); }catch(e){}
       }
       /* ================= OAuth (PKCE, public client) ================= */
-      var OAUTH_CLIENT_ID=APP_URL+"oauth-client.json";
+      var OAUTH_LEGACY_CLIENT_ID=APP_URL+"oauth-client.json";
+      function oauthClientId(){ return APP_URL+"oauth-client-"+(uiLang==="ru"||uiLang==="he"?uiLang:"en")+".json"; }
+      function storedClientId(){ return (oauth&&oauth.client_id)||OAUTH_LEGACY_CLIENT_ID; }
       var OAUTH_REDIRECT=APP_URL;
       var oauth=null;
       try{ oauth=JSON.parse(localStorage.getItem(OAUTH_KEY)||"null"); }catch(e){ oauth=null; }
@@ -1324,9 +1326,10 @@
       function randomStr(){ var a=new Uint8Array(32); crypto.getRandomValues(a); return b64url(a.buffer); }
       function startOAuth(){
         var verifier=randomStr(), st=randomStr();
-        try{ sessionStorage.setItem("pokupki_pkce_verifier",verifier); sessionStorage.setItem("pokupki_oauth_state",st);}catch(e){}
+        var cid=oauthClientId();
+        try{ sessionStorage.setItem("pokupki_pkce_verifier",verifier); sessionStorage.setItem("pokupki_oauth_state",st); sessionStorage.setItem("pokupki_oauth_client_id",cid);}catch(e){}
         crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)).then(function(h){
-          var url="https://app.todoist.com/oauth/authorize?client_id="+encodeURIComponent(OAUTH_CLIENT_ID)
+          var url="https://app.todoist.com/oauth/authorize?client_id="+encodeURIComponent(cid)
             +"&scope="+encodeURIComponent("data:read_write")+"&state="+encodeURIComponent(st)
             +"&response_type=code&code_challenge="+b64url(h)+"&code_challenge_method=S256"
             +"&redirect_uri="+encodeURIComponent(OAUTH_REDIRECT);
@@ -1343,9 +1346,9 @@
         return !!err && ((err.isOAuth && (err.status===400||err.status===401)) ||
           err.status===401 || err.status===403);
       }
-      function storeTokens(d){
+      function storeTokens(d,clientId){
         oauth={access_token:d.access_token,refresh_token:d.refresh_token||(oauth&&oauth.refresh_token)||null,
-          expires_at:Date.now()+((d.expires_in||3600)*1000)};
+          expires_at:Date.now()+((d.expires_in||3600)*1000),client_id:clientId||storedClientId()};
         state.token=oauth.access_token;
         // While a family-link verification is pending, keep tokens in
         // memory only: a wrong-family refusal must not leave a working
@@ -1362,8 +1365,9 @@
       function refreshOAuth(){
         if(!oauth||!oauth.refresh_token)return Promise.reject(new Error("no refresh token"));
         if(refreshPromise)return refreshPromise;
-        refreshPromise=tokenRequest({grant_type:"refresh_token",client_id:OAUTH_CLIENT_ID,refresh_token:oauth.refresh_token})
-          .then(function(d){ storeTokens(d); refreshPromise=null; return oauth.access_token; })
+        var cid=storedClientId();
+        refreshPromise=tokenRequest({grant_type:"refresh_token",client_id:cid,refresh_token:oauth.refresh_token})
+          .then(function(d){ storeTokens(d,cid); refreshPromise=null; return oauth.access_token; })
           .catch(function(e){ refreshPromise=null; throw e; });
         return refreshPromise;
       }
@@ -1376,12 +1380,13 @@
         var q=new URLSearchParams(location.search);
         if(!q.get("code"))return Promise.resolve(false);
         var code=q.get("code"), st=q.get("state"), verifier=null, savedState=null;
-        try{ verifier=sessionStorage.getItem("pokupki_pkce_verifier"); savedState=sessionStorage.getItem("pokupki_oauth_state"); }catch(e){}
+        var cid=OAUTH_LEGACY_CLIENT_ID;
+        try{ verifier=sessionStorage.getItem("pokupki_pkce_verifier"); savedState=sessionStorage.getItem("pokupki_oauth_state"); cid=sessionStorage.getItem("pokupki_oauth_client_id")||cid; }catch(e){}
         history.replaceState(null,"",location.pathname);
         if(!verifier||!savedState||st!==savedState)return Promise.resolve(false);
-        return tokenRequest({grant_type:"authorization_code",client_id:OAUTH_CLIENT_ID,code:code,code_verifier:verifier,redirect_uri:OAUTH_REDIRECT})
-          .then(function(d){ storeTokens(d);
-            try{sessionStorage.removeItem("pokupki_pkce_verifier");sessionStorage.removeItem("pokupki_oauth_state");}catch(e){}
+        return tokenRequest({grant_type:"authorization_code",client_id:cid,code:code,code_verifier:verifier,redirect_uri:OAUTH_REDIRECT})
+          .then(function(d){ storeTokens(d,cid);
+            try{sessionStorage.removeItem("pokupki_pkce_verifier");sessionStorage.removeItem("pokupki_oauth_state");sessionStorage.removeItem("pokupki_oauth_client_id");}catch(e){}
             return true; })
           .catch(function(){ return false; });
       }

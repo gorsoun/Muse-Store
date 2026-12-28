@@ -1,0 +1,16 @@
+{
+  "client_id": "https://gorsoun.github.io/Muse-Store/oauth-client-en.json",
+  "client_name": "Balabos — the boss of the house, your home AI agent",
+  "redirect_uris": [
+    "https://gorsoun.github.io/Muse-Store/"
+  ],
+  "grant_types": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "response_types": [
+    "code"
+  ],
+  "scope": "data:read_write",
+  "token_endpoint_auth_method": "none"
+}

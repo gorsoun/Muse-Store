@@ -57,7 +57,9 @@ var T={
 };
 var lang=localStorage.getItem("balabos_dashboard_lang")||((navigator.language||"ru").slice(0,2));
 if(!T[lang])lang="en";
-var CLIENT_ID=location.origin+"/oauth-client.json";
+var LEGACY_CLIENT_ID=location.origin+"/oauth-client.json";
+function clientId(){return location.origin+"/oauth-client-"+(lang==="ru"||lang==="he"?lang:"en")+".json"}
+function storedClientId(){return (oauth&&oauth.client_id)||LEGACY_CLIENT_ID}
 var REDIRECT=location.origin+"/dashboard";
 var oauth=null;
 try{oauth=JSON.parse(localStorage.getItem("balabos_dashboard_oauth")||"null")}catch(e){}
@@ -78,13 +80,14 @@ function tokenRequest(params){
  .then(function(r){return r.text().then(function(txt){var d=null;try{d=JSON.parse(txt)}catch(e){}
   if(!r.ok||!d||!d.access_token)throw new Error("OAuth "+r.status);return d})});
 }
-function storeTokens(d){oauth={access_token:d.access_token,refresh_token:d.refresh_token||(oauth&&oauth.refresh_token)||null,expires_at:Date.now()+((d.expires_in||3600)*1000)};saveOAuth()}
+function storeTokens(d,cid){oauth={access_token:d.access_token,refresh_token:d.refresh_token||(oauth&&oauth.refresh_token)||null,expires_at:Date.now()+((d.expires_in||3600)*1000),client_id:cid||storedClientId()};saveOAuth()}
 function login(){
  var verifier=randomStr(),state=randomStr();
  sessionStorage.setItem("balabos_dashboard_verifier",verifier);
  sessionStorage.setItem("balabos_dashboard_state",state);
+ var cid=clientId();sessionStorage.setItem("balabos_dashboard_client_id",cid);
  crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier)).then(function(h){
-  location.href="https://app.todoist.com/oauth/authorize?client_id="+encodeURIComponent(CLIENT_ID)
+  location.href="https://app.todoist.com/oauth/authorize?client_id="+encodeURIComponent(cid)
    +"&scope="+encodeURIComponent("data:read_write")+"&state="+encodeURIComponent(state)
    +"&response_type=code&code_challenge="+b64url(h)+"&code_challenge_method=S256"
    +"&redirect_uri="+encodeURIComponent(REDIRECT);
@@ -98,14 +101,16 @@ function handleCallback(){
  var saved=sessionStorage.getItem("balabos_dashboard_state");
  history.replaceState(null,"","/dashboard");
  if(!verifier||!saved||state!==saved)return Promise.resolve(false);
- return tokenRequest({grant_type:"authorization_code",client_id:CLIENT_ID,code:code,code_verifier:verifier,redirect_uri:REDIRECT})
-  .then(function(d){storeTokens(d);sessionStorage.removeItem("balabos_dashboard_verifier");sessionStorage.removeItem("balabos_dashboard_state");return true})
+ var cid=sessionStorage.getItem("balabos_dashboard_client_id")||LEGACY_CLIENT_ID;
+ return tokenRequest({grant_type:"authorization_code",client_id:cid,code:code,code_verifier:verifier,redirect_uri:REDIRECT})
+  .then(function(d){storeTokens(d,cid);sessionStorage.removeItem("balabos_dashboard_verifier");sessionStorage.removeItem("balabos_dashboard_state");sessionStorage.removeItem("balabos_dashboard_client_id");return true})
   .catch(function(){return false});
 }
 function freshToken(){
  if(oauth&&oauth.refresh_token&&oauth.expires_at&&oauth.expires_at-Date.now()<60000){
-  return tokenRequest({grant_type:"refresh_token",client_id:CLIENT_ID,refresh_token:oauth.refresh_token})
-   .then(function(d){storeTokens(d);return oauth.access_token});
+  var cid=storedClientId();
+  return tokenRequest({grant_type:"refresh_token",client_id:cid,refresh_token:oauth.refresh_token})
+   .then(function(d){storeTokens(d,cid);return oauth.access_token});
  }
  return Promise.resolve(oauth&&oauth.access_token);
 }
